@@ -1,0 +1,14 @@
+<resources>
+    <style name="Theme.ClockWeather" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">#2E93AA</item>
+        <item name="colorSecondary">#4FC3F7</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#0D2630</item>
+        <item name="android:navigationBarColor">#0D2630</item>
+    </style>
+    <style name="TabTextSmall" parent="TextAppearance.Design.Tab">
+        <item name="android:textSize">12sp</item>
+        <item name="textAllCaps">false</item>
+    </style>
+    <color name="bg">#0D2630</color>
+</resources>

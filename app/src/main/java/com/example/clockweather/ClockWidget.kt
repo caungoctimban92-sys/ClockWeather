@@ -1,0 +1,140 @@
+package com.example.clockweather
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import java.util.Calendar
+import kotlin.concurrent.thread
+
+class ClockWidget : AppWidgetProvider() {
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_REFRESH, Intent.ACTION_DATE_CHANGED, Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> { scheduleRefresh(ctx); run(ctx) }
+            else -> super.onReceive(ctx, intent)
+        }
+    }
+
+    override fun onEnabled(ctx: Context) { scheduleRefresh(ctx) }
+
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+        scheduleRefresh(ctx)
+        updateAll(ctx)
+        run(ctx)
+    }
+
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle) {
+        updateAll(ctx)
+    }
+
+    private fun run(ctx: Context) {
+        val pr = goAsync()
+        thread { try { WeatherRepo.refreshLocation(ctx); WeatherRepo.fetch(ctx); updateAll(ctx) } finally { pr.finish() } }
+    }
+
+    companion object {
+        const val ACTION_REFRESH = "com.example.clockweather.REFRESH"
+        private val LAYOUTS = intArrayOf(R.layout.widget_f0, R.layout.widget_f1, R.layout.widget_f2, R.layout.widget_f3, R.layout.widget_f4)
+        val PALETTE = listOf("#FFFFFF", "#FFE57F", "#7FE9F5", "#B9F6CA", "#FF9EC5", "#FFB74D").map { Color.parseColor(it) }
+        private val GOLD = Color.parseColor("#FFD54F")
+
+        const val REFRESH_MS = 30 * 60 * 1000L
+
+        /** Hẹn lần cập nhật thời tiết kế tiếp sau 30 phút (mỗi lần chạy lại tự hẹn tiếp). */
+        fun scheduleRefresh(ctx: Context) {
+            try {
+                val am = ctx.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+                val pi = PendingIntent.getBroadcast(ctx, 77, Intent(ctx, ClockWidget::class.java).setAction(ACTION_REFRESH),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC, System.currentTimeMillis() + REFRESH_MS, pi)
+            } catch (e: Exception) { }
+        }
+
+        fun updateAll(ctx: Context) {
+            val mgr = AppWidgetManager.getInstance(ctx)
+            val ids = mgr.getAppWidgetIds(ComponentName(ctx, ClockWidget::class.java))
+            if (ids.isNotEmpty()) mgr.updateAppWidget(ids, build(ctx))
+        }
+
+        fun build(ctx: Context): RemoteViews {
+            val v = RemoteViews(ctx.packageName, LAYOUTS[Prefs.i(ctx, "wfont", 0).coerceIn(0, 4)])
+            val scale = Prefs.i(ctx, "wscale", 100) / 100f
+            val colIdx = Prefs.i(ctx, "wcolor", 0).coerceIn(PALETTE.indices)
+            val col = PALETTE[colIdx]
+
+            fun tx(id: Int, t: CharSequence?, sp: Float, c: Int) {
+                if (t != null) v.setTextViewText(id, t)
+                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale)
+                v.setTextColor(id, c)
+            }
+
+            // khay kính 3D (kiểu kính + mức bo góc)
+            v.setImageViewResource(R.id.shelf, Themes.shelf(ctx))
+            v.setInt(R.id.shelf, "setImageAlpha", Prefs.i(ctx, "walpha", 100).coerceIn(0, 100) * 255 / 100)
+
+            // số giờ phút: TextClock, cỡ chữ tự co theo thẻ (autosize trong layout)
+            val hf = if (Prefs.b(ctx, "h24", true)) "HH" else "hh"
+            v.setCharSequence(R.id.clkHour, "setFormat12Hour", hf)
+            v.setCharSequence(R.id.clkHour, "setFormat24Hour", hf)
+            val seamVis = if (Prefs.b(ctx, "w_seam", true)) View.VISIBLE else View.GONE
+            v.setViewVisibility(R.id.seamH, seamVis); v.setViewVisibility(R.id.seamM, seamVis)
+            val clipVis = if (Prefs.b(ctx, "w_clips", true)) View.VISIBLE else View.GONE
+            for (cid in intArrayOf(R.id.clpH1, R.id.clpH2, R.id.clpM1, R.id.clpM2)) v.setViewVisibility(cid, clipVis)
+
+            // dải chữ + cánh phía trên hai thẻ (tắt được trong Tùy chỉnh widget)
+            val hdr = if (Prefs.b(ctx, "hdr_on", true)) try { HeaderArt.make(ctx) } catch (e: Throwable) { null } else null
+            val on = hdr != null
+            if (on) v.setImageViewBitmap(R.id.ivHeader, hdr)
+            v.setViewVisibility(R.id.hdrBox, if (on) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.rodTopOff, if (on) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.rodBotOff, if (on) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.rodTopOn, if (on) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.rodBotOn, if (on) View.VISIBLE else View.GONE)
+
+            // chữ trên khay kính: ngày, âm lịch
+            val now = Calendar.getInstance()
+            tx(R.id.tvDate, Vn.dateShort(now), 12f, col)
+            val (l1, l2) = Vn.lunarLines(now)
+            val showL = Prefs.b(ctx, "w_lunar", true)
+            val hol = Holidays.todayLabel(ctx)
+            tx(R.id.tvLunar1, l1, 13f, col)
+            if (hol != null) tx(R.id.tvLunar2, hol, 13f, GOLD) else tx(R.id.tvLunar2, l2, 13f, col)
+            val vis = if (showL) View.VISIBLE else View.INVISIBLE
+            v.setViewVisibility(R.id.tvLunar1, vis); v.setViewVisibility(R.id.tvLunar2, vis)
+
+            // thời tiết: góc phải
+            tx(R.id.tvCity, WeatherRepo.cityName(ctx), 11f, col)
+            val w = WeatherRepo.cached(ctx)
+            if (w != null) {
+                val (txt, icon) = WeatherRepo.desc(w.code, w.isDay, w.wind)
+                tx(R.id.tvCond, txt, 13f, col)
+                v.setImageViewResource(R.id.ivIcon, icon)
+                tx(R.id.tvTemp, WeatherRepo.fmt(ctx, w.temp), 24f, col)
+            } else {
+                tx(R.id.tvCond, if (WeatherRepo.lastError(ctx) != null) "Lỗi mạng" else "Đang tải…", 13f, col)
+                v.setImageViewResource(R.id.ivIcon, R.drawable.ic_w_partly)
+                tx(R.id.tvTemp, "--°", 24f, col)
+            }
+
+            val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            fun open(i: Int) = PendingIntent.getActivity(ctx, 10 + i,
+                Intent(ctx, MainActivity::class.java).putExtra("tab", i)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl)
+            v.setOnClickPendingIntent(R.id.content, open(0))
+            v.setOnClickPendingIntent(R.id.tvCity, open(4))
+            v.setOnClickPendingIntent(R.id.tvTemp, open(2))
+            v.setOnClickPendingIntent(R.id.ivIcon, PendingIntent.getBroadcast(ctx, 1,
+                Intent(ctx, ClockWidget::class.java).setAction(ACTION_REFRESH), fl))
+            return v
+        }
+    }
+}

@@ -1,0 +1,694 @@
+package com.example.clockweather
+
+import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.location.Location
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.view.Gravity
+import android.view.View
+import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
+import com.google.android.material.tabs.TabLayout
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Calendar
+import kotlin.concurrent.thread
+
+class MainActivity : AppCompatActivity() {
+
+    private var curTab = 0
+    private val clockTools by lazy { ClockTools(this) }
+    var calYear = Calendar.getInstance().get(Calendar.YEAR)
+    private var appliedKey = ""
+    private val handler = Handler(Looper.getMainLooper())
+    private var firstTick = true
+    val permPane by lazy { PermPane(this) }
+    private val calPane by lazy { CalPane(this) }
+    private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun askNotifications() { if (Build.VERSION.SDK_INT >= 33) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r.values.any { it }) locateNow(true)
+        else toast("Chưa được cấp quyền vị trí.")
+    }
+    val pickQr = registerForActivityResult(ActivityResultContracts.GetContent()) { uri -> if (uri != null) clockTools.onPicked(uri) }
+
+    /** Báo thức đã bỏ khỏi app: hủy các báo thức cũ còn hẹn trong hệ thống (một lần). */
+    private fun clearOldAlarms() {
+        if (Prefs.b(this, "alarms_cleared", false)) return
+        try { AlarmStore.list(this).forEach { AlarmStore.cancel(this, it) }; AlarmStore.cancelTimer(this) } catch (e: Exception) { }
+        Prefs.sp(this).edit().remove("alarms").putLong("snooze_end", 0L).putBoolean("alarms_cleared", true).apply()
+    }
+
+    private val askCalendar = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) {
+            Prefs.sp(this).edit().putBoolean("ev_on", false).apply()
+            findViewById<CompoundButton>(R.id.swEvents).isChecked = false
+            toast("Chưa được cấp quyền lịch.")
+        } else refreshAll()
+    }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            updateFlip()
+            handler.postDelayed(this, 1000 - System.currentTimeMillis() % 1000)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        findViewById<TabLayout>(R.id.tabMain).addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                val panes = listOf(R.id.paneClock, R.id.paneCal, R.id.paneWeather, R.id.paneWidget, R.id.paneSettings)
+                panes.forEachIndexed { i, id ->
+                    findViewById<View>(id).visibility = if (i == tab.position) View.VISIBLE else View.GONE
+                }
+                curTab = tab.position
+                boldSelectedTab()
+                renderTab()
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+
+        Prefs.sp(this).edit().putBoolean("h24", true).apply()   // luôn dùng định dạng 24 giờ
+        sw(R.id.swLunar, "lunar_on", true); sw(R.id.swWkMon, "wk_mon", true); sw(R.id.swHol, "hol_on", true)
+        sw(R.id.swWLunar, "w_lunar", true)
+        sw(R.id.swWSeam, "w_seam", true); sw(R.id.swWClips, "w_clips", true)
+        sw(R.id.swHdr, "hdr_on", true)
+        spinner(R.id.spShelf, "shelf_style", listOf("Kính cũ (mặc định)", "Kính 3D bóng (mới)"))
+        spinner(R.id.spHdrFont, "hdr_font", HeaderArt.FONTS.map { it.name })
+        spinner(R.id.spHdrColor, "hdr_color", HeaderArt.COLORS)
+        styleColorSpinner()
+        setupHeaderText(); setupHeaderIcons()
+
+        findViewById<CompoundButton>(R.id.swEvents).apply {
+            isChecked = Prefs.b(this@MainActivity, "ev_on", false) && Events.hasPerm(this@MainActivity)
+            setOnCheckedChangeListener { _, v ->
+                Prefs.sp(this@MainActivity).edit().putBoolean("ev_on", v).apply()
+                if (v && !Events.hasPerm(this@MainActivity)) askCalendar.launch(Manifest.permission.READ_CALENDAR)
+                else onChanged("ev_on")
+            }
+        }
+
+
+        findViewById<Button>(R.id.btnRefresh2).setOnClickListener { fetchWeather(true) }
+        calPane.init()
+        findViewById<View>(R.id.btnCalSettings).setOnClickListener { showCalSettings() }
+        permPane.refresh()
+        if (!hasLocPerm() && !Prefs.b(this, "asked_loc", false)) { Prefs.sp(this).edit().putBoolean("asked_loc", true).apply(); requestLocation() }
+        ClockWidget.scheduleRefresh(this)
+
+        findViewById<Button>(R.id.btnWidgetOpts).setOnClickListener { b ->
+            val box = findViewById<View>(R.id.llWidgetOpts)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (b as Button).text = if (open) "Tùy chỉnh widget  ▴" else "Tùy chỉnh widget  ▾"
+        }
+        findViewById<Button>(R.id.btnAddWidget).setOnClickListener { addWidgetShortcut() }
+        findViewById<FlipCardView>(R.id.flipH).setLabel("Giờ")
+        findViewById<FlipCardView>(R.id.flipM).setLabel("Phút")
+
+        refreshAll()
+        fetchWeather(false)
+        handleIntent(intent)
+        findViewById<View>(R.id.tabMain).post { boldSelectedTab() }
+        Reminders.scheduleNext(this)
+    }
+
+    private var pausedAt = 0L
+
+    /** Lối tắt thêm widget: thử yêu cầu hệ thống; nếu máy (vd. vivo) không hiện hộp thoại thì hiện hướng dẫn + nút mở màn hình chính. */
+    private fun addWidgetShortcut() {
+        val mgr = AppWidgetManager.getInstance(this)
+        val start = System.currentTimeMillis()
+        var requested = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                if (mgr.isRequestPinAppWidgetSupported) {
+                    requested = mgr.requestPinAppWidget(ComponentName(this, ClockWidget::class.java), null, null)
+                }
+            } catch (e: Exception) { requested = false }
+        }
+        if (!requested) { showWidgetGuide(); return }
+        // một số launcher báo hỗ trợ nhưng không hiện gì → nếu app không bị che sau 1,5 giây thì hiện hướng dẫn
+        handler.postDelayed({
+            if (pausedAt < start && !isFinishing) showWidgetGuide()
+        }, 1500)
+    }
+
+    private fun showWidgetGuide() {
+        AlertDialog.Builder(this)
+            .setTitle("Thêm widget ra màn hình chính")
+            .setMessage("Máy của bạn không cho thêm tự động. Làm thủ công:\n\n" +
+                "1. Bấm \"Về màn hình chính\" bên dưới.\n" +
+                "2. Nhấn giữ vùng trống (hoặc chụm hai ngón tay) trên màn hình chính.\n" +
+                "3. Chọn \"Widget\" (vivo: \"Tiện ích\" / \"Công cụ\").\n" +
+                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget 4x3 rồi kéo thả ra màn hình.\n\n" +
+                "Nếu không thấy trong danh sách: Cài đặt → Ứng dụng → Đồng hồ Thời tiết → cho phép hiển thị trên màn hình chính.")
+            .setPositiveButton("Về màn hình chính") { _, _ ->
+                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(i: Intent?) {
+        val t = i?.getIntExtra("tab", -1) ?: -1
+        if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LiquidLight.start(this)
+        clearOldAlarms()
+        clockTools.resume()
+        permPane.refresh()
+        refreshAll()
+        if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
+        firstTick = true
+        handler.post(tick)
+        if (hasLocPerm() && System.currentTimeMillis() - lastLocAt > 10 * 60 * 1000L) locateNow(false)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        LiquidLight.stop()
+        clockTools.pause()
+        pausedAt = System.currentTimeMillis()
+        handler.removeCallbacks(tick)
+    }
+
+    // ---------- vị trí GPS ----------
+    private var lastLocAt = 0L
+    private fun hasLocPerm() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** Lấy vị trí GPS chính xác (ưu tiên GPS vệ tinh), dùng đúng tọa độ đó để tải thời tiết. */
+    @Suppress("MissingPermission")
+    private fun locateNow(showMsg: Boolean) {
+        if (!hasLocPerm()) return
+        lastLocAt = System.currentTimeMillis()
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        val providers = lm.getProviders(true)
+        if (providers.isEmpty()) { if (showMsg) toast("Hãy bật Vị trí (GPS) trong cài đặt của máy."); return }
+        var best: Location? = null
+        for (p in providers) {
+            val l: Location = (try { lm.getLastKnownLocation(p) } catch (e: Exception) { null }) ?: continue
+            if (best == null || l.time > best!!.time) best = l
+        }
+        // vị trí vừa có (dưới 2 phút) và sai số nhỏ thì dùng luôn
+        if (best != null && System.currentTimeMillis() - best!!.time < 2 * 60 * 1000L && best!!.accuracy <= 50f) { applyLocation(best!!, showMsg); return }
+        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val prov = when {
+            fine && providers.contains(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+            providers.contains(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+            providers.contains(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+            else -> providers[0]
+        }
+        if (showMsg) toast("Đang lấy vị trí chính xác…")
+        val cs = CancellationSignal()
+        var done = false
+        val h = Handler(Looper.getMainLooper())
+        fun finish(loc: Location?) {
+            if (done) return
+            done = true
+            val l = loc ?: best
+            if (l != null) applyLocation(l, showMsg) else if (showMsg) toast("Không lấy được vị trí. Hãy ra nơi thoáng hoặc bật Vị trí.")
+        }
+        // quá 15 giây mà chưa có vị trí mới thì dùng vị trí tốt nhất đang có
+        h.postDelayed({ if (!done) { cs.cancel(); finish(null) } }, 15000)
+        try {
+            LocationManagerCompat.getCurrentLocation(lm, prov, cs, ContextCompat.getMainExecutor(this)) { loc ->
+                h.removeCallbacksAndMessages(null); finish(loc)
+            }
+        } catch (e: Exception) { h.removeCallbacksAndMessages(null); finish(null) }
+    }
+
+    private fun applyLocation(loc: Location, showMsg: Boolean) {
+        var idx = 0; var bd = Double.MAX_VALUE
+        WeatherRepo.cities.forEachIndexed { i, c ->
+            val r = FloatArray(1)
+            Location.distanceBetween(loc.latitude, loc.longitude, c.lat, c.lon, r)
+            if (r[0] < bd) { bd = r[0].toDouble(); idx = i }
+        }
+        val ed = Prefs.sp(this).edit().putInt("city", idx).putBoolean("gps_coords", true)
+            .putString("loc_lat", String.format(java.util.Locale.US, "%.5f", loc.latitude))
+            .putString("loc_lon", String.format(java.util.Locale.US, "%.5f", loc.longitude))
+        if (Prefs.s(this, "loc_name", "").isEmpty()) ed.putString("loc_name", WeatherRepo.cities[idx].name)
+        ed.apply()
+        if (showMsg) toast("Đã lấy vị trí chính xác (sai số khoảng " + loc.accuracy.toInt() + " m)")
+        fetchWeather(false)
+        // tên phường / xã (nếu máy có dịch vụ địa chỉ)
+        thread {
+            try {
+                if (android.location.Geocoder.isPresent()) {
+                    @Suppress("DEPRECATION")
+                    val a = android.location.Geocoder(this, java.util.Locale("vi", "VN")).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
+                    val n = listOf(a?.subLocality, a?.locality, a?.subAdminArea, a?.adminArea).firstOrNull { !it.isNullOrBlank() }
+                    if (n != null) {
+                        Prefs.sp(this).edit().putString("loc_name", n).apply()
+                        runOnUiThread { refreshAll() }
+                    }
+                }
+            } catch (e: Exception) { }
+        }
+    }
+
+    /** Mở trang xin quyền vị trí (dùng cho mục Quyền ứng dụng). */
+    fun requestLocation() {
+        askLocation.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+    }
+
+    // ---------- helpers ----------
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    /** Màn hình "Cài đặt lịch" (kính, toàn màn hình): dùng lại khối công tắc secCalendar. */
+    private fun showCalSettings() {
+        val sec = findViewById<LinearLayout>(R.id.secCalendar)
+        val home = sec.parent as? android.view.ViewGroup ?: return
+        val d = resources.displayMetrics.density
+        fun dp(v: Int) = (v * d).toInt()
+        val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar)
+        val root = android.widget.FrameLayout(this)
+        root.addView(ImageView(this).apply { setImageResource(R.drawable.bg_theme2); scaleType = ImageView.ScaleType.CENTER_CROP }, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(24)) }
+        root.addView(android.widget.ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER; addView(col) }, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply {
+            text = "‹"; textSize = 30f; setTextColor(Color.WHITE); gravity = android.view.Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52)); Themes.applyGlass(this, true)
+            setOnClickListener { dlg.dismiss() }
+        })
+        head.addView(TextView(this).apply { text = "Cài đặt lịch"; textSize = 20f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); setPadding(dp(16), 0, 0, 0) })
+        col.addView(head)
+        val idx = home.indexOfChild(sec)
+        home.removeView(sec)
+        sec.visibility = View.VISIBLE
+        col.addView(sec, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+        dlg.setOnDismissListener {
+            col.removeView(sec); sec.visibility = View.GONE
+            home.addView(sec, idx.coerceIn(0, home.childCount))
+        }
+        dlg.setContentView(root)
+        dlg.window?.setLayout(-1, -1)
+        dlg.window?.decorView?.viewTreeObserver?.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
+        dlg.show()
+    }
+
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
+    private fun sw(id: Int, key: String, def: Boolean) {
+        val s = findViewById<CompoundButton>(id)
+        s.isChecked = Prefs.b(this, key, def)
+        s.setOnCheckedChangeListener { _, v -> Prefs.sp(this).edit().putBoolean(key, v).apply(); onChanged(key) }
+    }
+
+    private fun spinner(id: Int, key: String, items: List<String>) {
+        val s = findViewById<Spinner>(id)
+        s.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, items)
+            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        val def = when (key) { "wstyle" -> 1; "wtheme" -> 2; else -> 0 }  // mặc định: Kính lỏng iOS + chủ đề Đêm
+        s.setSelection(Prefs.i(this, key, def))
+        s.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, rowId: Long) {
+                if (pos != Prefs.i(this@MainActivity, key, def)) {
+                    Prefs.sp(this@MainActivity).edit().putInt(key, pos).apply(); onChanged(key)
+                }
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+    }
+
+    private fun seek(id: Int, key: String, min: Int, def: Int, label: Int, fmt: (Int) -> String) {
+        val s = findViewById<SeekBar>(id); val tv = findViewById<TextView>(label)
+        val v = Prefs.i(this, key, def)
+        s.progress = v - min; tv.text = fmt(v)
+        s.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) { tv.text = fmt(p + min) }
+            override fun onStartTrackingTouch(sb: SeekBar) {}
+            override fun onStopTrackingTouch(sb: SeekBar) {
+                Prefs.sp(this@MainActivity).edit().putInt(key, sb.progress + min).apply(); onChanged(key)
+            }
+        })
+    }
+
+    private fun onChanged(key: String) {
+        refreshAll()
+        if (key == "city") fetchWeather(false)
+    }
+
+    /** Tab đang chọn in đậm, các tab khác chữ thường (kiểu thanh viên thuốc). */
+    private fun boldSelectedTab() {
+        val tl = findViewById<TabLayout>(R.id.tabMain)
+        for (i in 0 until tl.tabCount) {
+            val tabView = tl.getTabAt(i)?.view ?: continue
+            for (c in 0 until tabView.childCount) {
+                val child = tabView.getChildAt(c)
+                if (child is TextView) child.setTypeface(null, if (i == tl.selectedTabPosition) Typeface.BOLD else Typeface.NORMAL)
+            }
+        }
+    }
+
+    private fun renderTab() {
+        when (curTab) {
+            1 -> calPane.refresh()
+            2 -> renderForecast()
+            3 -> renderPreview()
+        }
+    }
+
+    private fun refreshAll() {
+        applyTheme()
+        findViewById<View>(R.id.llSecApp).visibility = View.VISIBLE   // giây trong app: luôn bật
+        val c = Calendar.getInstance()
+        findViewById<TextView>(R.id.tvDate).text = Vn.dateLine(c)
+        findViewById<TextView>(R.id.tvLunar).apply {
+            text = Vn.lunarLine(c)
+            visibility = if (Prefs.b(this@MainActivity, "lunar_on", true)) View.VISIBLE else View.GONE
+        }
+        val hol = Holidays.todayLabel(this)
+        findViewById<TextView>(R.id.tvHoliday).apply {
+            text = hol ?: ""
+            visibility = if (hol != null) View.VISIBLE else View.GONE
+        }
+        updateFlip()
+        renderWeather()
+        renderTab()
+        ClockWidget.updateAll(this)
+    }
+
+    // ---------- hoạt ảnh lật số ----------
+    private fun updateFlip() {
+        val c = Calendar.getInstance()
+        val h24 = Prefs.b(this, "h24", true)
+        val h = if (h24) c.get(Calendar.HOUR_OF_DAY) else c.get(Calendar.HOUR).let { if (it == 0) 12 else it }
+        val anim = false
+        findViewById<FlipCardView>(R.id.flipH).setValue(String.format("%02d", h), anim)
+        findViewById<FlipCardView>(R.id.flipM).setValue(String.format("%02d", c.get(Calendar.MINUTE)), anim)
+        firstTick = false
+    }
+
+    /** Áp dụng chủ đề, ảnh nền, kiểu kính cho giao diện app. */
+    private fun applyTheme() {
+        if (appliedKey == "grad") return
+        appliedKey = "grad"
+        val bg = findViewById<ImageView>(R.id.appBg)
+        bg.setImageResource(R.drawable.bg_theme2)
+        findViewById<View>(R.id.scrim).setBackgroundColor(Color.argb(10 * 255 / 100, 0, 0, 0))
+        bg.addOnLayoutChangeListener { _, l, t2, r, b, ol, ot, orr, ob ->
+            if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll() }
+        }
+        if (bg.width > 0) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll() }
+        window.decorView.viewTreeObserver.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
+
+        for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget)) {
+            Themes.applyGlass(findViewById<View>(id))
+        }
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnAddWidget, R.id.tabMain)) {
+            Themes.applyGlass(findViewById<View>(id), true)
+        }
+        val acc = Themes.accent(this)
+        findViewById<TabLayout>(R.id.tabMain).apply {
+            setTabTextColors(Color.parseColor("#CCFFFFFF"), Color.WHITE)
+            setSelectedTabIndicator(LiquidGlassDrawable(resources.displayMetrics.density, 40f, 0x662E93AA))
+        }
+        findViewById<View>(R.id.previewBox).setBackgroundResource(Themes.bgs[2])
+    }
+
+
+    private fun fetchWeather(showResult: Boolean) {
+        thread {
+            val w = WeatherRepo.fetch(this)
+            val err = WeatherRepo.lastError(this)
+            runOnUiThread {
+                renderWeather(); renderTab()
+                if (showResult) {
+                    if (err == null && w != null) toast("Đã cập nhật thời tiết")
+                    else toast("Không tải được thời tiết. Kiểm tra mạng.\n" + (err ?: ""))
+                }
+            }
+            ClockWidget.updateAll(this)
+        }
+    }
+
+    // ---------- đồng hồ / thời tiết ----------
+    private fun renderWeather() {
+        findViewById<TextView>(R.id.tvCity).text = WeatherRepo.cityName(this)
+        val w = WeatherRepo.cached(this)
+        if (w == null) {
+            findViewById<TextView>(R.id.tvCond).text = if (WeatherRepo.lastError(this) != null) "Chưa tải được (bấm Làm mới)" else "Đang tải…"
+            return
+        }
+        val (txt, icon) = WeatherRepo.desc(w.code, w.isDay, w.wind)
+        findViewById<TextView>(R.id.tvCond).text = txt
+        findViewById<TextView>(R.id.tvTemp).text = WeatherRepo.fmt(this, w.temp)
+    }
+
+    // ---------- lịch cả năm ----------
+    fun buildYear() {
+        val ll = findViewById<LinearLayout>(R.id.llYear)
+        ll.removeAllViews()
+        findViewById<TextView>(R.id.tvMonth).text = "Năm $calYear • ${LunarCalendar.canChi(calYear)}"
+        val today = Calendar.getInstance()
+        for (m in 0..11) ll.addView(monthView(calYear, m, today))
+        if (calYear == today.get(Calendar.YEAR)) {
+            val sv = findViewById<ScrollView>(R.id.scrollYear)
+            sv.post { sv.scrollTo(0, ll.getChildAt(today.get(Calendar.MONTH)).top) }
+        }
+    }
+
+    private fun monthView(y: Int, m: Int, today: Calendar): LinearLayout {
+        val mon = Prefs.b(this, "wk_mon", true)
+        val showL = Prefs.b(this, "lunar_on", true)
+        val showH = Prefs.b(this, "hol_on", true)
+        val showE = Prefs.b(this, "ev_on", false) && Events.hasPerm(this)
+        val evs: Map<Int, List<String>> = if (showE) Events.byDay(this, y, m) else emptyMap()
+        val red = Color.parseColor("#FF8A80"); val gold = Color.parseColor("#FFD54F")
+        val notes = StringBuilder()
+
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            also { Themes.applyGlass(it) }
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(10)) }
+        }
+        box.addView(TextView(this).apply {
+            text = "Tháng ${m + 1}"; textSize = 18f; setTypeface(typeface, Typeface.BOLD); setPadding(dp(6), 0, 0, dp(4))
+        })
+        val g = GridLayout(this).apply { columnCount = 7 }
+        val heads = if (mon) listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN") else listOf("CN", "T2", "T3", "T4", "T5", "T6", "T7")
+        heads.forEachIndexed { i, h ->
+            g.addView(cell(h, 0, i, 13f).apply { setTextColor(if (h == "CN") red else Themes.accent(this@MainActivity)) })
+        }
+        val first = Calendar.getInstance().apply { clear(); set(y, m, 1, 12, 0) }
+        val dow = first.get(Calendar.DAY_OF_WEEK)
+        val offset = if (mon) (dow + 5) % 7 else dow - 1
+        for (d in 1..first.getActualMaximum(Calendar.DAY_OF_MONTH)) {
+            val idx = offset + d - 1
+            val tv = cell("$d", 1 + idx / 7, idx % 7, 14f)
+            val l = LunarCalendar.convert(d, m + 1, y)
+            val hol = if (showH) Holidays.list(d, m + 1, y, l) else emptyList()
+            val ev = evs[d]
+
+            var bot = if (showL) (if (l.day == 1) "${l.day}/${l.month}" else "${l.day}") else ""
+            if (ev != null) bot += if (bot.isEmpty()) "●" else " ●"
+            val top = "$d"
+            val s = SpannableString(if (bot.isEmpty()) top else "$top\n$bot")
+            if (bot.isNotEmpty()) {
+                s.setSpan(RelativeSizeSpan(0.62f), top.length + 1, s.length, 0)
+                s.setSpan(ForegroundColorSpan(Color.parseColor("#B2EBF2")), top.length + 1, s.length, 0)
+                if (ev != null) s.setSpan(ForegroundColorSpan(Color.parseColor("#FFAB91")), s.length - 1, s.length, 0)
+            }
+            tv.text = s
+
+            if (idx % 7 == (if (mon) 6 else 0)) tv.setTextColor(red)
+            if (hol.isNotEmpty()) tv.setTextColor(if (hol.any { Holidays.isOff(it) }) red else gold)
+            if (today.get(Calendar.YEAR) == y && today.get(Calendar.MONTH) == m && today.get(Calendar.DAY_OF_MONTH) == d) {
+                tv.background = GradientDrawable().apply {
+                    cornerRadius = dp(10).toFloat(); setColor(Themes.accent(this@MainActivity))
+                }
+                tv.setTextColor(Color.parseColor("#102027"))
+            }
+            g.addView(tv)
+            if (hol.isNotEmpty()) notes.append("• $d/${m + 1}: ${hol.joinToString(", ")}\n")
+            ev?.forEach { notes.append("• $d/${m + 1}: $it\n") }
+        }
+        box.addView(g)
+        if (notes.isNotEmpty()) {
+            box.addView(TextView(this).apply {
+                text = notes.toString().trim(); textSize = 12.5f
+                setTextColor(Color.parseColor("#E0F7FA")); setPadding(dp(6), dp(8), dp(6), 0)
+            })
+        }
+        return box
+    }
+
+    private fun cell(text: String, row: Int, col: Int, size: Float) = TextView(this).apply {
+        this.text = text
+        gravity = Gravity.CENTER
+        setPadding(0, dp(4), 0, dp(4))
+        textSize = size
+        layoutParams = GridLayout.LayoutParams(GridLayout.spec(row), GridLayout.spec(col, 1f)).apply {
+            width = 0; setMargins(1, 1, 1, 1)
+        }
+    }
+
+    // ---------- dự báo 7 ngày ----------
+    private val weatherPane by lazy { WeatherPane(this) }
+    private fun renderForecast() { weatherPane.refresh() }
+
+    // ---------- xem trước widget ----------
+    /**
+     * Xem trước widget: launcher (vivo) vẽ widget với mật độ nhỏ hơn app khoảng 13% (đo từ ảnh chụp: chữ, icon, lề
+     * đều nhỏ hơn ~1,15 lần với cùng chiều rộng). Nên vẽ widget vào khung lớn hơn 1/LAUNCHER_SCALE rồi thu lại,
+     * tỉ lệ rộng : cao ≈ 1,37 như widget thật.
+     */
+    private fun renderPreview(retry: Int = 0) {
+        val box = findViewById<FrameLayout>(R.id.previewBox)
+        if (box.width <= 0) {
+            if (retry < 5) box.post { renderPreview(retry + 1) }
+            return
+        }
+        val s = 0.87f
+        val w = box.width
+        val h = (w / 1.37f).toInt()
+        if (box.layoutParams.height != h) box.layoutParams = box.layoutParams.apply { height = h }
+        box.removeAllViews()
+        box.clipChildren = true
+        try {
+            val inner = FrameLayout(this).apply {
+                layoutParams = FrameLayout.LayoutParams((w / s).toInt(), (h / s).toInt())
+                pivotX = 0f; pivotY = 0f; scaleX = s; scaleY = s
+            }
+            inner.addView(ClockWidget.build(this).apply(applicationContext, inner))
+            box.addView(inner)
+        } catch (e: Exception) { }
+    }
+
+    // ---------- dòng chữ + icon trên widget ----------
+    private val hdrHandler = Handler(Looper.getMainLooper())
+    private val hdrApply = Runnable { ClockWidget.updateAll(this); if (curTab == 3) renderPreview() }
+
+    private fun setupHeaderText() {
+        val et = findViewById<EditText>(R.id.etHdr)
+        et.setText(Prefs.s(this, "hdr_text", "Design by A Thưởng"))
+        et.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) {
+                Prefs.sp(this@MainActivity).edit().putString("hdr_text", e?.toString() ?: "").apply()
+                hdrHandler.removeCallbacks(hdrApply); hdrHandler.postDelayed(hdrApply, 500)
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+    }
+
+    private fun setupHeaderIcons() {
+        val row = findViewById<LinearLayout>(R.id.llHdrIcons)
+        val dp = resources.displayMetrics.density
+        fun paint() {
+            row.removeAllViews()
+            val cur = Prefs.i(this, "hdr_icon", 1)
+            HeaderArt.ICONS.forEachIndexed { i, ic ->
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                    setPadding((8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt())
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                        .apply { marginEnd = (8 * dp).toInt() }
+                    background = GradientDrawable().apply {
+                        cornerRadius = 14 * dp
+                        setColor(if (i == cur) 0x33FFFFFF else 0x14FFFFFF)
+                        setStroke((if (i == cur) 2 else 1).times(dp).toInt(), if (i == cur) 0xFFFFD54F.toInt() else 0x33FFFFFF)
+                    }
+                }
+                val box = FrameLayout(this).apply { layoutParams = LinearLayout.LayoutParams((84 * dp).toInt(), (44 * dp).toInt()) }
+                if (ic.left != 0) {
+                    box.addView(ImageView(this).apply { setImageResource(ic.left); layoutParams = FrameLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt(), Gravity.CENTER_VERTICAL or Gravity.START) })
+                    box.addView(ImageView(this).apply {
+                        if (ic.right != null) setImageResource(ic.right) else { setImageResource(ic.left); scaleX = -1f }
+                        layoutParams = FrameLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt(), Gravity.CENTER_VERTICAL or Gravity.END) })
+                } else {
+                    box.addView(TextView(this).apply { text = "✕"; textSize = 20f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER; layoutParams = FrameLayout.LayoutParams(-1, -1) })
+                }
+                cell.addView(box)
+                cell.addView(TextView(this).apply { text = ic.name; textSize = 11f; setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER })
+                cell.setOnClickListener {
+                    Prefs.sp(this).edit().putInt("hdr_icon", i).apply(); paint()
+                    hdrHandler.removeCallbacks(hdrApply); hdrHandler.post(hdrApply)
+                }
+                row.addView(cell)
+            }
+        }
+        paint()
+    }
+
+    // ---------- danh sách màu chữ: nền kính tối, mỗi dòng hiện đúng màu của nó ----------
+    private fun colorPreview(ci: Int, t: String): CharSequence {
+        val cols = HeaderArt.colorsFor(ci)
+        val sp = SpannableString(t)
+        if (cols.size == 1) { sp.setSpan(ForegroundColorSpan(cols[0]), 0, t.length, 0); return sp }
+        val ev = android.animation.ArgbEvaluator()
+        val n = t.length
+        for (i in 0 until n) {
+            val pos = (if (n > 1) i / (n - 1f) else 0f) * (cols.size - 1)
+            val k = pos.toInt().coerceAtMost(cols.size - 2)
+            val c = ev.evaluate(pos - k, cols[k], cols[k + 1]) as Int
+            sp.setSpan(ForegroundColorSpan(c), i, i + 1, 0)
+        }
+        return sp
+    }
+
+    private fun styleColorSpinner() {
+        val s = findViewById<Spinner>(R.id.spHdrColor)
+        val dp = resources.displayMetrics.density
+        val items = HeaderArt.COLORS
+        s.adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.text = colorPreview(position, items[position]); v.setTypeface(null, Typeface.BOLD)
+                return v
+            }
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getDropDownView(position, convertView, parent) as TextView
+                v.text = colorPreview(position, items[position]); v.setTypeface(null, Typeface.BOLD)
+                v.textSize = 17f; v.setBackgroundColor(Color.TRANSPARENT)
+                v.setPadding((18 * dp).toInt(), (12 * dp).toInt(), (18 * dp).toInt(), (12 * dp).toInt())
+                return v
+            }
+        }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        s.setSelection(Prefs.i(this, "hdr_color", 0).coerceIn(items.indices))
+        s.setPopupBackgroundDrawable(GradientDrawable().apply {
+            cornerRadius = 18 * dp; setColor(0xEE0E0E16.toInt()); setStroke((1 * dp).toInt().coerceAtLeast(1), 0x44FFFFFF)
+        })
+    }
+}

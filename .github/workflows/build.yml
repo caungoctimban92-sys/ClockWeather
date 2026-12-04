@@ -5,16 +5,14 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Giai nen du an
-        run: |
-          for z in *.zip; do unzip -o -q "$z"; done
-          ls
 
       - uses: actions/setup-java@v4
         with:
@@ -33,8 +31,16 @@ jobs:
           VER=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
           mkdir -p out
           cp app/build/outputs/apk/debug/app-debug.apk "out/DongHoThoiTiet-v${VER}.apk"
+          echo "VER=$VER" >> $GITHUB_ENV
 
       - uses: actions/upload-artifact@v4
         with:
           name: ClockWeather-APK
           path: out/*.apk
+
+      - name: Phat hanh APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "v${VER}" --yes --cleanup-tag || true
+          gh release create "v${VER}" out/*.apk --title "v${VER}" --notes "Ban build tu dong"

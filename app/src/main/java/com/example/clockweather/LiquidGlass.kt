@@ -1,0 +1,277 @@
+package com.example.clockweather
+
+import android.content.Context
+import android.graphics.*
+import android.graphics.drawable.Drawable
+import android.graphics.BitmapFactory
+import android.view.View
+
+/** (Giữ để MainActivity gọi không lỗi.) */
+object LiquidLight {
+    fun start(c: Context) {}
+    fun stop() {}
+}
+
+/** Ảnh nền app đã làm mờ sẵn, để mỗi thẻ kính "nhìn xuyên" qua và lấy màu nền phía sau. */
+object GlassBackdrop {
+    var bmp: Bitmap? = null
+    val views = java.util.WeakHashMap<View, Boolean>()
+    fun invalidateAll() { for (v in views.keys.toList()) if (v.isShown) v.invalidate() }
+    var bgView: View? = null
+    private val loc = IntArray(2)
+
+    fun build(bg: android.widget.ImageView, scrim: Int) {
+        val w = bg.width; val h = bg.height
+        val dr = bg.drawable?.constantState?.newDrawable()?.mutate() ?: bg.drawable
+        if (w <= 0 || h <= 0 || dr == null) return
+        bgView = bg
+        val sw = (w / 8).coerceAtLeast(16); val sh = (h / 8).coerceAtLeast(16)
+        val small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
+        val c = Canvas(small)
+        if (dr.intrinsicWidth <= 0 || dr.intrinsicHeight <= 0) {
+            dr.mutate().setBounds(0, 0, sw, sh); dr.draw(c)
+        } else {
+            val iw = dr.intrinsicWidth; val ih = dr.intrinsicHeight
+            val s = maxOf(sw / iw.toFloat(), sh / ih.toFloat())
+            val dw = (iw * s).toInt(); val dh = (ih * s).toInt()
+            val l = (sw - dw) / 2; val t = (sh - dh) / 2
+            dr.mutate().setBounds(l, t, l + dw, t + dh); dr.draw(c)
+        }
+        c.drawColor(Color.argb(scrim * 255 / 100, 0, 0, 0))
+        boxBlur(small, 3); boxBlur(small, 3)
+        bmp = small
+    }
+
+    private fun boxBlur(b: Bitmap, r: Int) {
+        val w = b.width; val h = b.height
+        val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+        val tmp = IntArray(w * h)
+        for (pass in 0..1) {
+            val src = if (pass == 0) px else tmp; val dst = if (pass == 0) tmp else px
+            val len = if (pass == 0) w else h; val cnt = if (pass == 0) h else w
+            for (line in 0 until cnt) {
+                for (i in 0 until len) {
+                    var a = 0; var rr = 0; var g = 0; var bb = 0; var n = 0
+                    for (k in -r..r) {
+                        val j = (i + k).coerceIn(0, len - 1)
+                        val p = if (pass == 0) src[line * w + j] else src[j * w + line]
+                        a += p ushr 24; rr += (p shr 16) and 255; g += (p shr 8) and 255; bb += p and 255; n++
+                    }
+                    val o = (a / n shl 24) or (rr / n shl 16) or (g / n shl 8) or (bb / n)
+                    if (pass == 0) dst[line * w + i] = o else dst[i * w + line] = o
+                }
+            }
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h)
+    }
+
+    /** Vẽ phần nền mờ nằm dưới view, đã clip theo thẻ. */
+    fun drawBehind(c: Canvas, v: View?, clip: Path, p: Paint, w: Float, h: Float, zoom: Float = 1f, dx: Float = 0f, dy: Float = 0f, hole: Path? = null) {
+        if (v == null) return
+        val b = bmp ?: return; val bg = bgView ?: return
+        val a = IntArray(2); val o = IntArray(2)
+        v.getLocationOnScreen(a); bg.getLocationOnScreen(o)
+        c.save(); c.clipPath(clip)
+        if (hole != null) c.clipPath(hole, Region.Op.DIFFERENCE)
+        if (zoom != 1f) c.scale(zoom, zoom, w / 2f, h / 2f)
+        c.translate((o[0] - a[0]).toFloat() + dx, (o[1] - a[1]).toFloat() + dy)
+        c.drawBitmap(b, null, RectF(0f, 0f, bg.width.toFloat(), bg.height.toFloat()), p)
+        c.restore()
+    }
+}
+
+
+/** Kính lỏng 3D thật (Android 13+): khúc xạ + tán sắc ở mép, đèn chiếu tạo khối, viền sáng — viết bằng AGSL. */
+object GlassAgsl {
+    @Volatile var failed = false
+    const val SRC = """
+uniform shader bg;
+uniform float2 size;
+uniform float radius;
+uniform float bevel;
+uniform float dens;
+
+float3 satur(float3 c, float s) { float l = dot(c, float3(0.299, 0.587, 0.114)); return mix(float3(l), c, s); }
+
+half4 main(float2 p) {
+  float2 c = size * 0.5;
+  float2 q = abs(p - c) - (size * 0.5 - float2(radius));
+  float sd = length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
+  float d = -sd;
+  if (d < -1.0) { return half4(0.0); }
+  float2 s = sign(p - c);
+  float2 n2;
+  if (q.x > 0.0 || q.y > 0.0) { n2 = normalize(max(q, float2(0.0))); }
+  else { if (q.x > q.y) { n2 = float2(1.0, 0.0); } else { n2 = float2(0.0, 1.0); } }
+  n2 = n2 * s;
+  float t = clamp(d / bevel, 0.0, 1.0);
+  float e = 1.0 - t;
+  float3 n3 = normalize(float3(n2 * pow(e, 1.5) * 1.7, 1.0));
+  float off = e * e * bevel * 1.1;
+  float3 col;
+  col.r = bg.eval(p + n2 * off * 0.92).r;
+  col.g = bg.eval(p + n2 * off * 1.00).g;
+  col.b = bg.eval(p + n2 * off * 1.10).b;
+  col = satur(col, 1.45) * 1.12 + float3(0.035);
+  col = mix(col, float3(1.0), 0.05);
+  float3 L = normalize(float3(-0.55, -0.75, 0.55));
+  float3 L2 = normalize(float3(0.55, 0.75, 0.45));
+  float3 V = float3(0.0, 0.0, 1.0);
+  float sp = pow(max(dot(n3, normalize(L + V)), 0.0), 28.0);
+  float sp2 = pow(max(dot(n3, normalize(L2 + V)), 0.0), 24.0);
+  float fres = pow(1.0 - n3.z, 2.2);
+  float ink = smoothstep(0.0, 1.0, e);
+  col += float3(1.0) * (sp * 0.95 + sp2 * 0.55) * ink;
+  float2 tl = normalize(float2(-0.6, -0.8));
+  float2 br = normalize(float2(0.6, 0.8));
+  col += float3(1.0) * fres * 0.30 * (0.55 + 0.45 * dot(n2, tl));
+  float shd = smoothstep(0.1, 0.6, e) * max(dot(n2, br), 0.0);
+  col *= 1.0 - 0.20 * shd;
+  float rim = 1.0 - smoothstep(0.0, 1.7 * dens, d);
+  col += float3(1.0) * rim * (0.35 + 0.40 * max(dot(n2, tl), 0.0) + 0.25 * max(dot(n2, br), 0.0));
+  float gy = clamp(1.0 - p.y / (size.y * 0.42), 0.0, 1.0);
+  float gx = smoothstep(0.0, radius * 0.9, d);
+  col += float3(1.0) * gy * gy * 0.13 * gx;
+  float a = smoothstep(-1.0, 1.0, d);
+  col = min(col, float3(1.0));
+  return half4(half3(col * a), half(a));
+}
+"""
+}
+
+/**
+ * Kính lỏng bóng: nền mờ & đậm màu phía sau, thân kính, dải bóng phía trên, vệt phản chiếu chéo,
+ * viền dày (sáng trên-trái, tối dưới-phải) — viết lại theo ảnh phác thảo đã duyệt.
+ */
+class LiquidGlassDrawable(private val density: Float, private val radiusDp: Float, private val tint: Int = 0) : Drawable() {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bp = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
+            setSaturation(1.5f)
+            postConcat(ColorMatrix(floatArrayOf(1.06f, 0f, 0f, 0f, 2f, 0f, 1.06f, 0f, 0f, 2f, 0f, 0f, 1.06f, 0f, 2f, 0f, 0f, 0f, 1f, 0f)))
+        })
+    }
+    private val rect = RectF()
+    private val path = Path()
+    private val hole = Path()
+    private var rs: Any? = null
+    private val agslPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val redP = bp2(true)
+    private val blueP = bp2(false)
+    private fun bp2(red: Boolean) = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        val m = ColorMatrix(floatArrayOf(
+            if (red) 1f else 0f, 0f, 0f, 0f, 0f,
+            0f, 0f, 0f, 0f, 0f,
+            0f, 0f, if (red) 0f else 1f, 0f, 0f,
+            0f, 0f, 0f, 0.55f, 0f))
+        colorFilter = ColorMatrixColorFilter(m); xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
+    }
+
+    private fun lin(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray? = null) =
+        LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
+
+    override fun draw(c: Canvas) {
+        val b = bounds
+        if (b.width() < 4 || b.height() < 4) return
+        val d = density
+        val w = b.width().toFloat(); val h = b.height().toFloat()
+        val r = minOf(radiusDp * d, minOf(w, h) / 2f)
+        rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
+        path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
+
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgsl.failed) {
+            val hv = callback as? View
+            if (hv != null) GlassBackdrop.views[hv] = true
+            if (hv != null && GlassBackdrop.bmp != null && drawAgsl(c, hv, w, h, r)) return
+        }
+        // 0) nền mờ, sáng & đậm màu lấy từ ảnh nền phía sau (có "nhìn xuyên")
+        val host = callback as? View
+        if (host != null) GlassBackdrop.views[host] = true
+        val ringW = minOf(6f * d, minOf(w, h) * 0.2f)
+        if (GlassBackdrop.bmp != null && host != null) {
+            GlassBackdrop.drawBehind(c, host, path, bp, w, h, 1.04f)
+        }
+
+        if (tint != 0) { p.style = Paint.Style.FILL; p.shader = null; p.color = tint; c.drawRoundRect(rect, r, r, p) }
+        // 1) lớp tối rất nhẹ để chữ trắng luôn đọc được
+        p.style = Paint.Style.FILL; p.shader = null; p.color = 0x14000A1E
+        c.drawRoundRect(rect, r, r, p)
+
+        // 2) thân kính
+        p.style = Paint.Style.FILL
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x30FFFFFF, 0x0CFFFFFF, 0x04FFFFFF, 0x1CFFFFFF), floatArrayOf(0f, .4f, .6f, 1f))
+        c.drawRoundRect(rect, r, r, p)
+
+        // 3) vệt phản chiếu chéo
+        c.save(); c.clipPath(path)
+        p.shader = lin(rect.left, rect.top, rect.left + w * 0.9f, rect.top + h * 0.9f, intArrayOf(0x00FFFFFF, 0x00FFFFFF, 0x40FFFFFF, 0x00FFFFFF), floatArrayOf(0f, .2f, .32f, .42f))
+        c.drawRect(rect, p)
+        c.restore()
+
+        // 4) tối nhẹ ở đáy để thấy độ dày kính
+        p.shader = lin(0f, rect.bottom - h * 0.4f, 0f, rect.bottom, intArrayOf(0x00000000, 0x26000000))
+        c.save(); c.clipPath(path); c.drawRect(rect.left, rect.bottom - h * 0.4f, rect.right, rect.bottom, p); c.restore()
+
+        // 5) viền: sáng trên-trái, mờ dưới-phải, kèm viền trong dày
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 3f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x60FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF), floatArrayOf(0f, .35f, .65f, 1f))
+        c.save(); c.clipPath(path)
+        c.drawRoundRect(rect, r, r, p); c.restore()
+        p.strokeWidth = 1.2f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0xF2FFFFFF.toInt(), 0x66FFFFFF, 0x4DFFFFFF, 0xA0FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f))
+        c.drawRoundRect(rect.left + .8f * d, rect.top + .8f * d, rect.right - .8f * d, rect.bottom - .8f * d, r, r, p)
+
+        // 5b) bóng trong ở mép dưới-phải (tạo cảm giác khối dày)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 5f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x00000000, 0x00000000, 0x00000000, 0x40000000), floatArrayOf(0f, .45f, .6f, 1f))
+        c.save(); c.clipPath(path); c.drawRoundRect(rect, r, r, p); c.restore()
+        // 5c) viền trong thứ hai + ánh sáng tụ ở đáy (độ dày của kính)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x55FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x66FFFFFF), floatArrayOf(0f, .3f, .7f, 1f))
+        val k = 3.5f * d
+        c.drawRoundRect(rect.left + k, rect.top + k, rect.right - k, rect.bottom - k, maxOf(r - k, 2f), maxOf(r - k, 2f), p)
+        val cb = minOf(14f * d, h * 0.3f)
+        p.style = Paint.Style.FILL
+        p.shader = lin(0f, rect.bottom - cb, 0f, rect.bottom, intArrayOf(0x00FFFFFF, 0x28FFFFFF))
+        c.save(); c.clipPath(path); c.drawRect(rect.left, rect.bottom - cb, rect.right, rect.bottom, p); c.restore()
+        // 6) dải bóng phía trên
+        val th = minOf(h * 0.34f, 70f * d)
+        p.style = Paint.Style.FILL
+        p.shader = lin(0f, rect.top, 0f, rect.top + th, intArrayOf(0x30FFFFFF, 0x08FFFFFF, 0x00FFFFFF), floatArrayOf(0f, .6f, 1f))
+        c.save(); c.clipPath(path); c.drawRect(rect.left, rect.top, rect.right, rect.top + th, p); c.restore()
+        p.shader = null
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private fun drawAgsl(c: Canvas, host: View, w: Float, h: Float, r: Float): Boolean {
+        try {
+            val bmp = GlassBackdrop.bmp ?: return false
+            val bgv = GlassBackdrop.bgView ?: return false
+            val a = IntArray(2); val o = IntArray(2)
+            host.getLocationOnScreen(a); bgv.getLocationOnScreen(o)
+            val sh = (rs as? RuntimeShader) ?: RuntimeShader(GlassAgsl.SRC).also { rs = it }
+            val m = Matrix().apply {
+                setScale(bgv.width / bmp.width.toFloat(), bgv.height / bmp.height.toFloat())
+                postTranslate((o[0] - a[0]).toFloat(), (o[1] - a[1]).toFloat())
+            }
+            val bs = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(m) }
+            sh.setInputShader("bg", bs)
+            sh.setFloatUniform("size", w, h)
+            sh.setFloatUniform("radius", r)
+            val bevelDp = if (radiusDp > 34f) 12f else 16f
+            sh.setFloatUniform("bevel", minOf(bevelDp * density, minOf(w, h) * 0.45f))
+            sh.setFloatUniform("dens", density)
+            agslPaint.shader = sh
+            c.drawRect(0f, 0f, w, h, agslPaint)
+            return true
+        } catch (t: Throwable) {
+            GlassAgsl.failed = true
+            return false
+        }
+    }
+
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(cf: ColorFilter?) {}
+    @Deprecated("x") override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
