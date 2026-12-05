@@ -157,6 +157,7 @@ uniform float radius;
 uniform float depth;
 uniform float dens;
 uniform float4 tint;
+uniform float dome;
 
 float sdr(float2 p) {
   float2 q = abs(p - size * 0.5) - (size * 0.5 - float2(radius));
@@ -192,6 +193,8 @@ half4 main(float2 p) {
   float up = 1.0 - smoothstep(-0.9, 0.15, lp.y);
   col += float3(glow * 0.06 + up * 0.025);
   col *= 1.0 - smoothstep(0.0, 1.4, dot(lp, float2(0.6, 0.8))) * 0.05;
+  col += float3(1.0) * dome * (1.0 - smoothstep(0.0, 0.95, length(lp - float2(-0.35, -0.5)))) * 0.08;
+  col *= 1.0 - dome * 0.12 * smoothstep(0.2, 1.3, dot(lp, float2(0.6, 0.8)));
   float a = smoothstep(-1.0, 1.0, e);
   col = min(col, float3(1.0));
   return half4(half3(col * a), half(a));
@@ -203,7 +206,9 @@ half4 main(float2 p) {
  * Kính lỏng bóng: nền mờ & đậm màu phía sau, thân kính, dải bóng phía trên, vệt phản chiếu chéo,
  * viền dày (sáng trên-trái, tối dưới-phải) — viết lại theo ảnh phác thảo đã duyệt.
  */
-class LiquidGlassDrawable(private val density: Float, private val radiusDp: Float, private val tint: Int = 0, private val forceStyle: Int = -1) : Drawable() {
+class LiquidGlassDrawable(private val density: Float, private val radiusDp: Float, private val tint: Int = 0, private val forceStyle: Int = -1, private val dome: Float = 0f) : Drawable() {
+    /** Dùng khi drawable không gắn trực tiếp vào View (ví dụ vạch chọn của TabLayout). */
+    var hostView: View? = null
     private var rsW: Any? = null
     private val plainP = Paint(Paint.FILTER_BITMAP_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -308,7 +313,7 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
     }
 
     private fun drawWebgl(c: Canvas, w: Float, h: Float, r: Float) {
-        val host = callback as? View
+        val host = hostView ?: (callback as? View)
         if (host != null) GlassBackdrop.views[host] = true
         if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgslWeb.failed && c.isHardwareAccelerated && host != null && GlassBackdrop.bmp != null && drawAgslWeb(c, host, w, h, r)) return
         // Bản dự phòng (máy cũ): kính trong, viền sáng mảnh, quầng sáng góc trên-trái
@@ -321,6 +326,12 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         c.drawRect(rect, p)
         p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x00000000, 0x00000000, 0x12000000), floatArrayOf(0f, .55f, 1f))
         c.drawRect(rect, p)
+        if (dome > 0f) {
+            p.shader = RadialGradient(rect.left + w * 0.33f, rect.top + h * 0.25f, maxOf(w, h) * 0.5f, 0x20FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+            c.drawRect(rect, p)
+            p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x00000000, 0x00000000, 0x1E000000), floatArrayOf(0f, .5f, 1f))
+            c.drawRect(rect, p)
+        }
         p.style = Paint.Style.STROKE; p.strokeWidth = 5f * d
         p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x30FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x24FFFFFF), floatArrayOf(0f, .35f, .65f, 1f))
         c.drawRoundRect(rect, r, r, p)
@@ -339,9 +350,10 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
             val a = IntArray(2); val o = IntArray(2)
             host.getLocationOnScreen(a); bgv.getLocationOnScreen(o)
             val sh = (rsW as? RuntimeShader) ?: RuntimeShader(GlassAgslWeb.SRC).also { rsW = it }
+            val bl = bounds.left; val bt = bounds.top
             val m = Matrix().apply {
                 setScale(bgv.width / bmp.width.toFloat(), bgv.height / bmp.height.toFloat())
-                postTranslate((o[0] - a[0]).toFloat(), (o[1] - a[1]).toFloat())
+                postTranslate((o[0] - a[0] - bl).toFloat(), (o[1] - a[1] - bt).toFloat())
             }
             val bs = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(m) }
             sh.setInputShader("bg", bs)
@@ -351,8 +363,11 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
             sh.setFloatUniform("depth", minOf(depthDp * density, minOf(w, h) * 0.3f))
             sh.setFloatUniform("dens", density)
             sh.setFloatUniform("tint", Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f, Color.alpha(tint) / 255f)
+            sh.setFloatUniform("dome", dome)
             agslPaint.shader = sh
+            c.save(); c.translate(bl.toFloat(), bt.toFloat())
             c.drawRect(0f, 0f, w, h, agslPaint)
+            c.restore()
             GlassAgslWeb.errs = 0
             return true
         } catch (t: Throwable) {

@@ -443,7 +443,7 @@ class MainActivity : AppCompatActivity() {
         val acc = Themes.accent(this)
         findViewById<TabLayout>(R.id.tabMain).apply {
             setTabTextColors(Color.parseColor("#CCFFFFFF"), Color.WHITE)
-            setSelectedTabIndicator(LiquidGlassDrawable(resources.displayMetrics.density, 40f, 0x662E93AA))
+            setSelectedTabIndicator(LiquidGlassDrawable(resources.displayMetrics.density, 40f, 0x662E93AA, -1, 1f).also { it.hostView = this })
         }
         findViewById<View>(R.id.previewBox).setBackgroundResource(Themes.bgs[2])
     }

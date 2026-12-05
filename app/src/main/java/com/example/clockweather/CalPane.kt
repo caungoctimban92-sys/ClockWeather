@@ -79,7 +79,7 @@ class CalPane(private val a: MainActivity) {
         val den = a.resources.displayMetrics.density
         val on = f<TextView>(if (dayMode) R.id.tvModeDay else R.id.tvModeMonth)
         val off = f<TextView>(if (dayMode) R.id.tvModeMonth else R.id.tvModeDay)
-        on.background = LiquidGlassDrawable(den, 40f, 0x6678B8FF); on.setTextColor(Color.WHITE)
+        on.background = LiquidGlassDrawable(den, 40f, 0x6678B8FF, -1, 1f); on.setTextColor(Color.WHITE)
         off.background = null; off.setTextColor(Color.parseColor("#CCFFFFFF"))
     }
 
@@ -197,7 +197,10 @@ class CalPane(private val a: MainActivity) {
                 text = sb; gravity = Gravity.CENTER; textSize = 18f; typeface = medium
                 setLineSpacing(0f, 0.95f)
                 setPadding(0, dp(4), 0, dp(2))
-                if (isSel) background = GradientDrawable().apply {
+                if (GlassStyle.webgl && (isSel || isToday)) {
+                    background = if (isSel) LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x885A7CFF.toInt(), -1, 1f) else LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x14FFFFFF, -1, 0f)
+                    if (isSel) textSize = 19.5f
+                } else if (isSel) background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat(); setColor(Color.parseColor("#885A7CFF")); setStroke(dp(1), Color.parseColor("#F3D98B"))
                 } else if (isToday) background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat(); setColor(Color.TRANSPARENT); setStroke(dp(1), Color.parseColor("#88FFFFFF"))
