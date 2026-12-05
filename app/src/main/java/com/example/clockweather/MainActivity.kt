@@ -77,11 +77,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        GlassStyle.load(this)
         setContentView(R.layout.activity_main)
 
         findViewById<TabLayout>(R.id.tabMain).addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
-                val panes = listOf(R.id.paneClock, R.id.paneCal, R.id.paneWeather, R.id.paneWidget, R.id.paneSettings)
+                val panes = listOf(R.id.paneClock, R.id.paneCal, R.id.paneWeather, R.id.paneWidget, R.id.paneSettings, R.id.paneStyle)
                 panes.forEachIndexed { i, id ->
                     findViewById<View>(id).visibility = if (i == tab.position) View.VISIBLE else View.GONE
                 }
@@ -183,7 +184,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntent(i: Intent?) {
         val t = i?.getIntExtra("tab", -1) ?: -1
-        if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
+        if (t in 0..5) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
     }
 
     override fun onResume() {
@@ -384,6 +385,7 @@ class MainActivity : AppCompatActivity() {
             1 -> calPane.refresh()
             2 -> renderForecast()
             3 -> renderPreview()
+            5 -> StylePane(this).refresh()
         }
     }
 

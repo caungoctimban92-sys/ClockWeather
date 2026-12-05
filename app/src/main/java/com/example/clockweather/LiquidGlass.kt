@@ -139,11 +139,69 @@ half4 main(float2 p) {
 """
 }
 
+/** Kiểu kính đang dùng: false = Liquid Glass 3D (mặc định, giao diện cũ), true = Liquid Glass WebGL. */
+object GlassStyle {
+    @Volatile var webgl = false
+    fun load(c: Context) { webgl = Prefs.i(c, "glass_style", 0) == 1 }
+    fun save(c: Context, w: Boolean) { webgl = w; Prefs.sp(c).edit().putInt("glass_style", if (w) 1 else 0).apply() }
+}
+
+/** Kính "Liquid Glass WebGL" (Android 13+): kính trong, khúc xạ mỏng ở mép, tán sắc nhẹ, viền sáng mảnh. Bám theo bản v3 đã duyệt. */
+object GlassAgslWeb {
+    @Volatile var failed = false
+    const val SRC = """
+uniform shader bg;
+uniform float2 size;
+uniform float radius;
+uniform float depth;
+uniform float dens;
+
+float sdr(float2 p) {
+  float2 q = abs(p - size * 0.5) - (size * 0.5 - float2(radius));
+  return length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+half4 main(float2 p) {
+  float e = -sdr(p);
+  if (e < -1.0) { return half4(0.0); }
+  float2 g = float2(sdr(p + float2(1.0, 0.0)) - sdr(p - float2(1.0, 0.0)),
+                    sdr(p + float2(0.0, 1.0)) - sdr(p - float2(0.0, 1.0)));
+  float2 n = g / max(length(g), 0.0001);
+  float f = clamp(1.0 - e / depth, 0.0, 1.0);
+  float2 off = -n * pow(f, 2.6) * depth * 0.95;
+  float ca = 0.10 + 0.45 * f;
+  float3 col;
+  col.r = bg.eval(p + off * (1.0 + ca * 0.5)).r;
+  col.g = bg.eval(p + off).g;
+  col.b = bg.eval(p + off * (1.0 - ca * 0.5)).b;
+  col = mix(col, float3(1.0), 0.07 + 0.08 * f);
+  float2 L = normalize(float2(-0.6, -0.8));
+  float ndl = dot(n, L);
+  float rim = 1.0 - smoothstep(0.0, depth * 0.26, e);
+  float sp = rim * (pow(max(ndl, 0.0), 1.5) * 0.75 + pow(max(-ndl, 0.0), 2.0) * 0.32);
+  col += float3(sp);
+  float line = 1.0 - smoothstep(0.0, 1.6 * dens, e);
+  col += float3(0.55, 0.62, 0.60) * line * 0.35 * (0.4 + 0.6 * max(ndl, 0.0));
+  col += float3(0.9) * pow(max(-ndl, 0.0), 3.0) * rim * 0.15;
+  float2 lp = (p - size * 0.5) / (size * 0.5);
+  float glow = 1.0 - smoothstep(0.0, 1.6, length(lp + float2(0.55, 0.65)));
+  float up = 1.0 - smoothstep(-0.9, 0.15, lp.y);
+  col += float3(glow * 0.10 + up * 0.05);
+  col *= 1.0 - smoothstep(0.0, 1.4, dot(lp, float2(0.6, 0.8))) * 0.05;
+  float a = smoothstep(-1.0, 1.0, e);
+  col = min(col, float3(1.0));
+  return half4(half3(col * a), half(a));
+}
+"""
+}
+
 /**
  * Kính lỏng bóng: nền mờ & đậm màu phía sau, thân kính, dải bóng phía trên, vệt phản chiếu chéo,
  * viền dày (sáng trên-trái, tối dưới-phải) — viết lại theo ảnh phác thảo đã duyệt.
  */
-class LiquidGlassDrawable(private val density: Float, private val radiusDp: Float, private val tint: Int = 0) : Drawable() {
+class LiquidGlassDrawable(private val density: Float, private val radiusDp: Float, private val tint: Int = 0, private val forceStyle: Int = -1) : Drawable() {
+    private var rsW: Any? = null
+    private val plainP = Paint(Paint.FILTER_BITMAP_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bp = Paint(Paint.FILTER_BITMAP_FLAG).apply {
         colorFilter = ColorMatrixColorFilter(ColorMatrix().apply {
@@ -179,6 +237,8 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
         path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
 
+        val web = if (forceStyle >= 0) forceStyle == 1 else GlassStyle.webgl
+        if (web) { drawWebgl(c, w, h, r); return }
         if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgsl.failed) {
             val hv = callback as? View
             if (hv != null) GlassBackdrop.views[hv] = true
@@ -241,6 +301,58 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         p.shader = lin(0f, rect.top, 0f, rect.top + th, intArrayOf(0x30FFFFFF, 0x08FFFFFF, 0x00FFFFFF), floatArrayOf(0f, .6f, 1f))
         c.save(); c.clipPath(path); c.drawRect(rect.left, rect.top, rect.right, rect.top + th, p); c.restore()
         p.shader = null
+    }
+
+    private fun drawWebgl(c: Canvas, w: Float, h: Float, r: Float) {
+        val host = callback as? View
+        if (host != null) GlassBackdrop.views[host] = true
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgslWeb.failed && host != null && GlassBackdrop.bmp != null && drawAgslWeb(c, host, w, h, r)) return
+        // Bản dự phòng (máy cũ): kính trong, viền sáng mảnh, quầng sáng góc trên-trái
+        val d = density
+        if (GlassBackdrop.bmp != null && host != null) GlassBackdrop.drawBehind(c, host, path, plainP, w, h, 1.0f)
+        if (tint != 0) { p.style = Paint.Style.FILL; p.shader = null; p.color = tint; c.drawRoundRect(rect, r, r, p) }
+        c.save(); c.clipPath(path)
+        p.style = Paint.Style.FILL; p.shader = null; p.color = 0x22FFFFFF; c.drawRect(rect, p)
+        p.shader = RadialGradient(rect.left + w * 0.22f, rect.top + h * 0.18f, maxOf(w, h) * 0.8f, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        c.drawRect(rect, p)
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x00000000, 0x00000000, 0x12000000), floatArrayOf(0f, .55f, 1f))
+        c.drawRect(rect, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 5f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x30FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x24FFFFFF), floatArrayOf(0f, .35f, .65f, 1f))
+        c.drawRoundRect(rect, r, r, p)
+        c.restore()
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.1f * d
+        p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0xE6FFFFFF.toInt(), 0x66FFFFFF, 0x55FFFFFF, 0xB0FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f))
+        c.drawRoundRect(rect.left + .6f * d, rect.top + .6f * d, rect.right - .6f * d, rect.bottom - .6f * d, r, r, p)
+        p.shader = null
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private fun drawAgslWeb(c: Canvas, host: View, w: Float, h: Float, r: Float): Boolean {
+        try {
+            val bmp = GlassBackdrop.bmp ?: return false
+            val bgv = GlassBackdrop.bgView ?: return false
+            val a = IntArray(2); val o = IntArray(2)
+            host.getLocationOnScreen(a); bgv.getLocationOnScreen(o)
+            val sh = (rsW as? RuntimeShader) ?: RuntimeShader(GlassAgslWeb.SRC).also { rsW = it }
+            val m = Matrix().apply {
+                setScale(bgv.width / bmp.width.toFloat(), bgv.height / bmp.height.toFloat())
+                postTranslate((o[0] - a[0]).toFloat(), (o[1] - a[1]).toFloat())
+            }
+            val bs = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(m) }
+            sh.setInputShader("bg", bs)
+            sh.setFloatUniform("size", w, h)
+            sh.setFloatUniform("radius", r)
+            val depthDp = if (radiusDp > 34f) 14f else 12f
+            sh.setFloatUniform("depth", minOf(depthDp * density, minOf(w, h) * 0.3f))
+            sh.setFloatUniform("dens", density)
+            agslPaint.shader = sh
+            c.drawRect(0f, 0f, w, h, agslPaint)
+            return true
+        } catch (t: Throwable) {
+            GlassAgslWeb.failed = true
+            return false
+        }
     }
 
     @androidx.annotation.RequiresApi(33)

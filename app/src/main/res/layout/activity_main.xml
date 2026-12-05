@@ -158,6 +158,10 @@
                 </LinearLayout>
                 </LinearLayout>
             </ScrollView>
+            <!-- GIAO DIỆN -->
+            <ScrollView android:id="@+id/paneStyle" android:requiresFadingEdge="vertical" android:fadingEdgeLength="36dp" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+                <LinearLayout android:id="@+id/llStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" />
+            </ScrollView>
             <!-- WIDGET -->
             <ScrollView android:id="@+id/paneWidget" android:requiresFadingEdge="vertical" android:fadingEdgeLength="36dp" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
@@ -213,6 +217,7 @@
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thời tiết" />
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Widget" />
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cài đặt" />
+                <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giao diện" />
         </com.google.android.material.tabs.TabLayout>
     </LinearLayout>
 </FrameLayout>
