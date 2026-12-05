@@ -127,11 +127,11 @@ class ArtWidget : AppWidgetProvider() {
                 }
             } catch (e: Throwable) { }
             // viền kính Slab cong 3D, mảnh: cạnh trên/dưới trắng sáng, cạnh trái/phải đen bóng
-            val bw = 2.2f * dens
+            val bw = 1.4f * dens
             val rp = SlabGlass.squircle(1f + bw / 2, 1f + bw / 2, wf - 1f - bw / 2, hf - 1f - bw / 2, rad - bw / 2, 2.7)
             p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE
             // đường tối rất mảnh bao ngoài cho nổi khối
-            p.strokeWidth = 1.2f * dens; p.color = 0x66000000; c.drawPath(path, p)
+            p.strokeWidth = 0.9f * dens; p.color = 0x59000000; c.drawPath(path, p)
             val e = minOf(0.12f, rad * 0.9f / wf)
             // thân viền: đen ở hai bên, chuyển sang trắng ở giữa (= cạnh trên và dưới)
             p.strokeWidth = bw; p.color = -1
@@ -140,14 +140,14 @@ class ArtWidget : AppWidgetProvider() {
                 floatArrayOf(0f, e * .8f, e * 2.1f, 1f - e * 2.1f, 1f - e * .8f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(rp, p)
             // vệt bóng mảnh ngay trong cạnh đen (cảm giác kính cong)
-            val gp = SlabGlass.squircle(1f + bw + 0.8f * dens, 1f + bw + 0.8f * dens, wf - 1f - bw - 0.8f * dens, hf - 1f - bw - 0.8f * dens, rad - bw - 0.8f * dens, 2.7)
-            p.strokeWidth = 0.7f * dens
+            val gp = SlabGlass.squircle(1f + bw + 0.6f * dens, 1f + bw + 0.6f * dens, wf - 1f - bw - 0.6f * dens, hf - 1f - bw - 0.6f * dens, rad - bw - 0.6f * dens, 2.7)
+            p.strokeWidth = 0.5f * dens
             p.shader = LinearGradient(0f, 0f, wf, 0f,
                 intArrayOf(0x70FFFFFF, 0x38FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF, 0x70FFFFFF),
                 floatArrayOf(0f, e * .9f, e * 2f, 1f - e * 2f, 1f - e * .9f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(gp, p)
             // ánh sáng trắng mảnh trong cạnh trên
-            p.strokeWidth = 0.6f * dens
+            p.strokeWidth = 0.5f * dens
             p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x99FFFFFF.toInt(), 0x00FFFFFF, 0x00FFFFFF, 0x66FFFFFF), floatArrayOf(0f, .12f, .88f, 1f), Shader.TileMode.CLAMP)
             c.save(); c.clipRect(wf * e * 1.6f, 0f, wf * (1f - e * 1.6f), hf); c.drawPath(gp, p); c.restore()
             p.shader = null
