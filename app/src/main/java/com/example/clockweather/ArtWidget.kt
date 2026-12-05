@@ -136,19 +136,19 @@ class ArtWidget : AppWidgetProvider() {
             // thân viền: đen ở hai bên, chuyển sang trắng ở giữa (= cạnh trên và dưới)
             p.strokeWidth = bw; p.color = -1
             p.shader = LinearGradient(0f, 0f, wf, 0f,
-                intArrayOf(0xF2050505.toInt(), 0xE6101010.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0xE6101010.toInt(), 0xF2050505.toInt()),
+                intArrayOf(0xFF6E4A0E.toInt(), 0xFF966C1E.toInt(), 0xFFFFDF80.toInt(), 0xFFFFDF80.toInt(), 0xFF966C1E.toInt(), 0xFF6E4A0E.toInt()),
                 floatArrayOf(0f, e * .8f, e * 2.1f, 1f - e * 2.1f, 1f - e * .8f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(rp, p)
             // vệt bóng mảnh ngay trong cạnh đen (cảm giác kính cong)
             val gp = SlabGlass.squircle(1f + bw + 0.6f * dens, 1f + bw + 0.6f * dens, wf - 1f - bw - 0.6f * dens, hf - 1f - bw - 0.6f * dens, rad - bw - 0.6f * dens, 2.7)
             p.strokeWidth = 0.5f * dens
             p.shader = LinearGradient(0f, 0f, wf, 0f,
-                intArrayOf(0x70FFFFFF, 0x38FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF, 0x70FFFFFF),
+                intArrayOf(0x70FFECAA, 0x38FFECAA, 0x00FFECAA, 0x00FFECAA, 0x38FFECAA, 0x70FFECAA),
                 floatArrayOf(0f, e * .9f, e * 2f, 1f - e * 2f, 1f - e * .9f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(gp, p)
             // ánh sáng trắng mảnh trong cạnh trên
             p.strokeWidth = 0.5f * dens
-            p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x99FFFFFF.toInt(), 0x00FFFFFF, 0x00FFFFFF, 0x66FFFFFF), floatArrayOf(0f, .12f, .88f, 1f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x99FFECAA.toInt(), 0x00FFECAA, 0x00FFECAA, 0x66FFECAA), floatArrayOf(0f, .12f, .88f, 1f), Shader.TileMode.CLAMP)
             c.save(); c.clipRect(wf * e * 1.6f, 0f, wf * (1f - e * 1.6f), hf); c.drawPath(gp, p); c.restore()
             p.shader = null
             return bmp
