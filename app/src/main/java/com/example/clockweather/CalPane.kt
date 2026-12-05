@@ -345,35 +345,35 @@ class CalPane(private val a: MainActivity) {
         if (big != null) {
             val card = LinearLayout(a).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(18), dp(14), dp(18), dp(14))
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(10) }
+                setPadding(dp(14), dp(9), dp(14), dp(9))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2); bottomMargin = dp(8) }
                 isClickable = true; setOnClickListener { openDay(big.c) }
             }
             glassBg(card, 30f, 0x88B0303A.toInt())
             val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-            col.addView(TextView(a).apply { text = "DỊP SẮP TỚI"; textSize = 11f; setTextColor(0xFFFFE1C8.toInt()); setTypeface(typeface, Typeface.BOLD); letterSpacing = 0.1f })
-            col.addView(TextView(a).apply { text = big.title; textSize = 28f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(2), 0, dp(4)) })
-            col.addView(TextView(a).apply { text = dateFull(big.c); textSize = 14.5f; setTextColor(0xFFFFF0E6.toInt()) })
-            col.addView(TextView(a).apply { text = big.lunar; textSize = 12.5f; setTextColor(0xFFFFD7BE.toInt()) })
+            col.addView(TextView(a).apply { text = "DỊP SẮP TỚI"; textSize = 10f; setTextColor(0xFFFFE1C8.toInt()); setTypeface(typeface, Typeface.BOLD); letterSpacing = 0.1f })
+            col.addView(TextView(a).apply { text = big.title; textSize = 19f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(1), 0, dp(2)) })
+            col.addView(TextView(a).apply { text = dateFull(big.c); textSize = 12.5f; setTextColor(0xFFFFF0E6.toInt()) })
+            col.addView(TextView(a).apply { text = big.lunar; textSize = 11f; setTextColor(0xFFFFD7BE.toInt()) })
             card.addView(col)
-            card.addView(ImageView(a).apply { setImageResource(R.drawable.ic_i_star); layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)); setPadding(dp(8), dp(8), dp(8), dp(8)); glassBg(this, 28f, 0x33FFFFFF) })
+            card.addView(ImageView(a).apply { setImageResource(R.drawable.ic_i_star); layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)); setPadding(dp(6), dp(6), dp(6), dp(6)); glassBg(this, 20f, 0x33FFFFFF) })
             box.addView(card)
         }
         // ----- Sự kiện sắp tới -----
         val list = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(12))
+            orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(9), dp(14), dp(8))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         glassBg(list, 30f)
         val head = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val ht = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        ht.addView(TextView(a).apply { text = "Sự kiện sắp tới"; textSize = 19f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
+        ht.addView(TextView(a).apply { text = "Sự kiện sắp tới"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
         val t0 = Calendar.getInstance()
-        ht.addView(TextView(a).apply { text = "Từ %02d/%02d/%04d · chạm một dịp để mở ngày".format(t0.get(Calendar.DAY_OF_MONTH), t0.get(Calendar.MONTH) + 1, t0.get(Calendar.YEAR)); textSize = 11.5f; setTextColor(0xFFB2EBF2.toInt()); setPadding(0, dp(2), 0, 0) })
+        ht.addView(TextView(a).apply { text = "Từ %02d/%02d/%04d · chạm một dịp để mở ngày".format(t0.get(Calendar.DAY_OF_MONTH), t0.get(Calendar.MONTH) + 1, t0.get(Calendar.YEAR)); textSize = 10.5f; setTextColor(0xFFB2EBF2.toInt()); setPadding(0, dp(1), 0, 0) })
         head.addView(ht)
         head.addView(androidx.appcompat.widget.AppCompatButton(a).apply {
-            text = if (upExpanded) "Thu gọn" else "Xem thêm"; textSize = 13f; setAllCaps(false); setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
-            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; setPadding(dp(16), dp(8), dp(16), dp(8))
+            text = if (upExpanded) "Thu gọn" else "Xem thêm"; textSize = 12f; setAllCaps(false); setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0; setPadding(dp(12), dp(6), dp(12), dp(6))
             Themes.applyGlass(this, true)
             setOnClickListener { upExpanded = !upExpanded; buildUpcoming() }
         })
@@ -382,26 +382,26 @@ class CalPane(private val a: MainActivity) {
         for ((i, u) in rows.withIndex()) {
             val row = LinearLayout(a).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (i == 0) 12 else 4) }
-                setPadding(0, dp(6), 0, dp(6)); isClickable = true; setOnClickListener { openDay(u.c) }
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (i == 0) 8 else 2) }
+                setPadding(0, dp(3), 0, dp(3)); isClickable = true; setOnClickListener { openDay(u.c) }
             }
             val dbox = LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(dp(54), dp(56)).apply { marginEnd = dp(14) }
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) }
             }
-            glassBg(dbox, 14f, 0x22FFFFFF)
-            dbox.addView(TextView(a).apply { text = "${u.c.get(Calendar.DAY_OF_MONTH)}"; textSize = 19f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; includeFontPadding = false })
-            dbox.addView(TextView(a).apply { text = "Th%02d".format(u.c.get(Calendar.MONTH) + 1); textSize = 11.5f; setTextColor(0xFFD7EBFA.toInt()); gravity = Gravity.CENTER })
+            glassBg(dbox, 12f, 0x22FFFFFF)
+            dbox.addView(TextView(a).apply { text = "${u.c.get(Calendar.DAY_OF_MONTH)}"; textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; includeFontPadding = false })
+            dbox.addView(TextView(a).apply { text = "Th%02d".format(u.c.get(Calendar.MONTH) + 1); textSize = 10f; setTextColor(0xFFD7EBFA.toInt()); gravity = Gravity.CENTER })
             row.addView(dbox)
             val tx = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-            tx.addView(TextView(a).apply { text = u.title; textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
-            tx.addView(TextView(a).apply { text = u.lunar; textSize = 12f; setTextColor(0xFFBFD7F0.toInt()) })
+            tx.addView(TextView(a).apply { text = u.title; textSize = 14f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
+            tx.addView(TextView(a).apply { text = u.lunar; textSize = 11f; setTextColor(0xFFBFD7F0.toInt()) })
             row.addView(tx)
-            row.addView(TextView(a).apply { text = "›"; textSize = 24f; setTextColor(0xCCFFFFFF.toInt()) })
+            row.addView(TextView(a).apply { text = "›"; textSize = 20f; setTextColor(0xCCFFFFFF.toInt()) })
             list.addView(row)
-            if (i < rows.size - 1) list.addView(View(a).apply { setBackgroundColor(0x22FFFFFF); layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { marginStart = dp(68) } })
+            if (i < rows.size - 1) list.addView(View(a).apply { setBackgroundColor(0x22FFFFFF); layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { marginStart = dp(56) } })
         }
-        list.addView(TextView(a).apply { text = "Tiết khí tính gần đúng. Ngày lễ không đồng nghĩa lịch nghỉ chính thức."; textSize = 11f; setTextColor(0xFFBFD7F0.toInt()); gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) })
+        list.addView(TextView(a).apply { text = "Tiết khí tính gần đúng. Ngày lễ không đồng nghĩa lịch nghỉ chính thức."; textSize = 10f; setTextColor(0xFFBFD7F0.toInt()); gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
         box.addView(list)
     }
 
