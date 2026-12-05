@@ -29,7 +29,8 @@ class DayPage(private val a: MainActivity) {
     private fun dpf(v: Float) = v * a.resources.displayMetrics.density
 
     private fun termIdx(jdn: Int): Int {
-        val d = ((LunarCalendar.sunDeg(jdn) % 360.0) + 360.0) % 360.0
+        // lấy kinh độ mặt trời lúc hết ngày (0h hôm sau): ngày có giờ giao tiết chính là ngày tiết khí bắt đầu
+        val d = ((LunarCalendar.sunDeg(jdn + 1) % 360.0) + 360.0) % 360.0
         return (d / 15).toInt().coerceIn(0, 23)
     }
 
