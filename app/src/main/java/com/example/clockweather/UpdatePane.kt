@@ -108,8 +108,16 @@ class UpdatePane(private val a: MainActivity) {
             letterSpacing = 0.04f
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) })
         root.addView(TextView(a).apply {
-            text = "Thiết kế & phát triển bởi Thưởng Bắc Bling"
             setTextColor(0x80FFFFFF.toInt()); textSize = 12f; gravity = Gravity.CENTER
+            // lá cờ Việt Nam nhỏ sau tên (vẽ bằng hình, máy nào cũng hiện giống nhau)
+            val sb = android.text.SpannableStringBuilder("Thiết kế & phát triển bởi Thưởng Bắc Bling  ")
+            androidx.core.content.ContextCompat.getDrawable(a, R.drawable.flag_vn)?.let { fl ->
+                val h = (textSize * 0.82f).toInt(); fl.setBounds(0, 0, h * 3 / 2, h)
+                val st = sb.length
+                sb.append("\u00A0")
+                sb.setSpan(android.text.style.ImageSpan(fl, android.text.style.DynamicDrawableSpan.ALIGN_BASELINE), st, st + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            text = sb
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3f); bottomMargin = dp(28f) })
 
         showIdle()

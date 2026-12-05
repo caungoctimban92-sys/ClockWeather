@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cờ Việt Nam nhỏ (tỉ lệ 3:2), dùng ở dòng đánh dấu sản phẩm -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp" android:height="12dp" android:viewportWidth="30" android:viewportHeight="20">
+    <path android:fillColor="#DA251D" android:pathData="M2,0h26a2,2 0,0 1,2 2v16a2,2 0,0 1,-2 2h-26a2,2 0,0 1,-2 -2v-16a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#FFCD00" android:pathData="M15,4 L16.76,9.42 L22.42,9.42 L17.83,12.76 L19.59,18.18 L15,14.83 L10.41,18.18 L12.17,12.76 L7.58,9.42 L13.24,9.42 Z" />
+</vector>
