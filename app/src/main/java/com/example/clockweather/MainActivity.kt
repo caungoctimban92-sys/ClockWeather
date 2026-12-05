@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        val names = listOf("Đồng hồ 3D Glass", "Mã QR")
+        val names = listOf("Widget Đồng Hồ", "Widget Mã QR")
         fun show() {
             for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
             for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
