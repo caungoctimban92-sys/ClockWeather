@@ -13,17 +13,17 @@
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="211" />
     </LinearLayout>
     <LinearLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="399" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="90" android:orientation="horizontal">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="392" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="79" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="557" />
             <TextClock android:id="@+id/artDig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="261"
                 android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/art_digits" android:maxLines="1"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" android:autoSizeStepGranularity="1sp"
-                android:textColor="#FFF2CC" android:letterSpacing="0.03"
-                android:shadowColor="#80501010" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="3"
+                android:textColor="#FFF2CC" android:letterSpacing="0.03" android:fontFeatureSettings="tnum"
+                android:shadowColor="#80501010" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="4"
                 android:format24Hour="HH:mm" android:format12Hour="h:mm" />
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="182" />
         </LinearLayout>
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="241" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="259" />
     </LinearLayout>
 </FrameLayout>
