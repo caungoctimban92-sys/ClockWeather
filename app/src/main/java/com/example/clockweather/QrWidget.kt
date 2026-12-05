@@ -126,6 +126,12 @@ class QrWidget : AppWidgetProvider() {
             p.strokeWidth = 1.0f * d
             p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(0xD9FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0xF2FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(path, p)
+            // hai viền trái / phải màu đen (như khung kính mẫu) cho nổi khối: đậm ở sát mép, nhạt dần về phía góc
+            p.strokeWidth = 1.5f * d
+            p.shader = LinearGradient(0f, 0f, wf, 0f,
+                intArrayOf(0xE6000000.toInt(), 0xCC000000.toInt(), 0x00000000, 0x00000000, 0xCC000000.toInt(), 0xE6000000.toInt()),
+                floatArrayOf(0f, .035f, .09f, .91f, .965f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(path, p)
             p.shader = null
             return bmp
         }
