@@ -471,7 +471,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshAll() {
         applyTheme()
-        findViewById<View>(R.id.llSecApp).visibility = View.VISIBLE   // giây trong app: luôn bật
+        findViewById<View>(R.id.llSecApp).visibility = if (Prefs.i(this, "clock_style", 1) == 1) View.GONE else View.VISIBLE   // giây trong app (kiểu thẻ lật)
         val c = Calendar.getInstance()
         findViewById<TextView>(R.id.tvDate).text = Vn.dateLine(c)
         findViewById<TextView>(R.id.tvLunar).apply {
@@ -486,7 +486,16 @@ class MainActivity : AppCompatActivity() {
         updateFlip()
         renderWeather()
         renderTab()
+        updateClockStyle()
         ClockWidget.updateAll(this)
+    }
+
+    /** Kiểu đồng hồ trong app: 1 = đồng hồ nghệ thuật (mặc định), 0 = thẻ số lật cũ. */
+    fun updateClockStyle() {
+        val art = Prefs.i(this, "clock_style", 1) == 1
+        findViewById<View>(R.id.artClock).visibility = if (art) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.llWxRow, R.id.tvCond, R.id.llFlipRow, R.id.llSecApp)) findViewById<View>(id).visibility = if (art) View.GONE else View.VISIBLE
+        if (!art) findViewById<View>(R.id.artClock).invalidate()
     }
 
     // ---------- hoạt ảnh lật số ----------
@@ -513,6 +522,7 @@ class MainActivity : AppCompatActivity() {
         if (bg.width > 0) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll() }
         window.decorView.viewTreeObserver.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
 
+        updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr)) {
             Themes.applyGlass(findViewById<View>(id))
