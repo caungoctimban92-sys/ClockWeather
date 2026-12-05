@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -40,5 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Ghi chú "Có gì mới": tiêu đề các commit kể từ bản phát hành trước (app đọc phần này)
+          PREV=$(git tag --sort=-creatordate | grep -E '^v[0-9]' | grep -v -x "v${VER}" | head -1)
+          if [ -n "$PREV" ]; then RANGE="${PREV}..HEAD"; else RANGE="HEAD~10..HEAD"; fi
+          git log --no-merges --pretty='- %s' $RANGE | grep -v -E '^- v[0-9.]+$' | awk '!seen[$0]++' > notes.md || true
+          [ -s notes.md ] || echo "- Cải thiện và sửa lỗi" > notes.md
+          cat notes.md
           gh release delete "v${VER}" --yes --cleanup-tag || true
-          gh release create "v${VER}" out/*.apk --title "v${VER}" --notes "Ban build tu dong"
+          gh release create "v${VER}" out/*.apk --title "v${VER}" --notes-file notes.md

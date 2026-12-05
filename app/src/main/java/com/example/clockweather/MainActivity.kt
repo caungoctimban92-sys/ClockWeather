@@ -147,6 +147,8 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
         findViewById<View>(R.id.tabMain).post { boldSelectedTab() }
         Reminders.scheduleNext(this)
+        updatePane.init()
+        updatePane.autoCheck()
     }
 
     /** Ô xem trước widget QR (widget thật) + hàng chọn màu kính. */
@@ -234,6 +236,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var widgetSel = 0
+    private val updatePane by lazy { UpdatePane(this) }
     /** Đang mở tùy chỉnh của widget nào trong tab "Widget Đồng Hồ": 0 = không, 1 = Đồng hồ 3D Glass, 2 = Sơn Thủy. */
     private var widgetFocus = 0
 
@@ -341,6 +344,7 @@ class MainActivity : AppCompatActivity() {
         clearOldAlarms()
         clockTools.resume()
         permPane.refresh()
+        try { updatePane.resume() } catch (e: Throwable) { }
         refreshAll()
         if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
         firstTick = true

@@ -158,6 +158,7 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textColor="#CCFFFFFF" android:textSize="13sp" android:text="Cấp đủ quyền để thời tiết, vị trí và thông báo luôn cập nhật đúng." />
                     <LinearLayout android:id="@+id/llPerms" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                 </LinearLayout>
+                <LinearLayout android:id="@+id/llUpdate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                 </LinearLayout>
             </ScrollView>
             <!-- WIDGET -->
