@@ -88,7 +88,7 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         }
         // kim đồng hồ
         val k = w / 1303f
-        val cx = 401f * k; val cy = 405f * k; val r = 200f * k
+        val cx = 395f * k; val cy = 405f * k; val r = 203f * k
         val cal = Calendar.getInstance()
         val sec = cal.get(Calendar.SECOND); val min = cal.get(Calendar.MINUTE); val hr = cal.get(Calendar.HOUR) % 12
         fun hand(angDeg: Float, len: Float, wd: Float, tail: Float) {
@@ -113,13 +113,13 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
             p.reset(); p.isAntiAlias = true; p.textAlign = Paint.Align.CENTER
             p.typeface = Typeface.create("sans-serif", Typeface.BOLD); p.fontFeatureSettings = "tnum"
             p.textSize = 76f * k
-            val cxd = if (showSec) 862f * k else 890f * k
-            val cyd = 524f * k
+            val cxd = if (showSec) 855f * k else 883f * k
+            val cyd = 522f * k
             p.color = 0xFFFFF2CC.toInt(); p.setShadowLayer(7f * k, 0f, 2f * k, 0xCCE0A040.toInt())
             c.drawText(hm, cxd, cyd, p)
             if (showSec) {
                 p.textSize = 38f * k; p.textAlign = Paint.Align.LEFT
-                c.drawText(String.format("%02d", sec), cxd + 128f * k, cyd - 1f * k, p)
+                c.drawText(String.format("%02d", sec), cxd + 127f * k, cyd - 1f * k, p)
             }
         }
         // chữ thời tiết ở các góc
