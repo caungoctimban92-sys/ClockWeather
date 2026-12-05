@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity() {
     /** Ô xem trước Sơn Thủy Widget (widget thật, tỷ lệ 4x3). */
     private fun renderArtPreview(retry: Int = 0) {
         val box = findViewById<FrameLayout>(R.id.artPreviewBox)
-        fitPreview(box, 340, 245, retry) { renderArtPreview(it) } { ArtWidget.render(this, 340, 245) }
+        fitPreview(box, 340, 248, retry, { renderArtPreview(it) }) { ArtWidget.render(this) }
     }
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */

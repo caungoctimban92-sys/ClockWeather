@@ -154,44 +154,15 @@ class ArtWidget : AppWidgetProvider() {
             return bmp
         }
 
-        fun render(ctx: Context, wDp: Int, hDp: Int): RemoteViews {
+        /** Khung chuẩn 1000x730 (4x3): mọi thành phần đặt theo tỷ lệ phần trăm khung nên không phụ thuộc kích thước launcher báo. */
+        fun render(ctx: Context, wDp: Int = 0, hDp: Int = 0): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_art)
-            val dens = ctx.resources.displayMetrics.density
-            var W = (wDp * dens); var H = (hDp * dens)
-            val cap = minOf(1f, minOf(900f / W, 700f / H))
-            W *= cap; H *= cap
-            val Wi = W.toInt().coerceAtLeast(60); val Hi = H.toInt().coerceAtLeast(60)
-            val u = Wi / 350f
-            val s = minOf(Wi / 1303f, Hi / 816f)
-            val x0 = (Wi - 1303f * s) / 2f; val y0 = (Hi - 816f * s) / 2f
-
-            try { v.setImageViewBitmap(R.id.artBg, background(ctx, Wi, Hi, u, dens * cap)) } catch (e: Throwable) { }
-
-            // kim giờ / phút: ô vuông 406 (đơn vị tranh) quanh tâm mặt đồng hồ (395, 405)
-            val showHands = true
-            v.setViewVisibility(R.id.artHandsBox, if (showHands) View.VISIBLE else View.GONE)
-            if (showHands) {
-                val half = 203f * s
-                val l = (x0 + 395f * s - half).toInt(); val t = (y0 + 405f * s - half).toInt()
-                v.setViewPadding(R.id.artHandsBox, l.coerceAtLeast(0), t.coerceAtLeast(0),
-                    (Wi - l - (2 * half).toInt()).coerceAtLeast(0), (Hi - t - (2 * half).toInt()).coerceAtLeast(0))
-            }
-
-            // số giờ điện tử trên dải lụa
-            val showDig = on(ctx, "aw_dig", true)
-            v.setViewVisibility(R.id.artDigBox, if (showDig) View.VISIBLE else View.GONE)
-            if (showDig) {
-                val ts = 82f * s
-                val top = (y0 + 525f * s - 1.024f * ts).toInt().coerceAtLeast(0)
-                val l = (x0 + (896f - 170f) * s).toInt().coerceAtLeast(0)
-                val r = (Wi - (x0 + (896f + 170f) * s)).toInt().coerceAtLeast(0)
-                v.setViewPadding(R.id.artDigBox, l, top, r, 0)
-                v.setTextViewTextSize(R.id.artDig, android.util.TypedValue.COMPLEX_UNIT_PX, ts)
-                val fmt = if (Prefs.b(ctx, "h24", true)) "HH:mm" else "h:mm"
-                v.setCharSequence(R.id.artDig, "setFormat24Hour", fmt)
-                v.setCharSequence(R.id.artDig, "setFormat12Hour", fmt)
-            }
-
+            val wi = 900; val hi = 657
+            try { v.setImageViewBitmap(R.id.artBg, background(ctx, wi, hi, wi / 350f, wi / 360f)) } catch (e: Throwable) { }
+            v.setViewVisibility(R.id.artDigBox, if (on(ctx, "aw_dig", true)) View.VISIBLE else View.GONE)
+            val fmt = if (Prefs.b(ctx, "h24", true)) "HH:mm" else "h:mm"
+            v.setCharSequence(R.id.artDig, "setFormat24Hour", fmt)
+            v.setCharSequence(R.id.artDig, "setFormat12Hour", fmt)
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             v.setOnClickPendingIntent(R.id.artRoot, PendingIntent.getActivity(ctx, 78,
                 Intent(ctx, MainActivity::class.java).putExtra("tab", 0)

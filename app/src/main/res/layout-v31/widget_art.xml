@@ -3,15 +3,27 @@
     android:id="@+id/artRoot" android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/artBg" android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="fitXY" android:importantForAccessibility="no" />
-    <FrameLayout android:id="@+id/artHandsBox" android:layout_width="match_parent" android:layout_height="match_parent">
-        <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent"
-            android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_h" android:hand_minute="@drawable/art_hand_m" android:hand_second="@drawable/art_hand_s" />
-    </FrameLayout>
-    <FrameLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent">
-        <TextClock android:id="@+id/artDig" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/art_digits"
-            android:textColor="#FFF2CC" android:textSize="20sp" android:letterSpacing="0.03"
-            android:shadowColor="#80501010" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="3"
-            android:format24Hour="HH:mm" android:format12Hour="h:mm" />
-    </FrameLayout>
+    <LinearLayout android:id="@+id/artHandsBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="207" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="312" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="147" />
+            <AnalogClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="312" android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_h" android:hand_minute="@drawable/art_hand_m" android:hand_second="@drawable/art_hand_s" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="541" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="211" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="387" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="90" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="557" />
+            <TextClock android:id="@+id/artDig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="261"
+                android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/art_digits" android:maxLines="1"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" android:autoSizeStepGranularity="1sp"
+                android:textColor="#FFF2CC" android:letterSpacing="0.03"
+                android:shadowColor="#80501010" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="3"
+                android:format24Hour="HH:mm" android:format12Hour="h:mm" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="182" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="253" />
+    </LinearLayout>
 </FrameLayout>
