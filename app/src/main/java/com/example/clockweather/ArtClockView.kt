@@ -21,7 +21,7 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
 
-    private var city = ""; private var temp = ""; private var cond = ""; private var hiLo = ""
+    private var city = ""; private var temp = ""; private var cond = ""; private var hiLo = ""; private var dateTxt = ""
     private var lastInfo = 0L
 
     private val tick = object : Runnable {
@@ -38,6 +38,16 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         val now = System.currentTimeMillis()
         if (now - lastInfo < 20_000 && city.isNotEmpty()) return
         lastInfo = now
+        try {
+            val cal = java.util.Calendar.getInstance()
+            val dn = arrayOf("CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7")[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1]
+            var t = String.format("%s, %02d/%02d", dn, cal.get(java.util.Calendar.DAY_OF_MONTH), cal.get(java.util.Calendar.MONTH) + 1)
+            if (Prefs.b(context, "lunar_on", true)) {
+                val l = LunarCalendar.convert(cal.get(java.util.Calendar.DAY_OF_MONTH), cal.get(java.util.Calendar.MONTH) + 1, cal.get(java.util.Calendar.YEAR))
+                t += " · ÂL ${l.day}/${l.month}${if (l.leap) "n" else ""}"
+            }
+            dateTxt = t
+        } catch (e: Throwable) { }
         try {
             city = WeatherRepo.cityName(context)
             val w = WeatherRepo.cached(context)
@@ -103,6 +113,7 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
             c.drawText(s, x, y, p)
         }
         txt("📍 $city", pad, 24f * d, 12f, 0xFF3B342B.toInt(), true, false)
+        if (dateTxt.isNotEmpty()) txt(dateTxt, pad + 2f * d, 40f * d, 10.5f, 0xFF4A4237.toInt(), true, false)
         txt(temp, w - pad, 36f * d, 26f, 0xFF2B2417.toInt(), false, true)
         txt(cond, w - pad, 53f * d, 12f, 0xFF3B342B.toInt(), true, true)
         if (hiLo.isNotEmpty()) txt(hiLo, w - pad, h - 14f * d, 10.5f, 0xFF4A4237.toInt(), true, true)

@@ -478,7 +478,11 @@ class MainActivity : AppCompatActivity() {
             text = Vn.lunarLine(c)
             visibility = if (Prefs.b(this@MainActivity, "lunar_on", true)) View.VISIBLE else View.GONE
         }
+        val artOn = Prefs.i(this, "clock_style", 1) == 1
+        findViewById<View>(R.id.tvDate).visibility = if (artOn) View.GONE else View.VISIBLE
+        if (artOn) findViewById<View>(R.id.tvLunar).visibility = View.GONE
         val hol = Holidays.todayLabel(this)
+        findViewById<View>(R.id.cardClock).visibility = if (artOn && hol == null) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvHoliday).apply {
             text = hol ?: ""
             visibility = if (hol != null) View.VISIBLE else View.GONE
