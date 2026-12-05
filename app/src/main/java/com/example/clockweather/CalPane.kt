@@ -429,7 +429,7 @@ class CalPane(private val a: MainActivity) {
             setPopupBackgroundDrawable(fieldBg(0xF21C2A52.toInt(), 0x44FFFFFF, 16))
             dropDownVerticalOffset = dp(4)
         }
-        val box = FrameLayout(a).apply { background = fieldBg() }
+        val box = FrameLayout(a).apply { ThemedGlass.apply(this, 16f, 0x14000A1E, 0f) }
         box.addView(sp, FrameLayout.LayoutParams(-1, -2))
         box.addView(TextView(a).apply { text = "▾"; textSize = 16f; setTextColor(0xCCFFFFFF.toInt()) },
             FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(14) })
@@ -440,10 +440,6 @@ class CalPane(private val a: MainActivity) {
         val accent = Themes.accent(a)
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(20), dp(20), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xF51B2E5E.toInt(), 0xF5132048.toInt(), 0xF5281C52.toInt())).apply {
-                cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0x55FFFFFF)
-            }
         }
         fun gap(h: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(h) }
         fun label(t: String) = TextView(a).apply {
@@ -457,13 +453,14 @@ class CalPane(private val a: MainActivity) {
         val etTitle = EditText(a).apply {
             hint = "Ví dụ: Giỗ ông nội"; setSingleLine(true); textSize = 16f
             setTextColor(Color.WHITE); setHintTextColor(0x80FFFFFF.toInt())
-            background = fieldBg(); setPadding(dp(14), dp(13), dp(14), dp(13))
+            setPadding(dp(14), dp(13), dp(14), dp(13)); ThemedGlass.apply(this, 16f, 0x14000A1E, 0f)
         }
         val (typeBox, spType) = glassSpinner(listOf("Dương lịch", "Âm lịch (lặp hằng năm)"))
         var py = sy; var pm = sm; var pd = sd
         val btnDate = TextView(a).apply {
             textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
-            background = fieldBg(0x2E90CAF9, 0x6690CAF9); setPadding(dp(14), dp(13), dp(14), dp(13)); isClickable = true
+            setPadding(dp(14), dp(13), dp(14), dp(13)); isClickable = true
+            ThemedGlass.apply(this, 16f, 0x4D2E93AA, 0f)
         }
         fun dateText(): String {
             val lunar = spType.selectedItemPosition == 1
@@ -484,7 +481,8 @@ class CalPane(private val a: MainActivity) {
         }
         val repeatRow = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = fieldBg(); setPadding(dp(14), dp(8), dp(8), dp(8)); layoutParams = gap(14)
+            setPadding(dp(14), dp(8), dp(8), dp(8)); layoutParams = gap(14)
+            ThemedGlass.apply(this, 16f, 0x14000A1E, 0f)
             addView(TextView(a).apply { text = "Lặp lại hằng năm"; textSize = 16f; setTextColor(Color.WHITE); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
             addView(swRepeat)
             setOnClickListener { if (swRepeat.isEnabled) swRepeat.toggle() }
@@ -511,9 +509,7 @@ class CalPane(private val a: MainActivity) {
         fun pill(t: String, primary: Boolean) = TextView(a).apply {
             text = t; textSize = 15f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
             setPadding(dp(20), dp(11), dp(20), dp(11)); isClickable = true
-            background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF4FA8FF.toInt(), 0xFF7A5CFF.toInt())).apply {
-                cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x66FFFFFF)
-            } else fieldBg(0x1FFFFFFF, 0x55FFFFFF, 24)
+            ThemedGlass.apply(this, 24f, if (primary) 0x992E93AA.toInt() else 0, 3f)
         }
         val btnCancel = pill("Hủy", false)
         val btnSave = pill("Lưu sự kiện", true)
@@ -525,7 +521,11 @@ class CalPane(private val a: MainActivity) {
 
         val dlg = android.app.Dialog(a)
         dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        dlg.setContentView(ScrollView(a).apply { isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER; addView(card) })
+        dlg.setContentView(ScrollView(a).apply {
+            isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false
+            setPadding(dp(4), dp(4), dp(4), dp(12)); addView(card)
+        })
+        ThemedGlass.dialog(dlg, card)
         dlg.window?.apply {
             setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
             setLayout((a.resources.displayMetrics.widthPixels * 0.9f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)

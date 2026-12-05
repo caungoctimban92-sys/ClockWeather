@@ -7,7 +7,7 @@ import android.graphics.drawable.Drawable
  * Khung kính nhỏ cho từng dòng trong danh sách chọn (font, màu chữ):
  * thân kính mờ, viền cong 3D — sáng ở trên-trái, chìm ở dưới-phải, có vệt loá mảnh phía trên.
  */
-open class GlassItemDrawable(private val d: Float, private val selected: Boolean, private val radiusDp: Float = 14f, private val card: Boolean = false) : Drawable() {
+open class GlassItemDrawable(private val d: Float, private val selected: Boolean, private val radiusDp: Float = 14f, private val card: Boolean = false, private val rimOnly: Boolean = false) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
 
@@ -21,12 +21,14 @@ open class GlassItemDrawable(private val d: Float, private val selected: Boolean
         val rad = minOf(radiusDp * d, r.height() / 2f)
         val path = Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) }
 
-        // thân kính: sáng nhẹ phía trên, trong dần xuống dưới
+        // thân kính: sáng nhẹ phía trên, trong dần xuống dưới (bỏ qua khi chỉ vẽ viền đè lên kính theo chủ đề)
         p.style = Paint.Style.FILL
+        if (!rimOnly) {
         p.shader = lin(0f, r.top, 0f, r.bottom,
             if (selected) intArrayOf(0x55FFFFFF, 0x30FFFFFF, 0x24FFFFFF) else if (card) intArrayOf(0x38FFFFFF, 0x24FFFFFF, 0x1CFFFFFF) else intArrayOf(0x2EFFFFFF, 0x12FFFFFF, 0x0AFFFFFF),
             floatArrayOf(0f, .5f, 1f))
         c.drawPath(path, p)
+        }
 
         c.save(); c.clipPath(path)
         // độ dày kính: dải sáng chạy vòng mép trong (sáng trên-trái)
@@ -67,3 +69,45 @@ open class GlassItemDrawable(private val d: Float, private val selected: Boolean
  * <drawable class="com.example.clockweather.Card25DDrawable" />
  */
 class Card25DDrawable : GlassItemDrawable(android.content.res.Resources.getSystem().displayMetrics.density, false, 16f, true)
+
+/**
+ * Kính theo kiểu giao diện đang chọn (Liquid Glass 3D / WebGL / Slab trong Cài đặt → Giao diện).
+ * Dùng cho các mục mới: mục Cập nhật, hộp thoại Sự kiện mới, hộp thoại báo bản mới, khung tùy chọn.
+ */
+object ThemedGlass {
+    /** Nền kính cho một view (thẻ, ô nhập, nút). tint = màu phủ thêm (0 = không), dùng để chữ dễ đọc hoặc làm nút chính. */
+    fun apply(v: android.view.View, radiusDp: Float, tint: Int = 0, elevationDp: Float = 6f) {
+        val d = v.resources.displayMetrics.density
+        v.background = LiquidGlassDrawable(d, radiusDp, tint)
+        v.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: android.view.View, o: Outline) {
+                o.setRoundRect(0, 0, view.width, view.height, minOf(radiusDp * d, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
+            }
+        }
+        v.elevation = elevationDp * d
+    }
+
+    /** Hộp thoại nổi: cửa sổ trong suốt, thân hộp thoại là kính theo kiểu đang chọn (phủ tối nhẹ để chữ rõ). */
+    fun dialog(dlg: android.app.Dialog, card: android.view.View) {
+        apply(card, 28f, 0x8C0E1530.toInt(), 12f)
+        dlg.window?.decorView?.viewTreeObserver?.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
+        dlg.setOnShowListener { card.invalidate(); GlassBackdrop.invalidateAll() }
+    }
+}
+
+/**
+ * Khung tùy chọn (card_opt) theo kiểu kính đang chọn + viền sáng cong 2,5D mảnh phủ lên trên.
+ * Inflate từ XML nên tự lấy view chủ qua callback.
+ */
+class ThemedCardDrawable : Drawable() {
+    private val d = android.content.res.Resources.getSystem().displayMetrics.density
+    private val base = LiquidGlassDrawable(d, 16f, 0x14000A1E)
+    private val rim = GlassItemDrawable(d, false, 16f, card = true, rimOnly = true)
+    override fun draw(c: Canvas) {
+        base.callback = callback; base.bounds = bounds; base.draw(c)
+        rim.bounds = bounds; rim.draw(c)
+    }
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(cf: ColorFilter?) {}
+    @Deprecated("x") override fun getOpacity() = PixelFormat.TRANSLUCENT
+}

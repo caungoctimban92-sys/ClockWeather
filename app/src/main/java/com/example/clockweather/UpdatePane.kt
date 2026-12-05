@@ -53,7 +53,8 @@ class UpdatePane(private val a: MainActivity) {
         // có gì mới
         notesBox = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
-            background = Card25DDrawable(); setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            ThemedGlass.apply(this, 16f, 0x14000A1E, 0f)
         }
         tvNotesTitle = TextView(a).apply { setTextColor(Color.WHITE); textSize = 14.5f; setTypeface(typeface, Typeface.BOLD) }
         tvNotes = TextView(a).apply { setTextColor(Color.parseColor("#E6FFFFFF")); textSize = 13.5f; setLineSpacing(dp(3f).toFloat(), 1f); setPadding(0, dp(6f), 0, 0) }
@@ -204,24 +205,19 @@ class UpdatePane(private val a: MainActivity) {
     private fun askDialog(r: Updater.Release) {
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20f), dp(20f), dp(20f), dp(16f))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xF51B2E5E.toInt(), 0xF5132048.toInt(), 0xF5281C52.toInt())).apply {
-                cornerRadius = dp(28f).toFloat(); setStroke(dp(1f), 0x55FFFFFF)
-            }
         }
         card.addView(TextView(a).apply { text = "Đã có bản mới v${r.version}"; textSize = 20f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
         card.addView(TextView(a).apply { text = "Bạn đang dùng v${Updater.currentVersion(a)}"; textSize = 12.5f; setTextColor(0xFFB2EBF2.toInt()); setPadding(0, dp(2f), 0, 0) })
         card.addView(TextView(a).apply {
             text = r.notes.ifBlank { "• Cải thiện và sửa lỗi" }; textSize = 14f; setTextColor(0xE6FFFFFF.toInt())
             setLineSpacing(dp(3f).toFloat(), 1f); maxLines = 10
-            background = Card25DDrawable(); setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+            setPadding(dp(14f), dp(12f), dp(14f), dp(12f)); ThemedGlass.apply(this, 16f, 0x14000A1E, 0f)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14f) })
         val dlg = android.app.Dialog(a)
         fun pill(t: String, primary: Boolean) = TextView(a).apply {
             text = t; textSize = 15f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
             setPadding(dp(20f), dp(11f), dp(20f), dp(11f)); isClickable = true
-            background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF4FA8FF.toInt(), 0xFF7A5CFF.toInt())).apply {
-                cornerRadius = dp(24f).toFloat(); setStroke(dp(1f), 0x66FFFFFF)
-            } else GradientDrawable().apply { cornerRadius = dp(24f).toFloat(); setColor(0x1FFFFFFF); setStroke(dp(1f), 0x55FFFFFF) }
+            ThemedGlass.apply(this, 24f, if (primary) 0x992E93AA.toInt() else 0, 3f)
         }
         val later = pill("Để sau", false).apply { setOnClickListener { Prefs.sp(a).edit().putString("upd_skip", r.version).apply(); dlg.dismiss() } }
         val now = pill("Cập nhật ngay", true).apply { setOnClickListener { dlg.dismiss(); startUpdate() } }
@@ -230,7 +226,8 @@ class UpdatePane(private val a: MainActivity) {
             addView(later); addView(now, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10f) })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
         dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        dlg.setContentView(card)
+        dlg.setContentView(android.widget.FrameLayout(a).apply { setPadding(dp(4f), dp(4f), dp(4f), dp(12f)); clipToPadding = false; addView(card) })
+        ThemedGlass.dialog(dlg, card)
         dlg.window?.apply {
             setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
             setLayout((a.resources.displayMetrics.widthPixels * 0.9f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
