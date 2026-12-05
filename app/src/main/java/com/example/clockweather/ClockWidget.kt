@@ -120,9 +120,27 @@ class ClockWidget : AppWidgetProvider() {
             }
             for (cid in intArrayOf(R.id.cardH, R.id.cardM)) v.setInt(cid, "setBackgroundResource", if (slab) 0 else R.drawable.card_white)
             // kiểu Slab: ẩn thanh kim loại ngang phía sau và các kẹp kim loại
-            // kiểu Slab: bỏ thanh sắt ngang mặc định; kẹp kim loại vẫn theo nút bật/tắt trong tùy chỉnh
-            v.setViewVisibility(R.id.rodImg, if (slab) View.INVISIBLE else View.VISIBLE)
-            v.setImageViewResource(R.id.rodImg, R.drawable.rod_metal)
+            // kiểu Slab: thanh sắt gốc chỉ hiện ngoài phần nền kính (hai đầu và khe giữa), bị cắt bỏ phía sau hai thẻ.
+            // Kẹp kim loại vẫn theo nút bật/tắt trong tùy chỉnh.
+            v.setViewVisibility(R.id.rodImg, View.VISIBLE)
+            var rodDone = false
+            if (slab) {
+                try {
+                    val cwDp = ((wDp - 32f) / 2f - 2f).coerceAtLeast(40f)
+                    val rw = ((wDp - 12f) * dens).toInt().coerceIn(60, 1400); val rh = (hDp * 0.26f * dens).toInt().coerceIn(8, 400)
+                    val rb = android.graphics.Bitmap.createBitmap(rw, rh, android.graphics.Bitmap.Config.ARGB_8888)
+                    val cv = android.graphics.Canvas(rb)
+                    val dr = ctx.resources.getDrawable(R.drawable.rod_metal, null)
+                    dr.setBounds(0, 0, rw, rh); dr.draw(cv)
+                    val clear = android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) }
+                    val x1 = 10f * dens; val x2 = x1 + cwDp * dens
+                    val x3 = x2 + 4f * dens; val x4 = x3 + cwDp * dens
+                    cv.drawRect(x1, 0f, x2, rh.toFloat(), clear)
+                    cv.drawRect(x3, 0f, x4, rh.toFloat(), clear)
+                    v.setImageViewBitmap(R.id.rodImg, rb); rodDone = true
+                } catch (e: Throwable) { }
+            }
+            if (!rodDone) v.setImageViewResource(R.id.rodImg, R.drawable.rod_metal)
             for (sid in intArrayOf(R.id.slabH, R.id.slabM)) v.setViewVisibility(sid, if (slab) View.VISIBLE else View.GONE)
             for (tid in intArrayOf(R.id.clkHour, R.id.clkMin)) v.setTextColor(tid, if (slab) Color.WHITE else Color.parseColor("#141B2A"))
             for (tid in intArrayOf(R.id.lblH, R.id.lblM)) v.setTextColor(tid, if (slab) 0xE6FFFFFF.toInt() else Color.parseColor("#222222"))
