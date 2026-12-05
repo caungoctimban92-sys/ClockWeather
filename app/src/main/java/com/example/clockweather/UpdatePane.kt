@@ -110,7 +110,7 @@ class UpdatePane(private val a: MainActivity) {
         root.addView(TextView(a).apply {
             setTextColor(0x80FFFFFF.toInt()); textSize = 12f; gravity = Gravity.CENTER
             // lá cờ Việt Nam nhỏ sau tên (vẽ bằng hình, máy nào cũng hiện giống nhau)
-            val sb = android.text.SpannableStringBuilder("Thiết kế & phát triển bởi Thưởng Bắc Bling  ")
+            val sb = android.text.SpannableStringBuilder("Thiết kế & phát triển bởi Thưởng Bắc Bling ")
             androidx.core.content.ContextCompat.getDrawable(a, R.drawable.flag_vn)?.let { fl ->
                 val h = (textSize * 0.82f).toInt(); fl.setBounds(0, 0, h * 3 / 2, h)
                 val st = sb.length
