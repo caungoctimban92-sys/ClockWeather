@@ -35,11 +35,7 @@ class ArtWidget : AppWidgetProvider() {
 
     companion object {
         val OPTS: List<Triple<String, String, Boolean>> = listOf(
-            Triple("aw_dig", "Giờ điện tử trên dải lụa", true),
-            Triple("aw_hands", "Kim đồng hồ", true),
-            Triple("aw_wx", "Thời tiết (thành phố, nhiệt độ)", true),
-            Triple("aw_date", "Ngày tháng dương lịch", true),
-            Triple("aw_lunar", "Âm lịch", true))
+            Triple("aw_dig", "Giờ điện tử trên dải lụa", true))
 
         fun updateAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
@@ -100,9 +96,9 @@ class ArtWidget : AppWidgetProvider() {
                 c.drawText(s, x, y, p)
             }
             val pad = 16f * u
-            val wx = on(ctx, "aw_wx", true)
-            val showDate = on(ctx, "aw_date", true)
-            val showLunar = on(ctx, "aw_lunar", true)
+            val wx = true
+            val showDate = true
+            val showLunar = true
             try {
                 val cal = Calendar.getInstance()
                 if (wx) {
@@ -159,7 +155,7 @@ class ArtWidget : AppWidgetProvider() {
             try { v.setImageViewBitmap(R.id.artBg, background(ctx, Wi, Hi, u, dens * cap)) } catch (e: Throwable) { }
 
             // kim giờ / phút: ô vuông 406 (đơn vị tranh) quanh tâm mặt đồng hồ (395, 405)
-            val showHands = on(ctx, "aw_hands", true)
+            val showHands = true
             v.setViewVisibility(R.id.artHandsBox, if (showHands) View.VISIBLE else View.GONE)
             if (showHands) {
                 val half = 203f * s
