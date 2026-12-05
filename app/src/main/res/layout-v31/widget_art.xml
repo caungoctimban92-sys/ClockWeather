@@ -13,7 +13,7 @@
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="211" />
     </LinearLayout>
     <LinearLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="387" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="399" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="90" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="557" />
             <TextClock android:id="@+id/artDig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="261"
@@ -24,6 +24,6 @@
                 android:format24Hour="HH:mm" android:format12Hour="h:mm" />
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="182" />
         </LinearLayout>
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="253" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="241" />
     </LinearLayout>
 </FrameLayout>
