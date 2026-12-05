@@ -827,7 +827,10 @@ class MainActivity : AppCompatActivity() {
             cornerRadius = 20 * dp; setStroke((1.3f * dp).toInt().coerceAtLeast(1), 0x99FFFFFF.toInt())
         }
         val shine = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x40FFFFFF, 0x00FFFFFF)).apply { cornerRadius = 20 * dp }
-        s.setPopupBackgroundDrawable(android.graphics.drawable.LayerDrawable(arrayOf(body, shine)))
+        // chừa lề trong để các dòng cuộn nằm gọn trong khung bo góc, không tràn qua viền
+        s.setPopupBackgroundDrawable(android.graphics.drawable.LayerDrawable(arrayOf(body, shine)).apply {
+            setPadding((6 * dp).toInt(), (10 * dp).toInt(), (6 * dp).toInt(), (10 * dp).toInt())
+        })
     }
 
     private fun glassAdapter(items: List<String>): ArrayAdapter<String> {
@@ -863,10 +866,12 @@ class MainActivity : AppCompatActivity() {
                 v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END
                 v.minHeight = 0; v.minimumHeight = 0
                 // mỗi font một khung kính riêng, cách nhau một chút
-                v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
                 val sel = s.selectedItemPosition == position
                 val card = GlassItemDrawable(dp, sel)
-                v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
+                // đặt nền trước rồi mới đặt lề: InsetDrawable tự ghi đè lề của chữ
+                v.background = android.graphics.drawable.InsetDrawable(card, (6 * dp).toInt(), (3 * dp).toInt(), (6 * dp).toInt(), (3 * dp).toInt())
+                v.setPadding((22 * dp).toInt(), (12 * dp).toInt(), (22 * dp).toInt(), (12 * dp).toInt())
+                v.gravity = android.view.Gravity.CENTER
                 return v
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
@@ -887,14 +892,16 @@ class MainActivity : AppCompatActivity() {
             override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getDropDownView(position, convertView, parent) as TextView
                 v.text = colorPreview(position, items[position]); v.setTypeface(null, Typeface.BOLD)
-                v.textSize = 17f
+                v.textSize = 15f
                 v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END
                 v.minHeight = 0; v.minimumHeight = 0
                 // mỗi màu một khung kính riêng, giống danh sách font
-                v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
                 val sel = s.selectedItemPosition == position
                 val card = GlassItemDrawable(dp, sel)
-                v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
+                // đặt nền trước rồi mới đặt lề: InsetDrawable tự ghi đè lề của chữ
+                v.background = android.graphics.drawable.InsetDrawable(card, (6 * dp).toInt(), (3 * dp).toInt(), (6 * dp).toInt(), (3 * dp).toInt())
+                v.setPadding((22 * dp).toInt(), (12 * dp).toInt(), (22 * dp).toInt(), (12 * dp).toInt())
+                v.gravity = android.view.Gravity.CENTER
                 return v
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
