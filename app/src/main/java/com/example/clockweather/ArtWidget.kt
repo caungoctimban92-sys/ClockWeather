@@ -126,18 +126,31 @@ class ArtWidget : AppWidgetProvider() {
                     txt(ds, pad, hf - (if (lunar.isNotEmpty()) 20f else 9f) * u, 9.5f, 0xFF3B342B.toInt(), true, false)
                 }
             } catch (e: Throwable) { }
-            // viền kính
+            // viền kính Slab cong 3D, mảnh: cạnh trên/dưới trắng sáng, cạnh trái/phải đen bóng
+            val bw = 2.2f * dens
+            val rp = SlabGlass.squircle(1f + bw / 2, 1f + bw / 2, wf - 1f - bw / 2, hf - 1f - bw / 2, rad - bw / 2, 2.7)
             p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE
-            p.strokeWidth = 2f * dens; p.color = 0x66000000; c.drawPath(path, p)
-            p.strokeWidth = 0.9f * dens; p.color = -1
-            p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(-1, 0xCCFFFFFF.toInt(), 0xCCFFFFFF.toInt(), -1), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
-            c.drawPath(path, p)
-            val e = minOf(0.09f, 14f * dens / wf)
-            p.strokeWidth = 1.5f * dens
+            // đường tối rất mảnh bao ngoài cho nổi khối
+            p.strokeWidth = 1.2f * dens; p.color = 0x66000000; c.drawPath(path, p)
+            val e = minOf(0.12f, rad * 0.9f / wf)
+            // thân viền: đen ở hai bên, chuyển sang trắng ở giữa (= cạnh trên và dưới)
+            p.strokeWidth = bw; p.color = -1
             p.shader = LinearGradient(0f, 0f, wf, 0f,
-                intArrayOf(0xD9000000.toInt(), 0xBF000000.toInt(), 0, 0, 0xBF000000.toInt(), 0xD9000000.toInt()),
-                floatArrayOf(0f, e * .4f, e, 1f - e, 1f - e * .4f, 1f), Shader.TileMode.CLAMP)
-            c.drawPath(path, p)
+                intArrayOf(0xF2050505.toInt(), 0xE6101010.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0xE6101010.toInt(), 0xF2050505.toInt()),
+                floatArrayOf(0f, e * .8f, e * 2.1f, 1f - e * 2.1f, 1f - e * .8f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(rp, p)
+            // vệt bóng mảnh ngay trong cạnh đen (cảm giác kính cong)
+            val gp = SlabGlass.squircle(1f + bw + 0.8f * dens, 1f + bw + 0.8f * dens, wf - 1f - bw - 0.8f * dens, hf - 1f - bw - 0.8f * dens, rad - bw - 0.8f * dens, 2.7)
+            p.strokeWidth = 0.7f * dens
+            p.shader = LinearGradient(0f, 0f, wf, 0f,
+                intArrayOf(0x70FFFFFF, 0x38FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF, 0x70FFFFFF),
+                floatArrayOf(0f, e * .9f, e * 2f, 1f - e * 2f, 1f - e * .9f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(gp, p)
+            // ánh sáng trắng mảnh trong cạnh trên
+            p.strokeWidth = 0.6f * dens
+            p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x99FFFFFF.toInt(), 0x00FFFFFF, 0x00FFFFFF, 0x66FFFFFF), floatArrayOf(0f, .12f, .88f, 1f), Shader.TileMode.CLAMP)
+            c.save(); c.clipRect(wf * e * 1.6f, 0f, wf * (1f - e * 1.6f), hf); c.drawPath(gp, p); c.restore()
+            p.shader = null
             return bmp
         }
 
