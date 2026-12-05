@@ -2,6 +2,12 @@ name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      kenh:
+        description: "thu-nghiem = chỉ để test (app không báo cập nhật); chinh-thuc = phát hành cho app tự cập nhật"
+        type: choice
+        options: [thu-nghiem, chinh-thuc]
+        default: thu-nghiem
 
 permissions:
   contents: write
@@ -42,11 +48,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Ghi chú "Có gì mới": tiêu đề các commit kể từ bản phát hành trước (app đọc phần này)
-          PREV=$(git tag --sort=-creatordate | grep -E '^v[0-9]' | grep -v -x "v${VER}" | head -1)
+          # Ghi chú "Có gì mới": tiêu đề các commit kể từ bản CHÍNH THỨC trước (app đọc phần này)
+          PREV=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" -q .tag_name 2>/dev/null || true)
+          if [ -z "$PREV" ] || [ "$PREV" = "v${VER}" ]; then PREV=$(git tag --sort=-creatordate | grep -E '^v[0-9]' | grep -v -x "v${VER}" | head -1); fi
           if [ -n "$PREV" ]; then RANGE="${PREV}..HEAD"; else RANGE="HEAD~10..HEAD"; fi
           git log --no-merges --pretty='- %s' $RANGE | grep -v -E '^- v[0-9.]+$' | awk '!seen[$0]++' > notes.md || true
           [ -s notes.md ] || echo "- Cải thiện và sửa lỗi" > notes.md
           cat notes.md
           gh release delete "v${VER}" --yes --cleanup-tag || true
-          gh release create "v${VER}" out/*.apk --title "v${VER}" --notes-file notes.md
+          if [ "${{ inputs.kenh }}" = "chinh-thuc" ]; then
+            gh release create "v${VER}" out/*.apk --title "v${VER}" --notes-file notes.md --latest
+          else
+            gh release create "v${VER}" out/*.apk --title "v${VER} (thử nghiệm)" --notes-file notes.md --prerelease
+          fi
