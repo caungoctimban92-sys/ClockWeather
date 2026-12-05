@@ -201,6 +201,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        try { QrWidget.updateAll(this) } catch (e: Throwable) { }
         super.onPause()
         LiquidLight.stop()
         clockTools.pause()
