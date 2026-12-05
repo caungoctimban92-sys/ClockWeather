@@ -22,16 +22,9 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         private val FRAMES = intArrayOf(
             R.drawable.cal_frame_01, R.drawable.cal_frame_02, R.drawable.cal_frame_03, R.drawable.cal_frame_04, R.drawable.cal_frame_05,
             R.drawable.cal_frame_06, R.drawable.cal_frame_07, R.drawable.cal_frame_08, R.drawable.cal_frame_09, R.drawable.cal_frame_10)
-        // khung theo mùa (số thứ tự 1..10): Xuân T2–4, Hạ T5–7, Thu T8–10, Đông T11–1
-        private val SPRING = intArrayOf(4, 9, 10)
-        private val SUMMER = intArrayOf(3, 5, 8)
-        private val AUTUMN = intArrayOf(2, 7)
-        private val WINTER = intArrayOf(1, 6)
 
-        fun pick(month: Int, jdn: Int): Int {
-            val set = when (month) { 2, 3, 4 -> SPRING; 5, 6, 7 -> SUMMER; 8, 9, 10 -> AUTUMN; else -> WINTER }
-            return set[((jdn % set.size) + set.size) % set.size]
-        }
+        /** Cả 10 khung xoay vòng theo ngày: mỗi ngày một khung, 10 ngày liên tiếp đủ 10 khung. */
+        fun pick(month: Int, jdn: Int): Int = ((jdn % FRAMES.size) + FRAMES.size) % FRAMES.size + 1
 
         private val cache = LinkedHashMap<Int, Bitmap>()
         fun bitmap(c: Context, frame: Int): Bitmap? {
