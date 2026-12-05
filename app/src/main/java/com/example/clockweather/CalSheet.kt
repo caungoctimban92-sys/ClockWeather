@@ -73,6 +73,56 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val bp = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val dst = RectF(0f, 0f, IW, IH)
+    /** Bo góc tờ lịch (đơn vị pixel ảnh) + viền kính kiểu WebGL. */
+    private val RAD = 48f
+    private val clip = Path().apply { addRoundRect(RectF(0f, 0f, IW, IH), RAD, RAD, Path.Direction.CW) }
+    private val rp = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init {
+        // bóng đổ mềm theo đúng hình bo góc của tờ lịch → nổi khối 3D
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(v: View, o: Outline) {
+                val sc = minOf(v.width / IW, v.height / IH)
+                val l = ((v.width - IW * sc) / 2f).toInt(); val t = ((v.height - IH * sc) / 2f).toInt()
+                o.setRoundRect(l, t, l + (IW * sc).toInt(), t + (IH * sc).toInt(), RAD * sc); o.alpha = 0.55f
+            }
+        }
+        elevation = 10f * c.resources.displayMetrics.density
+    }
+
+    private fun lin(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray) =
+        LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
+
+    /** Viền kính mỏng, cong 3D: quầng sáng trong ở mép (sáng trên-trái, tối dưới-phải), vạch sáng mảnh, điểm loá ở góc. */
+    private fun glassRim(cv: Canvas) {
+        val r = RectF(0f, 0f, IW, IH)
+        rp.style = Paint.Style.STROKE; rp.strokeJoin = Paint.Join.ROUND
+        cv.save(); cv.clipPath(clip)
+        // 1) độ dày kính: dải sáng mờ chạy vòng mép trong
+        rp.strokeWidth = 30f
+        rp.shader = lin(0f, 0f, IW, IH, intArrayOf(0x5CFFFFFF, 0x14FFFFFF, 0x06FFFFFF, 0x2EFFFFFF), floatArrayOf(0f, .35f, .65f, 1f))
+        cv.drawRoundRect(r, RAD, RAD, rp)
+        // 2) mặt cong khuất sáng ở dưới-phải
+        rp.strokeWidth = 14f
+        rp.shader = lin(0f, 0f, IW, IH, intArrayOf(0x00000000, 0x00000000, 0x10000000, 0x3A000000), floatArrayOf(0f, .5f, .75f, 1f))
+        cv.drawRoundRect(r, RAD, RAD, rp)
+        // 3) khúc xạ mảnh ngay sát mép (tán sắc nhẹ)
+        rp.strokeWidth = 7f
+        rp.shader = lin(0f, 0f, IW, IH, intArrayOf(0x40BFE8FF, 0x10FFFFFF, 0x10FFFFFF, 0x38FFE0C0), floatArrayOf(0f, .4f, .6f, 1f))
+        cv.drawRoundRect(RectF(4f, 4f, IW - 4f, IH - 4f), RAD - 4f, RAD - 4f, rp)
+        cv.restore()
+        // 4) vạch sáng mảnh ở mép ngoài
+        rp.strokeWidth = 2.4f
+        rp.shader = lin(0f, 0f, IW, IH, intArrayOf(0xF2FFFFFF.toInt(), 0x8CFFFFFF.toInt(), 0x66FFFFFF, 0xD9FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f))
+        cv.drawRoundRect(RectF(1.4f, 1.4f, IW - 1.4f, IH - 1.4f), RAD - 1.4f, RAD - 1.4f, rp)
+        // 5) điểm loá ở góc trên-trái và dưới-phải
+        rp.shader = null; rp.strokeCap = Paint.Cap.ROUND
+        rp.strokeWidth = 4f; rp.color = 0xE6FFFFFF.toInt()
+        cv.drawArc(RectF(3f, 3f, 3f + RAD * 2, 3f + RAD * 2), 192f, 66f, false, rp)
+        rp.strokeWidth = 3f; rp.color = 0x99FFFFFF.toInt()
+        cv.drawArc(RectF(IW - 3f - RAD * 2, IH - 3f - RAD * 2, IW - 3f, IH - 3f), 12f, 66f, false, rp)
+        rp.strokeCap = Paint.Cap.BUTT
+    }
 
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = MeasureSpec.getSize(wSpec); val h = MeasureSpec.getSize(hSpec)
@@ -151,6 +201,7 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         cv.save()
         cv.translate((w - IW * s) / 2f, (h - IH * s) / 2f)
         cv.scale(s, s)
+        cv.save(); cv.clipPath(clip)
         bmp?.let { cv.drawBitmap(it, null, dst, bp) }
 
         val C = Paint.Align.CENTER; val RA = Paint.Align.RIGHT
@@ -195,6 +246,8 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
             }
             text(cv, best, 496f, 1365f + dy, REG, 32f, Color.rgb(34, 30, 26), C, 720f, lh = 1.12f)
         } else text(cv, good, 496f, 1365f + dy, REG, 36f, Color.rgb(34, 30, 26), C, 720f)
+        cv.restore()
+        glassRim(cv)
         cv.restore()
     }
 }

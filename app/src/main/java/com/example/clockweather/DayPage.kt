@@ -145,7 +145,7 @@ class DayPage(private val a: MainActivity) {
                 monthCc = info.monthCanChi, dayCc = info.dayCanChi,
                 lunarDay = "${l.day}", lunarMonth = "THÁNG ${l.month}" + (if (l.leap) " NHUẬN" else ""),
                 term = TERMS[cur], next = nextTxt, good = info.good)
-            box.addView(CalSheetView(a, CalSheetView.pick(m, jdn), data).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) })
+            box.addView(CalSheetView(a, CalSheetView.pick(m, jdn), data).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(dp(6), dp(4), dp(6), dp(6)) } })
             box.addView(tv("‹  vuốt để lật sang ngày khác  ›", 12f, Color.parseColor("#BFD7F0")).apply { setPadding(0, dp(6), 0, dp(4)) })
             return
         }
