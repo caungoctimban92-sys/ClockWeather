@@ -30,6 +30,7 @@ object Themes {
 
     /** Khay kính 3D của widget: theo kiểu kính và mức bo góc (0..4). */
     fun shelf(c: Context): Int {
+        if (Prefs.i(c, "shelf_style", 0) == 2) return R.drawable.shelf_glass5d
         if (Prefs.i(c, "shelf_style", 0) == 1) return R.drawable.shelf_glass3d
         val tag = when (1) { 0 -> "t${idx(c)}"; 1 -> "ios"; else -> "clear" }
         val r = Prefs.i(c, "wradius", 1).coerceIn(0, 4)
