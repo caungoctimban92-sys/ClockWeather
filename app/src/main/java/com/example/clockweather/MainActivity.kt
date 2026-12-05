@@ -763,7 +763,7 @@ class MainActivity : AppCompatActivity() {
     /** Nền danh sách thả xuống kiểu kính: dải màu trong mờ, viền sáng, bo tròn. */
     private fun glassPopup(s: Spinner) {
         val dp = resources.displayMetrics.density
-        val body = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xF2285A78.toInt(), 0xF22E3A7E.toInt(), 0xF2512E78.toInt())).apply {
+        val body = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFA285A78.toInt(), 0xFA2E3A7E.toInt(), 0xFA512E78.toInt())).apply {
             cornerRadius = 20 * dp; setStroke((1.3f * dp).toInt().coerceAtLeast(1), 0x99FFFFFF.toInt())
         }
         val shine = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x40FFFFFF, 0x00FFFFFF)).apply { cornerRadius = 20 * dp }
