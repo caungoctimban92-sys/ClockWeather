@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Prefs.sp(this).edit().putInt("clock_style", 1).apply()   // luôn dùng đồng hồ nghệ thuật Sơn Thủy
         GlassStyle.load(this)
         setContentView(R.layout.activity_main)
 

@@ -29,22 +29,6 @@ class StylePane(private val act: MainActivity) {
         option(outer, 1, "Liquid Glass WebGL", "Kính trong, mép khúc xạ mỏng, viền sáng mảnh")
         option(outer, 2, "Liquid Glass Slab", "Tấm kính trong, góc cong mượt, hai cạnh bên đen nổi khối")
         box.addView(outer)
-
-        box.addView(TextView(act).apply {
-            text = "KIỂU ĐỒNG HỒ"; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD); letterSpacing = 0.12f
-            setPadding(px(6), 0, 0, px(6))
-        })
-        val clk = LinearLayout(act).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(12), px(12), px(12), px(4))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(16) }
-        }
-        Themes.applyGlass(clk)
-        clockOption(clk, 1, "Đồng hồ nghệ thuật", "Mặt trăng, núi mực, kim chạy thật (mặc định)")
-        clockOption(clk, 0, "Thẻ số lật", "Hai thẻ giờ và phút kiểu cũ, có giây bên dưới")
-        clk.addView(toggleRow("Giờ điện tử trên dải lụa", "art_dig", true))
-        clk.addView(toggleRow("Hiện số giây", "art_dig_sec", true))
-        box.addView(clk)
     }
 
     private fun toggleRow(title: String, key: String, def: Boolean): LinearLayout {
