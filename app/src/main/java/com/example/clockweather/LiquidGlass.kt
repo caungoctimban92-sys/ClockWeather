@@ -155,6 +155,7 @@ uniform float2 size;
 uniform float radius;
 uniform float depth;
 uniform float dens;
+uniform float4 tint;
 
 float sdr(float2 p) {
   float2 q = abs(p - size * 0.5) - (size * 0.5 - float2(radius));
@@ -174,6 +175,7 @@ half4 main(float2 p) {
   col.r = bg.eval(p + off * (1.0 + ca * 0.5)).r;
   col.g = bg.eval(p + off).g;
   col.b = bg.eval(p + off * (1.0 - ca * 0.5)).b;
+  col = mix(col, tint.rgb, tint.a);
   col = mix(col, float3(1.0), 0.015 + 0.05 * f);
   float2 L = normalize(float2(-0.6, -0.8));
   float ndl = dot(n, L);
@@ -346,6 +348,7 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
             val depthDp = if (radiusDp > 34f) 14f else 12f
             sh.setFloatUniform("depth", minOf(depthDp * density, minOf(w, h) * 0.3f))
             sh.setFloatUniform("dens", density)
+            sh.setFloatUniform("tint", Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f, Color.alpha(tint) / 255f)
             agslPaint.shader = sh
             c.drawRect(0f, 0f, w, h, agslPaint)
             return true

@@ -217,11 +217,13 @@ class EmeraldGlass(private val density: Float, private val radiusDp: Float, priv
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private val path = Path()
+    private val webGlass by lazy { LiquidGlassDrawable(density, radiusDp, (cols.getOrElse(1) { cols[0] } and 0xFFFFFF) or 0x6A000000, 1) }
     private fun lin(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray? = null) =
         LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
     override fun draw(c: Canvas) {
         val b = bounds
         if (b.width() < 4 || b.height() < 4) return
+        if (GlassStyle.webgl) { webGlass.callback = callback; webGlass.setBounds(b.left, b.top, b.right, b.bottom); webGlass.draw(c); return }
         val d = density; val w = b.width().toFloat(); val h = b.height().toFloat()
         val r = minOf(radiusDp * d, minOf(w, h) / 2f)
         rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
@@ -319,6 +321,19 @@ class PaperDrawable(private val den: Float) : android.graphics.drawable.Drawable
         // lớp kính phủ: bóng gương, gờ vát sáng, khúc xạ cạnh
         val pp = Path().apply { addRoundRect(body, r, r, Path.Direction.CW) }
         c.save(); c.clipPath(pp)
+        if (GlassStyle.webgl) {
+            p.style = Paint.Style.FILL
+            p.shader = LinearGradient(0f, body.top, 0f, body.top + body.height() * 0.22f, intArrayOf(0x38FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+            c.drawRect(body, p)
+            p.shader = null
+            c.restore()
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * den
+            p.shader = LinearGradient(body.left, body.top, body.right, body.bottom, intArrayOf(0xF0FFFFFF.toInt(), 0x66FFFFFF, 0x55FFFFFF, 0xB0FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(body.left + .6f * den, body.top + .6f * den, body.right - .6f * den, body.bottom - .6f * den), r, r, p)
+            p.shader = null
+            drawCurl(c)
+            return
+        }
         p.style = Paint.Style.FILL
         p.shader = LinearGradient(0f, body.top, 0f, body.top + body.height() * 0.38f, intArrayOf(0x88FFFFFF.toInt(), 0x22FFFFFF, 0x00FFFFFF), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(body, p)
@@ -345,6 +360,10 @@ class PaperDrawable(private val den: Float) : android.graphics.drawable.Drawable
         p.shader = LinearGradient(body.left + 20f * den, 0f, body.right - 40f * den, 0f, intArrayOf(0x00FFFFFF, 0xFFFFFFFF.toInt(), 0x00FFFFFF), floatArrayOf(0f, .3f, 1f), Shader.TileMode.CLAMP)
         c.drawLine(body.left + r * 0.8f, body.top + 3.4f * den, body.right - r * 1.8f, body.top + 3.4f * den, p)
         p.shader = null; p.strokeCap = Paint.Cap.BUTT
+        drawCurl(c)
+    }
+
+    private fun drawCurl(c: Canvas) {
         // góc giấy cuộn
         val cs = 46f * den
         val x1 = body.right - cs; val y1 = body.bottom - cs
