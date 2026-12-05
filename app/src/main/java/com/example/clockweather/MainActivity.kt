@@ -135,6 +135,8 @@ class MainActivity : AppCompatActivity() {
             (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
         }
         setupQrColors()
+        setupWidgetChips()
+        findViewById<View>(R.id.btnHowAdd).setOnClickListener { addWidgetShortcut() }
         findViewById<Button>(R.id.btnAddWidget).setOnClickListener { addWidgetShortcut() }
         findViewById<FlipCardView>(R.id.flipH).setLabel("Giờ")
         findViewById<FlipCardView>(R.id.flipM).setLabel("Phút")
@@ -185,6 +187,35 @@ class MainActivity : AppCompatActivity() {
         fill(); renderQrPreview()
     }
 
+    private var widgetSel = 0
+
+    /** Hàng nút chọn widget ở đầu tab Widget: chọn nút nào thì hiện thẻ của widget đó bên dưới. */
+    private fun setupWidgetChips() {
+        val row = findViewById<LinearLayout>(R.id.llWidgetChips)
+        val d = resources.displayMetrics.density
+        val names = listOf("Đồng hồ 3D Glass", "Mã QR")
+        fun show() {
+            val a = widgetSel == 0
+            for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (a) View.VISIBLE else View.GONE
+            for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (a) View.GONE else View.VISIBLE
+            row.removeAllViews()
+            names.forEachIndexed { i, n ->
+                val tv = TextView(this).apply {
+                    text = n; setTextColor(Color.WHITE); textSize = 14f
+                    gravity = android.view.Gravity.CENTER
+                    if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
+                    setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
+                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview() }
+                }
+                Themes.applyGlass(tv, true)
+                val bg = tv.background
+                if (i == widgetSel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
+                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * d).toInt() })
+            }
+        }
+        show()
+    }
+
     private var pausedAt = 0L
 
     /** Lối tắt thêm widget: thử yêu cầu hệ thống; nếu máy (vd. vivo) không hiện hộp thoại thì hiện hướng dẫn + nút mở màn hình chính. */
@@ -195,7 +226,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 if (mgr.isRequestPinAppWidgetSupported) {
-                    requested = mgr.requestPinAppWidget(ComponentName(this, ClockWidget::class.java), null, null)
+                    requested = mgr.requestPinAppWidget(ComponentName(this, if (widgetSel == 1) QrWidget::class.java else ClockWidget::class.java), null, null)
                 }
             } catch (e: Exception) { requested = false }
         }
@@ -213,7 +244,7 @@ class MainActivity : AppCompatActivity() {
                 "1. Bấm \"Về màn hình chính\" bên dưới.\n" +
                 "2. Nhấn giữ vùng trống (hoặc chụm hai ngón tay) trên màn hình chính.\n" +
                 "3. Chọn \"Widget\" (vivo: \"Tiện ích\" / \"Công cụ\").\n" +
-                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget 4x3 rồi kéo thả ra màn hình.\n\n" +
+                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget (đồng hồ 4x3, mã QR 4x2) rồi kéo thả ra màn hình.\n\n" +
                 "Nếu không thấy trong danh sách: Cài đặt → Ứng dụng → Đồng hồ Thời tiết → cho phép hiển thị trên màn hình chính.")
             .setPositiveButton("Về màn hình chính") { _, _ ->
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -485,7 +516,7 @@ class MainActivity : AppCompatActivity() {
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
