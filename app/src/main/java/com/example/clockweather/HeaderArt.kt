@@ -24,7 +24,19 @@ object HeaderArt {
     class Fnt(val name: String, val res: Int)
 
     /** Thêm font mới: bỏ file .ttf (tên chữ thường, gạch dưới) vào res/font rồi thêm một dòng ở đây. Chỉ dùng cho dòng chữ trên widget. */
-    val FONTS = listOf(Fnt("Fiolex Girls", R.font.fiolex_girls))
+    val FONTS = listOf(
+        Fnt("Fiolex Girls", R.font.fiolex_girls),
+        Fnt("FC VIP Clip", R.font.hdr_fc_vip_clip),
+        Fnt("iCiel OldStyle", R.font.hdr_iciel_oldstyle),
+        Fnt("SQT New Rocker", R.font.hdr_sqt_new_rocker),
+        Fnt("TP Hán Zi", R.font.hdr_tp_han_zi),
+        Fnt("TUV Noh Carbone", R.font.hdr_tuv_noh_carbone),
+        Fnt("UVF Chops", R.font.hdr_uvf_chops),
+        Fnt("UVN Đám Cưới", R.font.hdr_uvn_dam_cuoi),
+        Fnt("UVN Đám Cưới Hẹp", R.font.hdr_uvn_dam_cuoi_hep),
+        Fnt("SFU Old Style Viền", R.font.hdr_sfu_monotype_outline),
+        Fnt("UVF Bleeding Cowboys", R.font.hdr_uvf_bleeding_cowboys)
+    )
 
     val COLORS = listOf(
         "Cầu vồng 7 sắc", "Neon hồng", "Neon xanh dương", "Neon xanh lá", "Neon đỏ",
@@ -70,14 +82,20 @@ object HeaderArt {
         val maxTextW = W - 2 * (wingW + gap) - 40f
         var tw = if (text.isEmpty()) 0f else paint.measureText(text)
         if (tw > maxTextW && tw > 0) { paint.textSize *= maxTextW / tw; tw = paint.measureText(text) }
+        // font có nét cao/dấu lớn (TP Hán Zi, Bleeding Cowboys…): thu nhỏ cho vừa chiều cao dải, căn giữa theo nét thật
+        val tb = Rect()
+        if (tw > 0) {
+            paint.getTextBounds(text, 0, text.length, tb)
+            val maxH = H * 0.9f
+            if (tb.height() > maxH) { paint.textSize *= maxH / tb.height(); tw = paint.measureText(text); paint.getTextBounds(text, 0, text.length, tb) }
+        }
         val total = wingW * 2 + (if (wingW > 0 && tw > 0) gap * 2 else 0f) + tw
         val x0 = (W - total) / 2f
         val wingY = (H - (wl?.height ?: 0)) / 2f + 4f
         var x = x0
         if (wl != null) { cv.drawBitmap(wl, x, wingY, null); x += wl.width + (if (tw > 0) gap else 0f) }
         if (tw > 0) {
-            val fm = paint.fontMetrics
-            val by = H / 2f - (fm.ascent + fm.descent) / 2f + 6f
+            val by = H / 2f - tb.exactCenterY()
             drawGlowText(cv, text, x, by, tw, paint, Prefs.i(ctx, "hdr_color", 0).coerceIn(COLORS.indices))
             x += tw + gap
         }
