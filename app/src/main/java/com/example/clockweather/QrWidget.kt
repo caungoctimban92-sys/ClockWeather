@@ -69,13 +69,72 @@ class QrWidget : AppWidgetProvider() {
             return out
         }
 
-        /** Nền kính tối: dùng đúng chất liệu kính WebGL (bản vẽ tay vì widget không chạy được shader). */
+        /** Đường bo góc mượt kiểu "squircle": mỗi góc là một phần siêu elip nên mép cong liền mạch như kính thật. */
+        private fun squircle(l: Float, t: Float, r: Float, b: Float, rad: Float): Path {
+            val p = Path()
+            val n = 2.7
+            val steps = 16
+            fun pt(cx: Float, cy: Float, sx: Int, sy: Int, ang: Double): PointF {
+                val c = Math.pow(Math.abs(Math.cos(ang)), 2.0 / n).toFloat()
+                val s2 = Math.pow(Math.abs(Math.sin(ang)), 2.0 / n).toFloat()
+                return PointF(cx + sx * rad * c, cy + sy * rad * s2)
+            }
+            var first = true
+            // góc trên-trái → trên-phải → dưới-phải → dưới-trái, đi theo chiều kim đồng hồ
+            fun quarter(cx: Float, cy: Float, sx: Int, sy: Int, startFromX: Boolean) {
+                for (i in 0..steps) {
+                    val k = i.toDouble() / steps
+                    val ang = (Math.PI / 2) * (if (startFromX) k else 1 - k)
+                    val q = pt(cx, cy, sx, sy, ang)
+                    if (first) { p.moveTo(q.x, q.y); first = false } else p.lineTo(q.x, q.y)
+                }
+            }
+            quarter(l + rad, t + rad, -1, -1, true)
+            quarter(r - rad, t + rad, 1, -1, false)
+            quarter(r - rad, b - rad, 1, 1, true)
+            quarter(l + rad, b - rad, -1, 1, false)
+            p.close()
+            return p
+        }
+
+        /** Nền kính trong suốt: mép dày khúc xạ, viền sáng mảnh, gờ sáng ở đáy, đường tối bao ngoài. */
         private fun glassBg(ctx: Context, w: Int, h: Int, density: Float): Bitmap {
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
-            val d = LiquidGlassDrawable(density, 26f, 0x2E081224, 1, 0f)
-            d.setBounds(0, 0, w, h)
-            d.draw(c)
+            val d = density
+            val m = 2.5f * d
+            val rad = minOf(36f * d, minOf(w, h) / 2.2f)
+            val path = squircle(m, m, w - m, h - m, rad)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val wf = w.toFloat(); val hf = h.toFloat()
+            // thân kính: gần như trong suốt, hơi tối nhẹ để chữ trắng dễ đọc
+            p.style = Paint.Style.FILL
+            p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x30101A2C, 0x1A101A2C, 0x2A101A2C), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(path, p)
+            c.save(); c.clipPath(path)
+            // mép dày: tối dần vào trong (khúc xạ) + vệt sáng nhẹ ngay bên trong gờ
+            p.style = Paint.Style.STROKE; p.shader = null
+            p.strokeWidth = 10f * d; p.color = 0x14000000; c.drawPath(path, p)
+            p.strokeWidth = 4f * d; p.color = 0x0F000000; c.drawPath(path, p)
+            p.strokeWidth = 5f * d
+            p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(0x40FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF), floatArrayOf(0f, .35f, .65f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(path, p)
+            // gờ dày sáng ở đáy
+            p.strokeWidth = 7f * d
+            p.shader = LinearGradient(0f, hf * .55f, 0f, hf, intArrayOf(0x00FFFFFF, 0x66FFFFFF), null, Shader.TileMode.CLAMP)
+            c.drawPath(path, p)
+            c.restore()
+            // đường tối bao ngoài rồi viền sáng mảnh bên trên
+            p.shader = null; p.strokeWidth = 2.6f * d; p.color = 0x73000000
+            c.drawPath(path, p)
+            p.strokeWidth = 1.5f * d
+            p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(0xE6FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0xF2FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
+            c.drawPath(path, p)
+            // gờ đáy sáng rõ như viền kính dày
+            p.strokeWidth = 2.6f * d
+            p.shader = LinearGradient(0f, hf * .7f, 0f, hf, intArrayOf(0x00FFFFFF, 0xFFFFFFFF.toInt()), null, Shader.TileMode.CLAMP)
+            c.save(); c.clipRect(0f, hf * .7f, wf, hf); c.drawPath(path, p); c.restore()
+            p.shader = null
             return bmp
         }
 
