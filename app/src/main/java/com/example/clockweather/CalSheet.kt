@@ -123,7 +123,7 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
     /** Số ngày lớn: bóng mềm, khối vàng nổi xuống phải, viền vàng, lõi đỏ bóng chuyển sắc (giống mẫu). */
     private fun bigDay(cv: Canvas, s: String, x: Float, y: Float, size: Float) {
         p.typeface = NUM; p.textAlign = Paint.Align.CENTER; p.textSize = size; p.shader = null
-        while (p.measureText(s) > 620f) { p.textSize -= 4f }
+        while (p.measureText(s) > 430f) { p.textSize -= 4f }
         val r = Rect(); p.getTextBounds(s, 0, s.length, r)
         val by = y - r.exactCenterY()
         p.strokeJoin = Paint.Join.ROUND
@@ -156,30 +156,45 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         val C = Paint.Align.CENTER; val RA = Paint.Align.RIGHT
         text(cv, "Vạn Sự Như Ý", 496f, 77f, SERIF, 64f, CREAM, shadow = 3f,
             grad = intArrayOf(Color.rgb(255, 246, 196), Color.rgb(247, 204, 88), Color.rgb(214, 150, 44)))
-        text(cv, "PHÚ QUÝ · VINH HOA", 490f, 174f, BOLD, 36f, CREAM)
-        text(cv, t.month, 494f, 268f, SERIF, 58f, RED, C, 520f, stroke = 3f, shadow = 4f)
-        text(cv, t.year, 915f, 263f, NUM, 78f, RED, RA, 300f, stroke = 3f, shadow = 4f)
-        text(cv, t.yearCc, 912f, 329f, BOLD, 40f, DARK, RA, 300f, glow = 170)
-        text(cv, t.word, 868f, 492f, ITAL, 44f, DARK, C, 200f, glow = 150, lh = 1.05f)
-        bigDay(cv, t.day, 502f, 594f, 372f)
-        text(cv, t.slogan, 497f, 893f + dy, ITAL, 46f, DARK, C, 760f, glow = 120)
+        text(cv, "PHÚ QUÝ · VINH HOA", 496f, 174f, BOLD, 36f, CREAM)
+        text(cv, t.month, 470f, 265f, SERIF, 58f, RED, C, 520f, stroke = 3f, shadow = 4f)
+        text(cv, t.year, 912f, 265f, NUM, 78f, RED, RA, 300f, stroke = 3f, shadow = 4f)
+        text(cv, t.yearCc, 912f, 327f, BOLD, 40f, DARK, RA, 300f, glow = 170)
+        text(cv, t.word, 912f, 470f, ITAL, 42f, DARK, RA, 220f, glow = 150, lh = 1.05f)
+        bigDay(cv, t.day, 496f, 594f, 372f)
+        text(cv, t.slogan, 496f, 890f + dy, ITAL, 46f, DARK, C, 760f, glow = 120)
 
-        text(cv, t.dow, 500f, 969f + dy, BOLD, 48f, CREAM, C, 760f)
+        text(cv, t.dow, 496f, 969f + dy, BOLD, 48f, CREAM, C, 760f)
         text(cv, t.headYear, 211f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
         text(cv, "ÂM LỊCH", 496f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
         text(cv, "TIẾT KHÍ", 781f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
 
-        text(cv, "Tháng ${t.monthCc}", 215f, 1125f + dy, COND, 42f, DARK, C, 265f)
-        text(cv, "Ngày ${t.dayCc}", 215f, 1178f + dy, COND, 42f, DARK, C, 265f)
-        text(cv, "Giữ tâm an\nĐón ngày lành", 215f, 1264f + dy, ITAL, 37f, DARK, C, 270f, lh = 1.05f)
+        // ba cột: căn theo tâm ô đỏ phía trên, dòng đầu và dòng cuối thẳng hàng giữa các cột
+        text(cv, "Tháng ${t.monthCc}", 211f, 1124f + dy, COND, 42f, DARK, C, 255f)
+        text(cv, "Ngày ${t.dayCc}", 211f, 1172f + dy, COND, 42f, DARK, C, 255f)
+        text(cv, "Giữ tâm an\nĐón ngày lành", 211f, 1256f + dy, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
 
-        text(cv, t.lunarDay, 497f, 1165f + dy, NUM, 140f, RED)
-        text(cv, t.lunarMonth, 498f, 1275f + dy, BOLD, 42f, RED, C, 265f)
+        text(cv, t.lunarDay, 496f, 1158f + dy, NUM, 140f, RED, C, 255f)
+        text(cv, t.lunarMonth, 496f, 1264f + dy, BOLD, 40f, RED, C, 255f)
 
-        text(cv, t.term, 787f, 1135f + dy, ITAL, 52f, RED, C, 265f)
-        text(cv, t.next, 785f, 1228f + dy, ITAL, 38f, DARK, C, 265f, lh = 1.05f)
+        text(cv, t.term, 781f, 1130f + dy, ITAL, 50f, RED, C, 255f)
+        text(cv, t.next, 781f, 1236f + dy, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
 
-        text(cv, "Hợp việc: ${t.good}", 493f, 1365f + dy, REG, 37f, Color.rgb(34, 30, 26), C, 720f)
+        // hợp việc: dài quá thì xuống 2 dòng, ngắt ở dấu phẩy cho cân
+        val good = "Hợp việc: ${t.good}"
+        p.typeface = REG; p.textSize = 36f
+        if (p.measureText(good) > 720f && good.contains(", ")) {
+            val parts = good.split(", ")
+            p.textSize = 32f
+            var best = good; var bw = Float.MAX_VALUE
+            for (i in 1 until parts.size) {
+                val l1 = parts.subList(0, i).joinToString(", ") + ","
+                val l2 = parts.subList(i, parts.size).joinToString(", ")
+                val w = maxOf(p.measureText(l1), p.measureText(l2))
+                if (w < bw) { bw = w; best = "$l1\n$l2" }
+            }
+            text(cv, best, 496f, 1365f + dy, REG, 32f, Color.rgb(34, 30, 26), C, 720f, lh = 1.12f)
+        } else text(cv, good, 496f, 1365f + dy, REG, 36f, Color.rgb(34, 30, 26), C, 720f)
         cv.restore()
     }
 }
