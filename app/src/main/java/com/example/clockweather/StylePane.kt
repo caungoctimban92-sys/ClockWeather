@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 
 /** Mục "Giao diện": chọn kiểu kính. Mỗi thẻ được vẽ đúng bằng kiểu kính mà nó đại diện nên xem được ngay. */
@@ -41,7 +42,25 @@ class StylePane(private val act: MainActivity) {
         Themes.applyGlass(clk)
         clockOption(clk, 1, "Đồng hồ nghệ thuật", "Mặt trăng, núi mực, kim chạy thật (mặc định)")
         clockOption(clk, 0, "Thẻ số lật", "Hai thẻ giờ và phút kiểu cũ, có giây bên dưới")
+        clk.addView(toggleRow("Giờ điện tử trên dải lụa", "art_dig", true))
+        clk.addView(toggleRow("Hiện số giây", "art_dig_sec", true))
         box.addView(clk)
+    }
+
+    private fun toggleRow(title: String, key: String, def: Boolean): LinearLayout {
+        val row = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(14), px(6), px(14), px(10))
+        }
+        row.addView(TextView(act).apply {
+            text = title; setTextColor(Color.WHITE); textSize = 14f
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        })
+        row.addView(Switch(act).apply {
+            isChecked = Prefs.b(act, key, def)
+            setOnCheckedChangeListener { _, v -> Prefs.sp(act).edit().putBoolean(key, v).apply(); act.updateClockStyle() }
+        })
+        return row
     }
 
     private fun clockOption(box: LinearLayout, value: Int, title: String, desc: String) {
