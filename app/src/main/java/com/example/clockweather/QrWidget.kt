@@ -119,10 +119,6 @@ class QrWidget : AppWidgetProvider() {
             p.strokeWidth = 3.5f * d
             p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(0x38FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF), floatArrayOf(0f, .35f, .65f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(path, p)
-            // gờ dày sáng ở đáy
-            p.strokeWidth = 5f * d
-            p.shader = LinearGradient(0f, hf * .55f, 0f, hf, intArrayOf(0x00FFFFFF, 0x55FFFFFF), null, Shader.TileMode.CLAMP)
-            c.drawPath(path, p)
             c.restore()
             // đường tối bao ngoài rồi viền sáng mảnh bên trên
             p.shader = null; p.strokeWidth = 2.0f * d; p.color = 0x66000000
@@ -130,10 +126,6 @@ class QrWidget : AppWidgetProvider() {
             p.strokeWidth = 1.0f * d
             p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(0xD9FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0xF2FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(path, p)
-            // gờ đáy sáng rõ như viền kính dày
-            p.strokeWidth = 1.8f * d
-            p.shader = LinearGradient(0f, hf * .7f, 0f, hf, intArrayOf(0x00FFFFFF, 0xF2FFFFFF.toInt()), null, Shader.TileMode.CLAMP)
-            c.save(); c.clipRect(0f, hf * .7f, wf, hf); c.drawPath(path, p); c.restore()
             p.shader = null
             return bmp
         }
