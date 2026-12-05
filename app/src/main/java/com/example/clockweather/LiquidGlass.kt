@@ -179,11 +179,12 @@ half4 main(float2 p) {
   col = mix(col, float3(1.0), 0.015 + 0.05 * f);
   float2 L = normalize(float2(-0.6, -0.8));
   float ndl = dot(n, L);
-  float rim = 1.0 - smoothstep(0.0, depth * 0.26, e);
-  float sp = rim * (pow(max(ndl, 0.0), 1.5) * 0.75 + pow(max(-ndl, 0.0), 2.0) * 0.32);
+  float rim = 1.0 - smoothstep(0.0, depth * 0.34, e);
+  float sp = rim * (pow(max(ndl, 0.0), 1.5) * 1.0 + pow(max(-ndl, 0.0), 2.0) * 0.55);
   col += float3(sp);
-  float line = 1.0 - smoothstep(0.0, 1.6 * dens, e);
-  col += float3(0.55, 0.62, 0.60) * line * 0.35 * (0.4 + 0.6 * max(ndl, 0.0));
+  float line = 1.0 - smoothstep(0.0, 2.0 * dens, e);
+  col += float3(0.85, 0.92, 0.95) * line * 0.55 * (0.5 + 0.5 * max(ndl, 0.0));
+  col += float3(0.07) * (1.0 - smoothstep(0.0, depth * 1.4, e));
   col += float3(0.9) * pow(max(-ndl, 0.0), 3.0) * rim * 0.15;
   float2 lp = (p - size * 0.5) / (size * 0.5);
   float glow = 1.0 - smoothstep(0.0, 1.6, length(lp + float2(0.55, 0.65)));

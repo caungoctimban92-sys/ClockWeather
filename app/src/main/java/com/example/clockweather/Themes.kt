@@ -48,7 +48,7 @@ object Themes {
                     o.setRoundRect(0, 0, view.width, view.height, minOf(rad * d, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
                 }
             }
-            v.elevation = 8f * d
+            v.elevation = (if (GlassStyle.webgl) 3f else 8f) * d
         } else { v.setBackgroundResource(if (small) pill(v.context) else glass(v.context)); v.elevation = 0f }
     }
 }
