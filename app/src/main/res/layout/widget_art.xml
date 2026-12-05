@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/artRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/artBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <FrameLayout android:id="@+id/artHandsBox" android:layout_width="match_parent" android:layout_height="match_parent">
+        <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent"
+            android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_h" android:hand_minute="@drawable/art_hand_m" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextClock android:id="@+id/artDig" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/art_digits"
+            android:textColor="#FFF2CC" android:textSize="20sp" android:letterSpacing="0.03"
+            android:shadowColor="#80501010" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="3"
+            android:format24Hour="HH:mm" android:format12Hour="h:mm" />
+    </FrameLayout>
+</FrameLayout>

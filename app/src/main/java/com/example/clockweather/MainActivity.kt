@@ -135,7 +135,14 @@ class MainActivity : AppCompatActivity() {
             box.visibility = if (open) View.VISIBLE else View.GONE
             (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
         }
+        findViewById<Button>(R.id.btnArtOpts).setOnClickListener { b ->
+            val box = findViewById<View>(R.id.llArtOpts)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (b as Button).text = if (open) "Tùy chỉnh • Sơn Thủy Widget  ▴" else "Tùy chỉnh • Sơn Thủy Widget  ▾"
+        }
         setupQrColors()
+        setupArtOptions()
         setupWidgetChips()
         findViewById<View>(R.id.btnHowAdd).setOnClickListener { addWidgetShortcut() }
         findViewById<Button>(R.id.btnAddWidget).setOnClickListener { addWidgetShortcut() }
@@ -158,6 +165,37 @@ class MainActivity : AppCompatActivity() {
             box.removeAllViews()
             box.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         } catch (e: Throwable) { }
+    }
+
+    /** Ô xem trước Sơn Thủy Widget (widget thật, tỷ lệ 4x3). */
+    private fun renderArtPreview() {
+        val box = findViewById<FrameLayout>(R.id.artPreviewBox)
+        try {
+            val rv = ArtWidget.render(this, 340, 245)
+            val v = rv.apply(applicationContext, box)
+            box.removeAllViews()
+            box.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        } catch (e: Throwable) { }
+    }
+
+    /** Các công tắc tùy chỉnh của Sơn Thủy Widget. */
+    private fun setupArtOptions() {
+        val col = findViewById<LinearLayout>(R.id.llArtSwitches)
+        val d = resources.displayMetrics.density
+        col.removeAllViews()
+        for ((key, title, def) in ArtWidget.OPTS) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt()) }
+            row.addView(TextView(this).apply { text = title; setTextColor(Color.WHITE); textSize = 14f }, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(android.widget.Switch(this).apply {
+                isChecked = Prefs.b(this@MainActivity, key, def)
+                setOnCheckedChangeListener { _, on ->
+                    Prefs.sp(this@MainActivity).edit().putBoolean(key, on).apply()
+                    renderArtPreview(); ArtWidget.updateAll(this@MainActivity)
+                }
+            })
+            col.addView(row)
+        }
+        renderArtPreview()
     }
 
     private fun setupQrColors() {
@@ -194,11 +232,11 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        val names = listOf("Đồng hồ 3D Glass", "Mã QR")
+        val names = listOf("Đồng hồ 3D Glass", "Mã QR", "Sơn Thủy Widget")
         fun show() {
-            val a = widgetSel == 0
-            for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (a) View.VISIBLE else View.GONE
-            for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (a) View.GONE else View.VISIBLE
+            for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
+            for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
+            for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
             row.removeAllViews()
             names.forEachIndexed { i, n ->
                 val tv = TextView(this).apply {
@@ -206,7 +244,7 @@ class MainActivity : AppCompatActivity() {
                     gravity = android.view.Gravity.CENTER
                     if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
                     setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
-                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview() }
+                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview(); if (i == 2) renderArtPreview() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -227,7 +265,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 if (mgr.isRequestPinAppWidgetSupported) {
-                    requested = mgr.requestPinAppWidget(ComponentName(this, if (widgetSel == 1) QrWidget::class.java else ClockWidget::class.java), null, null)
+                    requested = mgr.requestPinAppWidget(ComponentName(this, when (widgetSel) { 1 -> QrWidget::class.java; 2 -> ArtWidget::class.java; else -> ClockWidget::class.java }), null, null)
                 }
             } catch (e: Exception) { requested = false }
         }
@@ -245,7 +283,7 @@ class MainActivity : AppCompatActivity() {
                 "1. Bấm \"Về màn hình chính\" bên dưới.\n" +
                 "2. Nhấn giữ vùng trống (hoặc chụm hai ngón tay) trên màn hình chính.\n" +
                 "3. Chọn \"Widget\" (vivo: \"Tiện ích\" / \"Công cụ\").\n" +
-                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget (đồng hồ 4x3, mã QR 4x2) rồi kéo thả ra màn hình.\n\n" +
+                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget (đồng hồ 4x3, Sơn Thủy Widget 4x3, mã QR 4x2) rồi kéo thả ra màn hình.\n\n" +
                 "Nếu không thấy trong danh sách: Cài đặt → Ứng dụng → Đồng hồ Thời tiết → cho phép hiển thị trên màn hình chính.")
             .setPositiveButton("Về màn hình chính") { _, _ ->
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -528,10 +566,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

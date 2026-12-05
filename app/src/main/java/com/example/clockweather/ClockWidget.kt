@@ -68,6 +68,7 @@ class ClockWidget : AppWidgetProvider() {
                 val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 220).coerceAtLeast(100)
                 try { mgr.updateAppWidget(id, build(ctx, w, h)) } catch (e: Throwable) { }
             }
+            try { ArtWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
         fun build(ctx: Context, wDp: Int = 300, hDp: Int = 220): RemoteViews {
