@@ -7,7 +7,7 @@ import android.graphics.drawable.Drawable
  * Khung kính nhỏ cho từng dòng trong danh sách chọn (font, màu chữ):
  * thân kính mờ, viền cong 3D — sáng ở trên-trái, chìm ở dưới-phải, có vệt loá mảnh phía trên.
  */
-class GlassItemDrawable(private val d: Float, private val selected: Boolean, private val radiusDp: Float = 14f) : Drawable() {
+open class GlassItemDrawable(private val d: Float, private val selected: Boolean, private val radiusDp: Float = 14f, private val card: Boolean = false) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
 
@@ -24,7 +24,7 @@ class GlassItemDrawable(private val d: Float, private val selected: Boolean, pri
         // thân kính: sáng nhẹ phía trên, trong dần xuống dưới
         p.style = Paint.Style.FILL
         p.shader = lin(0f, r.top, 0f, r.bottom,
-            if (selected) intArrayOf(0x55FFFFFF, 0x30FFFFFF, 0x24FFFFFF) else intArrayOf(0x2EFFFFFF, 0x12FFFFFF, 0x0AFFFFFF),
+            if (selected) intArrayOf(0x55FFFFFF, 0x30FFFFFF, 0x24FFFFFF) else if (card) intArrayOf(0x38FFFFFF, 0x24FFFFFF, 0x1CFFFFFF) else intArrayOf(0x2EFFFFFF, 0x12FFFFFF, 0x0AFFFFFF),
             floatArrayOf(0f, .5f, 1f))
         c.drawPath(path, p)
 
@@ -61,3 +61,9 @@ class GlassItemDrawable(private val d: Float, private val selected: Boolean, pri
     override fun setColorFilter(cf: ColorFilter?) {}
     @Deprecated("x") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
+
+/**
+ * Khung tùy chọn kiểu kính cong 2,5D, dùng thẳng trong XML (res/drawable/card_opt.xml):
+ * <drawable class="com.example.clockweather.Card25DDrawable" />
+ */
+class Card25DDrawable : GlassItemDrawable(android.content.res.Resources.getSystem().displayMetrics.density, false, 16f, true)
