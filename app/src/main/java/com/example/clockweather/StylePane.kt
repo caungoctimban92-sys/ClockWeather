@@ -15,39 +15,46 @@ class StylePane(private val act: MainActivity) {
         val box = act.findViewById<LinearLayout>(R.id.llStyle) ?: return
         box.removeAllViews()
         box.addView(TextView(act).apply {
-            text = "GIAO DIỆN · KIỂU KÍNH"; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD); letterSpacing = 0.12f
-            setPadding(px(6), 0, 0, px(8))
+            text = "GIAO DIỆN"; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD); letterSpacing = 0.12f
+            setPadding(px(6), 0, 0, px(6))
         })
-        option(box, 0, "Liquid Glass 3D", "Giao diện hiện tại: kính dày, khối nổi, viền sáng rõ.")
-        option(box, 1, "Liquid Glass WebGL", "Kính trong, mép khúc xạ mỏng, tán sắc nhẹ, viền sáng mảnh. Android 13 trở lên có khúc xạ thật; máy cũ dùng bản vẽ gần giống.")
+        val outer = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(12), px(12), px(12), px(4))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(16) }
+        }
+        Themes.applyGlass(outer)
+        option(outer, 0, "Liquid Glass 3D", "Mặc định: kính dày, khối nổi, viền sáng rõ")
+        option(outer, 1, "Liquid Glass WebGL", "Kính trong, mép khúc xạ mỏng, viền sáng mảnh")
+        box.addView(outer)
     }
 
     private fun option(box: LinearLayout, style: Int, title: String, desc: String) {
         val selected = (if (GlassStyle.webgl) 1 else 0) == style
         val card = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(18), px(18), px(18), px(18))
-            background = LiquidGlassDrawable(dp, 30f, if (selected) 0x442E93AA else 0, style)
-            elevation = 8f * dp
+            setPadding(px(14), px(10), px(14), px(10))
+            background = LiquidGlassDrawable(dp, 22f, if (selected) 0x442E93AA else 0, style)
+            elevation = 4f * dp
             outlineProvider = object : android.view.ViewOutlineProvider() {
                 override fun getOutline(view: android.view.View, o: android.graphics.Outline) {
-                    o.setRoundRect(0, 0, view.width, view.height, minOf(30f * dp, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
+                    o.setRoundRect(0, 0, view.width, view.height, minOf(22f * dp, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
                 }
             }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12) }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(8) }
         }
         val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(TextView(act).apply {
-            text = title; setTextColor(Color.WHITE); textSize = 18f; setTypeface(null, Typeface.BOLD)
+            text = title; setTextColor(Color.WHITE); textSize = 15f; setTypeface(null, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         })
         head.addView(TextView(act).apply {
             text = if (selected) "✓ Đang dùng" else "Chọn"
-            setTextColor(if (selected) 0xFF69F0AE.toInt() else 0xCCFFFFFF.toInt()); textSize = 13f; setTypeface(null, Typeface.BOLD)
+            setTextColor(if (selected) 0xFF69F0AE.toInt() else 0xCCFFFFFF.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD)
         })
         card.addView(head)
         card.addView(TextView(act).apply {
-            text = desc; setTextColor(0xCCFFFFFF.toInt()); textSize = 13f; setPadding(0, px(8), 0, 0)
+            text = desc; setTextColor(0xCCFFFFFF.toInt()); textSize = 12f; setPadding(0, px(3), 0, 0)
         })
         card.setOnClickListener {
             if (!selected) {
