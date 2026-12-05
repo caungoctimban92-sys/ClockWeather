@@ -149,6 +149,7 @@ object GlassStyle {
 /** Kính "Liquid Glass WebGL" (Android 13+): kính trong, khúc xạ mỏng ở mép, tán sắc nhẹ, viền sáng mảnh. Bám theo bản v3 đã duyệt. */
 object GlassAgslWeb {
     @Volatile var failed = false
+    @Volatile var errs = 0
     const val SRC = """
 uniform shader bg;
 uniform float2 size;
@@ -309,7 +310,7 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
     private fun drawWebgl(c: Canvas, w: Float, h: Float, r: Float) {
         val host = callback as? View
         if (host != null) GlassBackdrop.views[host] = true
-        if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgslWeb.failed && host != null && GlassBackdrop.bmp != null && drawAgslWeb(c, host, w, h, r)) return
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgslWeb.failed && c.isHardwareAccelerated && host != null && GlassBackdrop.bmp != null && drawAgslWeb(c, host, w, h, r)) return
         // Bản dự phòng (máy cũ): kính trong, viền sáng mảnh, quầng sáng góc trên-trái
         val d = density
         if (GlassBackdrop.bmp != null && host != null) GlassBackdrop.drawBehind(c, host, path, plainP, w, h, 1.0f)
@@ -352,9 +353,10 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
             sh.setFloatUniform("tint", Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f, Color.alpha(tint) / 255f)
             agslPaint.shader = sh
             c.drawRect(0f, 0f, w, h, agslPaint)
+            GlassAgslWeb.errs = 0
             return true
         } catch (t: Throwable) {
-            GlassAgslWeb.failed = true
+            if (++GlassAgslWeb.errs > 40) GlassAgslWeb.failed = true
             return false
         }
     }
