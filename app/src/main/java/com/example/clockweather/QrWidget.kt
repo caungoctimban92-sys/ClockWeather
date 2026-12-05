@@ -28,6 +28,15 @@ class QrWidget : AppWidgetProvider() {
     }
 
     companion object {
+        /** Màu thân kính (rất nhạt ~20%) để vẫn giữ cảm giác trong suốt. 0 = trong suốt. */
+        val TINTS: List<Pair<String, Int>> = listOf(
+            "Trong suốt" to 0,
+            "Xanh dương" to 0x383C78FF,
+            "Tím" to 0x38963CFF,
+            "Hồng" to 0x38FF5A96,
+            "Xanh lá" to 0x3328C88C,
+            "Vàng cam" to 0x33FFAA32)
+
         fun updateAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, QrWidget::class.java))
@@ -99,6 +108,7 @@ class QrWidget : AppWidgetProvider() {
 
         /** Nền kính trong suốt: mép dày khúc xạ, viền sáng mảnh, gờ sáng ở đáy, đường tối bao ngoài. */
         private fun glassBg(ctx: Context, w: Int, h: Int, density: Float): Bitmap {
+            val tint = TINTS.getOrNull(Prefs.i(ctx, "qr_tint", 0))?.second ?: 0
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
             val d = density
@@ -111,6 +121,7 @@ class QrWidget : AppWidgetProvider() {
             p.style = Paint.Style.FILL
             p.shader = LinearGradient(0f, 0f, 0f, hf, intArrayOf(0x30101A2C, 0x1A101A2C, 0x2A101A2C), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
             c.drawPath(path, p)
+            if (tint != 0) { p.shader = null; p.color = tint; c.drawPath(path, p) }
             c.save(); c.clipPath(path)
             // mép dày: tối dần vào trong (khúc xạ) + vệt sáng nhẹ ngay bên trong gờ
             p.style = Paint.Style.STROKE; p.shader = null
@@ -140,11 +151,16 @@ class QrWidget : AppWidgetProvider() {
         }
 
         fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
-            val v = RemoteViews(ctx.packageName, R.layout.widget_qr)
-            val dens = ctx.resources.displayMetrics.density
             val opt = mgr.getAppWidgetOptions(id)
             val wDp = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(110)
             val hDp = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 130).coerceAtLeast(110)
+            return render(ctx, wDp, hDp)
+        }
+
+        /** Dựng giao diện widget với kích thước (dp) cho trước; dùng cho cả widget thật và ô xem trước trong app. */
+        fun render(ctx: Context, wDp: Int, hDp: Int): RemoteViews {
+            val v = RemoteViews(ctx.packageName, R.layout.widget_qr)
+            val dens = ctx.resources.displayMetrics.density
             val wPx = (wDp * dens).toInt().coerceAtMost(900); val hPx = (hDp * dens).toInt().coerceAtMost(700)
 
             try { v.setImageViewBitmap(R.id.qrBg, glassBg(ctx, wPx, hPx, dens)) } catch (e: Throwable) { }

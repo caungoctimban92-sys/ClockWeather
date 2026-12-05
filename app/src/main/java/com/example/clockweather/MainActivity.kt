@@ -128,6 +128,13 @@ class MainActivity : AppCompatActivity() {
             box.visibility = if (open) View.VISIBLE else View.GONE
             (b as Button).text = if (open) "Tùy chỉnh widget  ▴" else "Tùy chỉnh widget  ▾"
         }
+        findViewById<Button>(R.id.btnQrOpts).setOnClickListener { b ->
+            val box = findViewById<View>(R.id.llQrOpts)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
+        }
+        setupQrColors()
         findViewById<Button>(R.id.btnAddWidget).setOnClickListener { addWidgetShortcut() }
         findViewById<FlipCardView>(R.id.flipH).setLabel("Giờ")
         findViewById<FlipCardView>(R.id.flipM).setLabel("Phút")
@@ -137,6 +144,45 @@ class MainActivity : AppCompatActivity() {
         handleIntent(intent)
         findViewById<View>(R.id.tabMain).post { boldSelectedTab() }
         Reminders.scheduleNext(this)
+    }
+
+    /** Ô xem trước widget QR (widget thật) + hàng chọn màu kính. */
+    private fun renderQrPreview() {
+        val box = findViewById<FrameLayout>(R.id.qrPreviewBox)
+        try {
+            val rv = QrWidget.render(this, 340, 130)
+            val v = rv.apply(applicationContext, box)
+            box.removeAllViews()
+            box.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        } catch (e: Throwable) { }
+    }
+
+    private fun setupQrColors() {
+        val row = findViewById<LinearLayout>(R.id.llQrColors)
+        val d = resources.displayMetrics.density
+        fun fill() {
+            row.removeAllViews()
+            val cur = Prefs.i(this, "qr_tint", 0)
+            QrWidget.TINTS.forEachIndexed { i, (name, col) ->
+                val tv = TextView(this).apply {
+                    text = (if (i == cur) "✓ " else "") + name
+                    setTextColor(Color.WHITE); textSize = 13f
+                    if (i == cur) setTypeface(typeface, Typeface.BOLD)
+                    setPadding((14 * d).toInt(), (9 * d).toInt(), (14 * d).toInt(), (9 * d).toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = 40 * d
+                        setColor(if (col == 0) 0x22FFFFFF else (col and 0xFFFFFF) or 0x77000000)
+                        setStroke((if (i == cur) 2 else 1) * d.toInt().coerceAtLeast(1), if (i == cur) Color.WHITE else 0x55FFFFFF)
+                    }
+                    setOnClickListener {
+                        Prefs.sp(this@MainActivity).edit().putInt("qr_tint", i).apply()
+                        fill(); renderQrPreview(); QrWidget.updateAll(this@MainActivity)
+                    }
+                }
+                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * d).toInt() })
+            }
+        }
+        fill(); renderQrPreview()
     }
 
     private var pausedAt = 0L
@@ -190,6 +236,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         LiquidLight.start(this)
+        try { renderQrPreview() } catch (e: Throwable) { }
         clearOldAlarms()
         clockTools.resume()
         permPane.refresh()
@@ -435,10 +482,10 @@ class MainActivity : AppCompatActivity() {
         window.decorView.viewTreeObserver.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
 
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

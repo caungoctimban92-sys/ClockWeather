@@ -202,6 +202,19 @@
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:text="TÙY CHỈNH WIDGET QR" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" />
+<LinearLayout android:id="@+id/secQr" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật)" android:textColor="#B2EBF2" />
+<FrameLayout android:id="@+id/qrPreviewBox" android:layout_width="match_parent" android:layout_height="140dp" android:layout_marginTop="6dp" android:layout_marginBottom="8dp" />
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnQrOpts" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Tùy chỉnh widget QR  ▾" />
+<LinearLayout android:id="@+id/llQrOpts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:layout_marginBottom="6dp" android:layout_marginStart="4dp" android:text="MÀU KÍNH" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_opt" android:padding="12dp">
+<HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none"><LinearLayout android:id="@+id/llQrColors" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" /></HorizontalScrollView>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#B2EBF2" android:text="Chạm để chọn màu. Màu rất nhạt nên kính vẫn trong suốt." />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
                 </LinearLayout>
             </ScrollView>
         </FrameLayout>
