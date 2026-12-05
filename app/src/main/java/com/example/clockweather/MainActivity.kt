@@ -124,12 +124,7 @@ class MainActivity : AppCompatActivity() {
         if (!hasLocPerm() && !Prefs.b(this, "asked_loc", false)) { Prefs.sp(this).edit().putBoolean("asked_loc", true).apply(); requestLocation() }
         ClockWidget.scheduleRefresh(this)
 
-        findViewById<Button>(R.id.btnWidgetOpts).setOnClickListener { b ->
-            val box = findViewById<View>(R.id.llWidgetOpts)
-            val open = box.visibility != View.VISIBLE
-            box.visibility = if (open) View.VISIBLE else View.GONE
-            (b as Button).text = if (open) "Tùy chỉnh widget  ▴" else "Tùy chỉnh widget  ▾"
-        }
+        findViewById<Button>(R.id.btnWidgetOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 1) 0 else 1) }
         findViewById<Button>(R.id.btnQrOpts).setOnClickListener { b ->
             val box = findViewById<View>(R.id.llQrOpts)
             val open = box.visibility != View.VISIBLE
@@ -137,12 +132,7 @@ class MainActivity : AppCompatActivity() {
             (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
         }
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
-        findViewById<Button>(R.id.btnArtOpts).setOnClickListener { b ->
-            val box = findViewById<View>(R.id.llArtOpts)
-            val open = box.visibility != View.VISIBLE
-            box.visibility = if (open) View.VISIBLE else View.GONE
-            (b as Button).text = if (open) "Tùy chỉnh • Sơn Thủy Widget  ▴" else "Tùy chỉnh • Sơn Thủy Widget  ▾"
-        }
+        findViewById<Button>(R.id.btnArtOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 2) 0 else 2) }
         setupQrColors()
         setupArtOptions()
         setupWidgetChips()
@@ -243,6 +233,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var widgetSel = 0
+    /** Đang mở tùy chỉnh của widget nào trong tab "Widget Đồng Hồ": 0 = không, 1 = Đồng hồ 3D Glass, 2 = Sơn Thủy. */
+    private var widgetFocus = 0
+
+    /**
+     * Mở tùy chỉnh của một widget thì ẩn widget còn lại, để cuộn xuống chỉ chạm hết phần của widget đó.
+     * Đóng tùy chỉnh thì hiện lại cả hai.
+     */
+    private fun setWidgetFocus(f: Int) {
+        widgetFocus = f
+        findViewById<View>(R.id.llWidgetOpts).visibility = if (f == 1) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.llArtOpts).visibility = if (f == 2) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnWidgetOpts).text = if (f == 1) "Tùy chỉnh widget  ▴" else "Tùy chỉnh widget  ▾"
+        findViewById<Button>(R.id.btnArtOpts).text = if (f == 2) "Tùy chỉnh • Sơn Thủy Widget  ▴" else "Tùy chỉnh • Sơn Thủy Widget  ▾"
+        applyWidgetVisibility()
+        val pane = findViewById<ScrollView>(R.id.paneWidget)
+        val target = findViewById<View>(if (f == 2) R.id.hdrArt else R.id.hdrClock)
+        if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
+    }
+
+    private fun applyWidgetVisibility() {
+        val clock = widgetSel == 0 && widgetFocus != 2
+        val art = widgetSel == 0 && widgetFocus != 1
+        for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (clock) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
+    }
 
     /** Hàng nút chọn widget ở đầu tab Widget: chọn nút nào thì hiện thẻ của widget đó bên dưới. */
     private fun setupWidgetChips() {
@@ -250,9 +266,7 @@ class MainActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         val names = listOf("Widget Đồng Hồ", "Widget Mã QR")
         fun show() {
-            for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
-            for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
-            for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
+            applyWidgetVisibility()
             row.removeAllViews()
             names.forEachIndexed { i, n ->
                 val tv = TextView(this).apply {
@@ -260,7 +274,7 @@ class MainActivity : AppCompatActivity() {
                     gravity = android.view.Gravity.CENTER
                     if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
                     setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
-                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
