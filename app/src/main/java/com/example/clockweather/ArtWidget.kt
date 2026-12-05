@@ -49,8 +49,10 @@ class ArtWidget : AppWidgetProvider() {
 
         fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val o = mgr.getAppWidgetOptions(id)
-            val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(120)
-            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180).coerceAtLeast(90)
+            // kích thước thật của widget: máy dọc = (rộng nhỏ nhất, cao lớn nhất); máy ngang = (rộng lớn nhất, cao nhỏ nhất)
+            val land = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            val w = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(120)
+            val h = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180).coerceAtLeast(90)
             return render(ctx, w, h)
         }
 
