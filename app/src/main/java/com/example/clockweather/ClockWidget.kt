@@ -119,6 +119,9 @@ class ClockWidget : AppWidgetProvider() {
                 } catch (e: Throwable) { }
             }
             for (cid in intArrayOf(R.id.cardH, R.id.cardM)) v.setInt(cid, "setBackgroundResource", if (slab) 0 else R.drawable.card_white)
+            // kiểu Slab: ẩn thanh kim loại ngang phía sau và các kẹp kim loại
+            v.setViewVisibility(R.id.rodImg, if (slab) View.INVISIBLE else View.VISIBLE)
+            if (slab) for (cid in intArrayOf(R.id.clpH1, R.id.clpH2, R.id.clpM1, R.id.clpM2)) v.setViewVisibility(cid, View.GONE)
             for (sid in intArrayOf(R.id.slabH, R.id.slabM)) v.setViewVisibility(sid, if (slab) View.VISIBLE else View.GONE)
             for (tid in intArrayOf(R.id.clkHour, R.id.clkMin)) v.setTextColor(tid, if (slab) Color.WHITE else Color.parseColor("#141B2A"))
             for (tid in intArrayOf(R.id.lblH, R.id.lblM)) v.setTextColor(tid, if (slab) 0xE6FFFFFF.toInt() else Color.parseColor("#222222"))
