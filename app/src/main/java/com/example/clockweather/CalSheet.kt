@@ -62,6 +62,10 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
 
     /** Khung 1 (xanh tuyết) có phần ô dưới thấp hơn các khung khác ~31px. */
     private val dy = if (frame == 1) 31f else 0f
+    // khung 1 đo riêng: ô đỏ nhỏ +33, vùng 3 cột (giữa vạch chia) +22, ô xanh hợp việc chỉ +20
+    private val dyHead = if (frame == 1) 33f else 0f
+    private val dyCol = if (frame == 1) 16f else -6f
+    private val dyGood = if (frame == 1) 20f else 0f
     private val bmp = bitmap(c, frame).also { fonts(c) }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val bp = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -211,20 +215,20 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         text(cv, t.slogan, 496f, 890f + dy, ITAL, 46f, DARK, C, 760f, glow = 120)
 
         text(cv, t.dow, 496f, 969f + dy, BOLD, 48f, CREAM, C, 760f)
-        text(cv, t.headYear, 211f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
-        text(cv, "ÂM LỊCH", 496f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
-        text(cv, "TIẾT KHÍ", 781f, 1052f + dy, BOLD, 30f, CREAM, C, 245f)
+        text(cv, t.headYear, 211f, 1052f + dyHead, BOLD, 30f, CREAM, C, 245f)
+        text(cv, "ÂM LỊCH", 496f, 1052f + dyHead, BOLD, 30f, CREAM, C, 245f)
+        text(cv, "TIẾT KHÍ", 781f, 1052f + dyHead, BOLD, 30f, CREAM, C, 245f)
 
         // ba cột: căn theo tâm ô đỏ phía trên, dòng đầu và dòng cuối thẳng hàng giữa các cột
-        text(cv, "Tháng ${t.monthCc}", 211f, 1124f + dy, COND, 42f, DARK, C, 255f)
-        text(cv, "Ngày ${t.dayCc}", 211f, 1172f + dy, COND, 42f, DARK, C, 255f)
-        text(cv, "Giữ tâm an\nĐón ngày lành", 211f, 1256f + dy, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
+        text(cv, "Tháng ${t.monthCc}", 211f, 1124f + dyCol, COND, 42f, DARK, C, 255f)
+        text(cv, "Ngày ${t.dayCc}", 211f, 1172f + dyCol, COND, 42f, DARK, C, 255f)
+        text(cv, "Giữ tâm an\nĐón ngày lành", 211f, 1256f + dyCol, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
 
-        text(cv, t.lunarDay, 496f, 1158f + dy, NUM, 140f, RED, C, 255f)
-        text(cv, t.lunarMonth, 496f, 1264f + dy, BOLD, 40f, RED, C, 255f)
+        text(cv, t.lunarDay, 496f, 1158f + dyCol, NUM, 140f, RED, C, 255f)
+        text(cv, t.lunarMonth, 496f, 1264f + dyCol, BOLD, 40f, RED, C, 255f)
 
-        text(cv, t.term, 781f, 1130f + dy, ITAL, 50f, RED, C, 255f)
-        text(cv, t.next, 781f, 1236f + dy, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
+        text(cv, t.term, 781f, 1130f + dyCol, ITAL, 50f, RED, C, 255f)
+        text(cv, t.next, 781f, 1236f + dyCol, ITAL, 36f, DARK, C, 255f, lh = 1.1f)
 
         // hợp việc: dài quá thì xuống 2 dòng, ngắt ở dấu phẩy cho cân
         val good = "Hợp việc: ${t.good}"
@@ -239,8 +243,8 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
                 val w = maxOf(p.measureText(l1), p.measureText(l2))
                 if (w < bw) { bw = w; best = "$l1\n$l2" }
             }
-            text(cv, best, 496f, 1365f + dy, REG, 32f, Color.rgb(34, 30, 26), C, 720f, lh = 1.12f)
-        } else text(cv, good, 496f, 1365f + dy, REG, 36f, Color.rgb(34, 30, 26), C, 720f)
+            text(cv, best, 496f, 1365f + dyGood, REG, 32f, Color.rgb(34, 30, 26), C, 720f, lh = 1.12f)
+        } else text(cv, good, 496f, 1365f + dyGood, REG, 36f, Color.rgb(34, 30, 26), C, 720f)
         cv.restore()
         glassRim(cv)
         cv.restore()
