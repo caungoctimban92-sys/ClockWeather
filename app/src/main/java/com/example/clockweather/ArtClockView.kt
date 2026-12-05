@@ -113,8 +113,8 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
             c.drawText(s, x, y, p)
         }
         txt("📍 $city", pad, 24f * d, 12f, 0xFF3B342B.toInt(), true, false)
-        if (lunarTxt.isNotEmpty()) txt(lunarTxt, pad, h - 14f * d, 10.5f, 0xFF4A4237.toInt(), true, false)
-        if (dateTxt.isNotEmpty()) txt(dateTxt, pad, h - (if (lunarTxt.isNotEmpty()) 28f else 14f) * d, 10.5f, 0xFF3B342B.toInt(), true, false)
+        if (lunarTxt.isNotEmpty()) txt(lunarTxt, pad, h - 9f * d, 8.5f, 0xFF4A4237.toInt(), true, false)
+        if (dateTxt.isNotEmpty()) txt(dateTxt, pad, h - (if (lunarTxt.isNotEmpty()) 20f else 9f) * d, 9.5f, 0xFF3B342B.toInt(), true, false)
         txt(temp, w - pad, 36f * d, 26f, 0xFF2B2417.toInt(), false, true)
         txt(cond, w - pad, 53f * d, 12f, 0xFF3B342B.toInt(), true, true)
         if (hiLo.isNotEmpty()) txt(hiLo, w - pad, h - 14f * d, 10.5f, 0xFF4A4237.toInt(), true, true)
