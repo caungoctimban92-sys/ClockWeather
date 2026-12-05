@@ -416,8 +416,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun spinner(id: Int, key: String, items: List<String>) {
         val s = findViewById<Spinner>(id)
-        s.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, items)
-            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        s.adapter = glassAdapter(items)
+        glassPopup(s)
         val def = when (key) { "wstyle" -> 1; "wtheme" -> 2; else -> 0 }  // mặc định: Kính lỏng iOS + chủ đề Đêm
         s.setSelection(Prefs.i(this, key, def))
         s.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -760,6 +760,30 @@ class MainActivity : AppCompatActivity() {
         return sp
     }
 
+    /** Nền danh sách thả xuống kiểu kính: dải màu trong mờ, viền sáng, bo tròn. */
+    private fun glassPopup(s: Spinner) {
+        val dp = resources.displayMetrics.density
+        val body = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xF2285A78.toInt(), 0xF22E3A7E.toInt(), 0xF2512E78.toInt())).apply {
+            cornerRadius = 20 * dp; setStroke((1.3f * dp).toInt().coerceAtLeast(1), 0x99FFFFFF.toInt())
+        }
+        val shine = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x40FFFFFF, 0x00FFFFFF)).apply { cornerRadius = 20 * dp }
+        s.setPopupBackgroundDrawable(android.graphics.drawable.LayerDrawable(arrayOf(body, shine)))
+    }
+
+    private fun glassAdapter(items: List<String>): ArrayAdapter<String> {
+        val dp = resources.displayMetrics.density
+        return object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getDropDownView(position, convertView, parent) as TextView
+                v.setTextColor(Color.WHITE); v.textSize = 16f
+                v.setPadding((20 * dp).toInt(), (13 * dp).toInt(), (20 * dp).toInt(), (13 * dp).toInt())
+                val sel = (parent as? android.widget.AbsListView)?.checkedItemPosition == position || (parent as? Spinner)?.selectedItemPosition == position
+                v.background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (sel) 0x33FFFFFF else Color.TRANSPARENT) }
+                return v
+            }
+        }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+    }
+
     private fun styleColorSpinner() {
         val s = findViewById<Spinner>(R.id.spHdrColor)
         val dp = resources.displayMetrics.density
@@ -779,8 +803,6 @@ class MainActivity : AppCompatActivity() {
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         s.setSelection(Prefs.i(this, "hdr_color", 0).coerceIn(items.indices))
-        s.setPopupBackgroundDrawable(GradientDrawable().apply {
-            cornerRadius = 18 * dp; setColor(0xEE0E0E16.toInt()); setStroke((1 * dp).toInt().coerceAtLeast(1), 0x44FFFFFF)
-        })
+        glassPopup(s)
     }
 }
