@@ -174,7 +174,7 @@ half4 main(float2 p) {
   col.r = bg.eval(p + off * (1.0 + ca * 0.5)).r;
   col.g = bg.eval(p + off).g;
   col.b = bg.eval(p + off * (1.0 - ca * 0.5)).b;
-  col = mix(col, float3(1.0), 0.07 + 0.08 * f);
+  col = mix(col, float3(1.0), 0.015 + 0.05 * f);
   float2 L = normalize(float2(-0.6, -0.8));
   float ndl = dot(n, L);
   float rim = 1.0 - smoothstep(0.0, depth * 0.26, e);
@@ -186,7 +186,7 @@ half4 main(float2 p) {
   float2 lp = (p - size * 0.5) / (size * 0.5);
   float glow = 1.0 - smoothstep(0.0, 1.6, length(lp + float2(0.55, 0.65)));
   float up = 1.0 - smoothstep(-0.9, 0.15, lp.y);
-  col += float3(glow * 0.10 + up * 0.05);
+  col += float3(glow * 0.06 + up * 0.025);
   col *= 1.0 - smoothstep(0.0, 1.4, dot(lp, float2(0.6, 0.8))) * 0.05;
   float a = smoothstep(-1.0, 1.0, e);
   col = min(col, float3(1.0));
@@ -312,8 +312,8 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         if (GlassBackdrop.bmp != null && host != null) GlassBackdrop.drawBehind(c, host, path, plainP, w, h, 1.0f)
         if (tint != 0) { p.style = Paint.Style.FILL; p.shader = null; p.color = tint; c.drawRoundRect(rect, r, r, p) }
         c.save(); c.clipPath(path)
-        p.style = Paint.Style.FILL; p.shader = null; p.color = 0x22FFFFFF; c.drawRect(rect, p)
-        p.shader = RadialGradient(rect.left + w * 0.22f, rect.top + h * 0.18f, maxOf(w, h) * 0.8f, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        p.style = Paint.Style.FILL; p.shader = null; p.color = 0x08FFFFFF; c.drawRect(rect, p)
+        p.shader = RadialGradient(rect.left + w * 0.22f, rect.top + h * 0.18f, maxOf(w, h) * 0.8f, 0x16FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
         c.drawRect(rect, p)
         p.shader = lin(rect.left, rect.top, rect.right, rect.bottom, intArrayOf(0x00000000, 0x00000000, 0x12000000), floatArrayOf(0f, .55f, 1f))
         c.drawRect(rect, p)
