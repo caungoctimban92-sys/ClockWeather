@@ -116,7 +116,7 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
             p.textSize = 82f * k
             val cxd = if (showSec) 867f * k else 896f * k
             val cyd = 525f * k
-            p.color = 0xFFFFF2CC.toInt(); p.setShadowLayer(7f * k, 0f, 2f * k, 0xCCE0A040.toInt())
+            p.color = 0xFFFFF2CC.toInt(); p.setShadowLayer(4f * k, 0f, 2f * k, 0x80501010.toInt())
             c.drawText(hm, cxd, cyd, p)
             if (showSec) {
                 p.textSize = 44f * k; p.textAlign = Paint.Align.LEFT
