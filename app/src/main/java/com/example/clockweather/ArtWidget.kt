@@ -119,11 +119,12 @@ class ArtWidget : AppWidgetProvider() {
                     val l = LunarCalendar.convert(cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
                     lunar = "Âm lịch ${l.day}/${l.month}${if (l.leap) " nhuận" else ""} năm ${LunarCalendar.canChi(l.year)}"
                 }
-                if (lunar.isNotEmpty()) txt(lunar, pad, hf - 9f * u, 8.5f, 0xFF4A4237.toInt(), true, false)
+                // ngày dương + âm: chữ to hơn, dòng âm lịch thẳng hàng với "Cao · Thấp"
+                if (lunar.isNotEmpty()) txt(lunar, pad, hf - 14f * u, 10.5f, 0xFF4A4237.toInt(), true, false)
                 if (showDate) {
                     val ds = String.format("%s, %02d/%02d/%04d", Vn.days[cal.get(Calendar.DAY_OF_WEEK) - 1],
                         cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
-                    txt(ds, pad, hf - (if (lunar.isNotEmpty()) 20f else 9f) * u, 9.5f, 0xFF3B342B.toInt(), true, false)
+                    txt(ds, pad, hf - (if (lunar.isNotEmpty()) 29f else 14f) * u, 12.5f, 0xFF3B342B.toInt(), true, false)
                 }
             } catch (e: Throwable) { }
             // viền kính Slab cong 3D, mảnh: cạnh trên/dưới trắng sáng, cạnh trái/phải đen bóng

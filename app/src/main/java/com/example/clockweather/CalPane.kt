@@ -406,53 +406,134 @@ class CalPane(private val a: MainActivity) {
     }
 
 
-    // ---------- hộp thoại thêm sự kiện ----------
-    private fun showAddDialog() {
-        val pad = dp(18)
-        val root = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
-        fun label(t: String) = TextView(a).apply { text = t; textSize = 13f; setPadding(0, dp(10), 0, dp(2)) }
+    // ---------- hộp thoại thêm sự kiện (giao diện kính tối, đồng bộ với app) ----------
+    private fun fieldBg(fill: Int = 0x1FFFFFFF, stroke: Int = 0x33FFFFFF, rad: Int = 16) = GradientDrawable().apply {
+        cornerRadius = dp(rad).toFloat(); setColor(fill); setStroke(dp(1), stroke)
+    }
 
-        val etTitle = EditText(a).apply { hint = "Ví dụ: Giỗ ông nội"; setSingleLine(true) }
-        val spType = Spinner(a).apply {
-            adapter = ArrayAdapter(a, android.R.layout.simple_spinner_dropdown_item, listOf("Dương lịch", "Âm lịch (lặp hằng năm)"))
+    private fun glassAdapter(items: List<String>) = object : ArrayAdapter<String>(a, android.R.layout.simple_spinner_item, items) {
+        init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        override fun getView(pos: Int, cv: View?, parent: android.view.ViewGroup): View =
+            (super.getView(pos, cv, parent) as TextView).apply { setTextColor(Color.WHITE); textSize = 16f; setPadding(0, 0, 0, 0) }
+        override fun getDropDownView(pos: Int, cv: View?, parent: android.view.ViewGroup): View =
+            (super.getDropDownView(pos, cv, parent) as TextView).apply {
+                setTextColor(Color.WHITE); textSize = 15f; setPadding(dp(16), dp(12), dp(16), dp(12)); setBackgroundColor(Color.TRANSPARENT)
+            }
+    }
+
+    /** Ô chọn kiểu kính: Spinner trong khung bo tròn + mũi tên ▾. */
+    private fun glassSpinner(items: List<String>): Pair<FrameLayout, Spinner> {
+        val sp = Spinner(a, Spinner.MODE_DROPDOWN).apply {
+            adapter = glassAdapter(items); background = null
+            setPadding(dp(14), dp(13), dp(36), dp(13))
+            setPopupBackgroundDrawable(fieldBg(0xF21C2A52.toInt(), 0x44FFFFFF, 16))
+            dropDownVerticalOffset = dp(4)
         }
+        val box = FrameLayout(a).apply { background = fieldBg() }
+        box.addView(sp, FrameLayout.LayoutParams(-1, -2))
+        box.addView(TextView(a).apply { text = "▾"; textSize = 16f; setTextColor(0xCCFFFFFF.toInt()) },
+            FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(14) })
+        return box to sp
+    }
+
+    private fun showAddDialog() {
+        val accent = Themes.accent(a)
+        val card = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(20), dp(20), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xF51B2E5E.toInt(), 0xF5132048.toInt(), 0xF5281C52.toInt())).apply {
+                cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0x55FFFFFF)
+            }
+        }
+        fun gap(h: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(h) }
+        fun label(t: String) = TextView(a).apply {
+            text = t; textSize = 12.5f; setTextColor(0xFFBFD7F0.toInt()); setTypeface(typeface, Typeface.BOLD)
+            layoutParams = gap(14); setPadding(dp(4), 0, 0, dp(6))
+        }
+
+        card.addView(TextView(a).apply { text = "Sự kiện mới"; textSize = 22f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD) })
+        card.addView(TextView(a).apply { text = "Ngày giỗ, sinh nhật, kỷ niệm… sẽ được nhắc tự động"; textSize = 12f; setTextColor(0xFFB2EBF2.toInt()); setPadding(0, dp(2), 0, 0) })
+
+        val etTitle = EditText(a).apply {
+            hint = "Ví dụ: Giỗ ông nội"; setSingleLine(true); textSize = 16f
+            setTextColor(Color.WHITE); setHintTextColor(0x80FFFFFF.toInt())
+            background = fieldBg(); setPadding(dp(14), dp(13), dp(14), dp(13))
+        }
+        val (typeBox, spType) = glassSpinner(listOf("Dương lịch", "Âm lịch (lặp hằng năm)"))
         var py = sy; var pm = sm; var pd = sd
-        val btnDate = Button(a).apply { isAllCaps = false }
+        val btnDate = TextView(a).apply {
+            textSize = 16f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+            background = fieldBg(0x2E90CAF9, 0x6690CAF9); setPadding(dp(14), dp(13), dp(14), dp(13)); isClickable = true
+        }
         fun dateText(): String {
             val lunar = spType.selectedItemPosition == 1
-            return if (lunar) {
+            return "📅  " + if (lunar) {
                 val l = LunarCalendar.convert(pd, pm + 1, py)
                 "%02d/%02d/%04d  (âm lịch ${l.day}/${l.month})".format(pd, pm + 1, py)
             } else "%02d/%02d/%04d".format(pd, pm + 1, py)
         }
         btnDate.text = dateText()
         btnDate.setOnClickListener {
-            DatePickerDialog(a, { _, y, m, d -> py = y; pm = m; pd = d; btnDate.text = dateText() }, py, pm, pd).show()
+            DatePickerDialog(a, android.R.style.Theme_Material_Dialog_Alert,
+                { _, y, m, d -> py = y; pm = m; pd = d; btnDate.text = dateText() }, py, pm, pd).show()
         }
-        val swRepeat = Switch(a).apply { text = "Lặp lại hằng năm"; textSize = 15f }
+        val swRepeat = Switch(a).apply {
+            val st = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = android.content.res.ColorStateList(st, intArrayOf(accent, 0xFFE0E0E0.toInt()))
+            trackTintList = android.content.res.ColorStateList(st, intArrayOf(accent and 0x88FFFFFF.toInt(), 0x55FFFFFF))
+        }
+        val repeatRow = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = fieldBg(); setPadding(dp(14), dp(8), dp(8), dp(8)); layoutParams = gap(14)
+            addView(TextView(a).apply { text = "Lặp lại hằng năm"; textSize = 16f; setTextColor(Color.WHITE); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
+            addView(swRepeat)
+            setOnClickListener { if (swRepeat.isEnabled) swRepeat.toggle() }
+        }
         spType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (pos == 1) { swRepeat.isChecked = true; swRepeat.isEnabled = false } else swRepeat.isEnabled = true
+                repeatRow.alpha = if (swRepeat.isEnabled) 1f else 0.6f
                 btnDate.text = dateText()
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
         val remindItems = listOf("Không nhắc", "Đúng ngày", "Trước 1 ngày", "Trước 3 ngày", "Trước 7 ngày")
         val remindDays = intArrayOf(-1, 0, 1, 3, 7)
-        val spRemind = Spinner(a).apply {
-            adapter = ArrayAdapter(a, android.R.layout.simple_spinner_dropdown_item, remindItems); setSelection(1)
+        val (remindBox, spRemind) = glassSpinner(remindItems)
+        spRemind.setSelection(1)
+
+        card.addView(label("Tên sự kiện").apply { layoutParams = gap(18) }); card.addView(etTitle)
+        card.addView(label("Loại ngày")); card.addView(typeBox)
+        card.addView(label("Ngày")); card.addView(btnDate)
+        card.addView(repeatRow)
+        card.addView(label("Nhắc trước")); card.addView(remindBox)
+
+        fun pill(t: String, primary: Boolean) = TextView(a).apply {
+            text = t; textSize = 15f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+            setPadding(dp(20), dp(11), dp(20), dp(11)); isClickable = true
+            background = if (primary) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFF4FA8FF.toInt(), 0xFF7A5CFF.toInt())).apply {
+                cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x66FFFFFF)
+            } else fieldBg(0x1FFFFFFF, 0x55FFFFFF, 24)
         }
+        val btnCancel = pill("Hủy", false)
+        val btnSave = pill("Lưu sự kiện", true)
+        card.addView(LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END; layoutParams = gap(22)
+            addView(btnCancel)
+            addView(btnSave, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
+        })
 
-        root.addView(label("Tên sự kiện")); root.addView(etTitle)
-        root.addView(label("Loại ngày")); root.addView(spType)
-        root.addView(label("Ngày")); root.addView(btnDate)
-        root.addView(swRepeat)
-        root.addView(label("Nhắc trước")); root.addView(spRemind)
-
-        val dlg = AlertDialog.Builder(a).setTitle("Sự kiện mới").setView(root)
-            .setPositiveButton("Lưu sự kiện", null).setNegativeButton("Hủy", null).create()
-        dlg.setOnShowListener {
-            dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+        val dlg = android.app.Dialog(a)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        dlg.setContentView(ScrollView(a).apply { isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER; addView(card) })
+        dlg.window?.apply {
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            setLayout((a.resources.displayMetrics.widthPixels * 0.9f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            setDimAmount(0.65f)
+        }
+        btnCancel.setOnClickListener { dlg.dismiss() }
+        run {
+            btnSave.setOnClickListener {
                 val title = etTitle.text.toString().trim()
                 if (title.isEmpty()) { etTitle.error = "Nhập tên sự kiện"; return@setOnClickListener }
                 val lunar = spType.selectedItemPosition == 1
