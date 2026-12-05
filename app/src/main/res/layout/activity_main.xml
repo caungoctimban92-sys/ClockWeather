@@ -151,16 +151,13 @@
             <!-- CÀI ĐẶT: chia theo mục -->
             <ScrollView android:id="@+id/paneSettings" android:requiresFadingEdge="vertical" android:fadingEdgeLength="36dp" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <LinearLayout android:id="@+id/llStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:text="QUYỀN ỨNG DỤNG" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" />
                 <LinearLayout android:id="@+id/secPerms" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textColor="#CCFFFFFF" android:textSize="13sp" android:text="Cấp đủ quyền để thời tiết, vị trí và thông báo luôn cập nhật đúng." />
                     <LinearLayout android:id="@+id/llPerms" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                 </LinearLayout>
                 </LinearLayout>
-            </ScrollView>
-            <!-- GIAO DIỆN -->
-            <ScrollView android:id="@+id/paneStyle" android:requiresFadingEdge="vertical" android:fadingEdgeLength="36dp" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
-                <LinearLayout android:id="@+id/llStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp" />
             </ScrollView>
             <!-- WIDGET -->
             <ScrollView android:id="@+id/paneWidget" android:requiresFadingEdge="vertical" android:fadingEdgeLength="36dp" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
@@ -217,7 +214,6 @@
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Thời tiết" />
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Widget" />
                 <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cài đặt" />
-                <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Giao diện" />
         </com.google.android.material.tabs.TabLayout>
     </LinearLayout>
 </FrameLayout>

@@ -6,7 +6,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Tab "Giao diện": chọn kiểu kính. Mỗi thẻ được vẽ đúng bằng kiểu kính mà nó đại diện nên xem được ngay. */
+/** Mục "Giao diện": chọn kiểu kính. Mỗi thẻ được vẽ đúng bằng kiểu kính mà nó đại diện nên xem được ngay. */
 class StylePane(private val act: MainActivity) {
     private val dp = act.resources.displayMetrics.density
     private fun px(v: Int) = (v * dp).toInt()
@@ -15,7 +15,7 @@ class StylePane(private val act: MainActivity) {
         val box = act.findViewById<LinearLayout>(R.id.llStyle) ?: return
         box.removeAllViews()
         box.addView(TextView(act).apply {
-            text = "KIỂU KÍNH"; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD); letterSpacing = 0.12f
+            text = "GIAO DIỆN · KIỂU KÍNH"; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(null, Typeface.BOLD); letterSpacing = 0.12f
             setPadding(px(6), 0, 0, px(8))
         })
         option(box, 0, "Liquid Glass 3D", "Giao diện hiện tại: kính dày, khối nổi, viền sáng rõ.")
@@ -34,7 +34,7 @@ class StylePane(private val act: MainActivity) {
                     o.setRoundRect(0, 0, view.width, view.height, minOf(30f * dp, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
                 }
             }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(16) }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12) }
         }
         val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(TextView(act).apply {
