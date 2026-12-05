@@ -160,7 +160,7 @@ class QrWidget : AppWidgetProvider() {
             }
             v.setViewVisibility(R.id.qrContent, View.VISIBLE)
             v.setViewVisibility(R.id.qrEmpty, View.GONE)
-            val side = ((minOf(hDp - 24, if (wide) wDp * 0.46f else wDp - 24f)) * dens).toInt().coerceIn(120, 560)
+            val side = ((minOf(hDp - 24f, if (wide) wDp * 0.46f else wDp - 24f)) * dens).toInt().coerceIn(120, 560)
             v.setImageViewBitmap(R.id.qrImg, qrCard(src, side))
 
             val bank = Prefs.s(ctx, "qr_bankfull", "").ifEmpty { Prefs.s(ctx, "qr_bank", "") }
