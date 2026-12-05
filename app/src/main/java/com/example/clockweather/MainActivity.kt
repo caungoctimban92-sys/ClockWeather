@@ -135,6 +135,7 @@ class MainActivity : AppCompatActivity() {
             box.visibility = if (open) View.VISIBLE else View.GONE
             (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
         }
+        findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnArtOpts).setOnClickListener { b ->
             val box = findViewById<View>(R.id.llArtOpts)
             val open = box.visibility != View.VISIBLE
@@ -232,11 +233,11 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        val names = listOf("Đồng hồ 3D Glass", "Mã QR", "Sơn Thủy Widget")
+        val names = listOf("Đồng hồ 3D Glass", "Mã QR")
         fun show() {
             for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
             for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
-            for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
+            for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (widgetSel == 0) View.VISIBLE else View.GONE
             row.removeAllViews()
             names.forEachIndexed { i, n ->
                 val tv = TextView(this).apply {
@@ -244,7 +245,7 @@ class MainActivity : AppCompatActivity() {
                     gravity = android.view.Gravity.CENTER
                     if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
                     setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
-                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview(); if (i == 2) renderArtPreview() }
+                    setOnClickListener { widgetSel = i; show(); if (i == 1) renderQrPreview() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -258,14 +259,14 @@ class MainActivity : AppCompatActivity() {
     private var pausedAt = 0L
 
     /** Lối tắt thêm widget: thử yêu cầu hệ thống; nếu máy (vd. vivo) không hiện hộp thoại thì hiện hướng dẫn + nút mở màn hình chính. */
-    private fun addWidgetShortcut() {
+    private fun addWidgetShortcut(cls: Class<*>? = null) {
         val mgr = AppWidgetManager.getInstance(this)
         val start = System.currentTimeMillis()
         var requested = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 if (mgr.isRequestPinAppWidgetSupported) {
-                    requested = mgr.requestPinAppWidget(ComponentName(this, when (widgetSel) { 1 -> QrWidget::class.java; 2 -> ArtWidget::class.java; else -> ClockWidget::class.java }), null, null)
+                    requested = mgr.requestPinAppWidget(ComponentName(this, cls ?: (if (widgetSel == 1) QrWidget::class.java else ClockWidget::class.java)), null, null)
                 }
             } catch (e: Exception) { requested = false }
         }
@@ -569,7 +570,7 @@ class MainActivity : AppCompatActivity() {
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
