@@ -73,7 +73,7 @@ class QrWidget : AppWidgetProvider() {
         private fun glassBg(ctx: Context, w: Int, h: Int, density: Float): Bitmap {
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
-            val d = LiquidGlassDrawable(density, 26f, 0xD0081224.toInt(), 1, 0f)
+            val d = LiquidGlassDrawable(density, 26f, 0x2E081224, 1, 0f)
             d.setBounds(0, 0, w, h)
             d.draw(c)
             return bmp
