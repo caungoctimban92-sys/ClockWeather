@@ -887,7 +887,7 @@ class MainActivity : AppCompatActivity() {
             override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getDropDownView(position, convertView, parent) as TextView
                 v.text = colorPreview(position, items[position]); v.setTypeface(null, Typeface.BOLD)
-                v.textSize = 15f
+                v.textSize = 17f
                 v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END
                 v.minHeight = 0; v.minimumHeight = 0
                 // mỗi màu một khung kính riêng, giống danh sách font
