@@ -12,6 +12,7 @@ import java.util.Calendar
 
 /** "Lịch Vạn Niên": tờ lịch ngày kiểu kính (khung xanh ngọc đặc + tờ giấy kem + tranh phong cảnh in trên kính). */
 class DayPage(private val a: MainActivity) {
+    private val STATIC_PREVIEW = true
     private val RED = Color.parseColor("#C0182A")
     private val GOLD = Color.parseColor("#ECC46E")
     private val BROWN = Color.parseColor("#6B2E26")
@@ -115,6 +116,17 @@ class DayPage(private val a: MainActivity) {
 
     fun build(box: LinearLayout, y: Int, m: Int, d: Int) {
         box.removeAllViews()
+        // TẠM THỜI: hiển thị nguyên ảnh tờ lịch do người dùng thiết kế để xem trước (đặt false để quay lại tờ lịch vẽ bằng code)
+        if (STATIC_PREVIEW) {
+            box.addView(android.widget.ImageView(a).apply {
+                setImageResource(R.drawable.day_sheet_preview)
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+            })
+            box.addView(tv("‹  vuốt để lật sang ngày khác  ›", 12f, Color.parseColor("#BFD7F0")).apply { setPadding(0, dp(6), 0, dp(4)) })
+            return
+        }
         val c = Calendar.getInstance().apply { clear(); set(y, m - 1, d, 12, 0) }
         val l = LunarCalendar.convert(d, m, y)
         val info = DayInfo.of(d, m, y, l)
