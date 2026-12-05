@@ -169,13 +169,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Ô xem trước Sơn Thủy Widget (widget thật, tỷ lệ 4x3). */
-    private fun renderArtPreview() {
+    private fun renderArtPreview(retry: Int = 0) {
         val box = findViewById<FrameLayout>(R.id.artPreviewBox)
+        fitPreview(box, 340, 245, retry) { renderArtPreview(it) } { ArtWidget.render(this, 340, 245) }
+    }
+
+    /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
+    private fun fitPreview(box: FrameLayout, refWdp: Int, refHdp: Int, retry: Int, again: (Int) -> Unit, make: () -> android.widget.RemoteViews) {
+        if (box.width <= 0) { if (retry < 5) box.post { again(retry + 1) }; return }
+        val d = resources.displayMetrics.density
+        val rw = (refWdp * d).toInt(); val rh = (refHdp * d).toInt()
+        val sc = box.width.toFloat() / rw
+        val h = (rh * sc).toInt()
+        if (box.layoutParams.height != h) box.layoutParams = box.layoutParams.apply { height = h }
+        box.removeAllViews(); box.clipChildren = true
         try {
-            val rv = ArtWidget.render(this, 340, 245)
-            val v = rv.apply(applicationContext, box)
-            box.removeAllViews()
-            box.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            val inner = FrameLayout(this).apply {
+                layoutParams = FrameLayout.LayoutParams(rw, rh)
+                pivotX = 0f; pivotY = 0f; scaleX = sc; scaleY = sc
+            }
+            inner.addView(make().apply(applicationContext, inner))
+            box.addView(inner)
         } catch (e: Throwable) { }
     }
 
@@ -503,7 +517,7 @@ class MainActivity : AppCompatActivity() {
         when (curTab) {
             1 -> calPane.refresh()
             2 -> renderForecast()
-            3 -> renderPreview()
+            3 -> { renderPreview(); renderArtPreview() }
             4 -> StylePane(this).refresh()
         }
     }
@@ -711,24 +725,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun renderPreview(retry: Int = 0) {
         val box = findViewById<FrameLayout>(R.id.previewBox)
-        if (box.width <= 0) {
-            if (retry < 5) box.post { renderPreview(retry + 1) }
-            return
-        }
-        val s = 0.87f
-        val w = box.width
-        val h = (w / 1.37f).toInt()
-        if (box.layoutParams.height != h) box.layoutParams = box.layoutParams.apply { height = h }
-        box.removeAllViews()
-        box.clipChildren = true
-        try {
-            val inner = FrameLayout(this).apply {
-                layoutParams = FrameLayout.LayoutParams((w / s).toInt(), (h / s).toInt())
-                pivotX = 0f; pivotY = 0f; scaleX = s; scaleY = s
-            }
-            inner.addView(ClockWidget.build(this, ((w / s) / resources.displayMetrics.density).toInt(), ((h / s) / resources.displayMetrics.density).toInt()).apply(applicationContext, inner))
-            box.addView(inner)
-        } catch (e: Exception) { }
+        fitPreview(box, 330, 241, retry, { renderPreview(it) }) { ClockWidget.build(this, 330, 241) }
     }
 
     // ---------- dòng chữ + icon trên widget ----------
