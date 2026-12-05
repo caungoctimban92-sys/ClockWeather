@@ -105,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         spinner(R.id.spHdrFont, "hdr_font", HeaderArt.FONTS.map { it.name })
         spinner(R.id.spHdrColor, "hdr_color", HeaderArt.COLORS)
         styleColorSpinner()
+        styleFontSpinner()
         setupHeaderText(); setupHeaderIcons()
 
         findViewById<CompoundButton>(R.id.swEvents).apply {
@@ -837,6 +838,32 @@ class MainActivity : AppCompatActivity() {
                 return v
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+    }
+
+    /** Danh sách font: mỗi tên font được viết bằng chính font đó để dễ chọn. */
+    private fun styleFontSpinner() {
+        val s = findViewById<Spinner>(R.id.spHdrFont)
+        val dp = resources.displayMetrics.density
+        val fonts = HeaderArt.FONTS
+        val tfs = fonts.map { f -> try { androidx.core.content.res.ResourcesCompat.getFont(this, f.res) } catch (e: Throwable) { null } }
+        s.adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, fonts.map { it.name }) {
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.typeface = tfs[position] ?: Typeface.DEFAULT; v.textSize = 20f
+                return v
+            }
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getDropDownView(position, convertView, parent) as TextView
+                v.typeface = tfs[position] ?: Typeface.DEFAULT
+                v.setTextColor(Color.WHITE); v.textSize = 21f
+                v.setPadding((20 * dp).toInt(), (12 * dp).toInt(), (20 * dp).toInt(), (12 * dp).toInt())
+                val sel = (parent as? Spinner)?.selectedItemPosition == position || s.selectedItemPosition == position
+                v.background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (sel) 0x33FFFFFF else Color.TRANSPARENT) }
+                return v
+            }
+        }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        s.setSelection(Prefs.i(this, "hdr_font", 0).coerceIn(fonts.indices))
+        glassPopup(s)
     }
 
     private fun styleColorSpinner() {
