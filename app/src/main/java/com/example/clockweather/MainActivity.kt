@@ -849,16 +849,24 @@ class MainActivity : AppCompatActivity() {
         s.adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, fonts.map { it.name }) {
             override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getView(position, convertView, parent) as TextView
-                v.typeface = tfs[position] ?: Typeface.DEFAULT; v.textSize = 20f
+                v.typeface = tfs[position] ?: Typeface.DEFAULT; v.textSize = 17f
                 return v
             }
             override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getDropDownView(position, convertView, parent) as TextView
                 v.typeface = tfs[position] ?: Typeface.DEFAULT
-                v.setTextColor(Color.WHITE); v.textSize = 21f
-                v.setPadding((20 * dp).toInt(), (12 * dp).toInt(), (20 * dp).toInt(), (12 * dp).toInt())
-                val sel = (parent as? Spinner)?.selectedItemPosition == position || s.selectedItemPosition == position
-                v.background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(if (sel) 0x33FFFFFF else Color.TRANSPARENT) }
+                v.setTextColor(Color.WHITE); v.textSize = 15f
+                v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END
+                v.minHeight = 0; v.minimumHeight = 0
+                // mỗi font một khung kính riêng, cách nhau một chút
+                v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
+                val sel = s.selectedItemPosition == position
+                val card = GradientDrawable().apply {
+                    cornerRadius = 14 * dp
+                    setColor(if (sel) 0x40FFFFFF else 0x14FFFFFF)
+                    setStroke((1 * dp).toInt().coerceAtLeast(1), if (sel) 0xCCFFFFFF.toInt() else 0x55FFFFFF)
+                }
+                v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
                 return v
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
