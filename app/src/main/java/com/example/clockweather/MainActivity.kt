@@ -140,7 +140,7 @@ class MainActivity : AppCompatActivity() {
             val box = findViewById<View>(R.id.llArtOpts)
             val open = box.visibility != View.VISIBLE
             box.visibility = if (open) View.VISIBLE else View.GONE
-            (b as Button).text = if (open) "Tùy chỉnh  ▴" else "Tùy chỉnh  ▾"
+            (b as Button).text = if (open) "Tùy chỉnh • Sơn Thủy Widget  ▴" else "Tùy chỉnh • Sơn Thủy Widget  ▾"
         }
         setupQrColors()
         setupArtOptions()
