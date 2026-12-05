@@ -199,7 +199,6 @@ class CalPane(private val a: MainActivity) {
                 setPadding(0, dp(4), 0, dp(2))
                 if (GlassStyle.webgl && (isSel || isToday)) {
                     background = if (isSel) LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x885A7CFF.toInt(), -1, 1f) else LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x08FFFFFF, -1, 0f)
-                    if (isSel) textSize = 19.5f
                 } else if (isSel) background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat(); setColor(Color.parseColor("#885A7CFF")); setStroke(dp(1), Color.parseColor("#F3D98B"))
                 } else if (isToday) background = GradientDrawable().apply {
