@@ -12,7 +12,8 @@ import java.util.Calendar
 
 /** "Lịch Vạn Niên": tờ lịch ngày kiểu kính (khung xanh ngọc đặc + tờ giấy kem + tranh phong cảnh in trên kính). */
 class DayPage(private val a: MainActivity) {
-    private val STATIC_PREVIEW = true
+    /** true = tờ lịch dùng 10 khung ảnh thiết kế (CalSheet.kt); false = tờ lịch vẽ bằng code cũ. */
+    private val USE_IMAGE_SHEET = true
     private val RED = Color.parseColor("#C0182A")
     private val GOLD = Color.parseColor("#ECC46E")
     private val BROWN = Color.parseColor("#6B2E26")
@@ -116,18 +117,7 @@ class DayPage(private val a: MainActivity) {
 
     fun build(box: LinearLayout, y: Int, m: Int, d: Int) {
         box.removeAllViews()
-        // TẠM THỜI: hiển thị nguyên ảnh tờ lịch do người dùng thiết kế để xem trước (đặt false để quay lại tờ lịch vẽ bằng code)
-        if (STATIC_PREVIEW) {
-            box.addView(android.widget.ImageView(a).apply {
-                setImageResource(R.drawable.day_sheet_preview)
-                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                adjustViewBounds = true
-                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
-            })
-            box.addView(tv("‹  vuốt để lật sang ngày khác  ›", 12f, Color.parseColor("#BFD7F0")).apply { setPadding(0, dp(6), 0, dp(4)) })
-            return
-        }
-        val c = Calendar.getInstance().apply { clear(); set(y, m - 1, d, 12, 0) }
+        val c =Calendar.getInstance().apply { clear(); set(y, m - 1, d, 12, 0) }
         val l = LunarCalendar.convert(d, m, y)
         val info = DayInfo.of(d, m, y, l)
         val jdn = LunarCalendar.julian(d, m, y)
@@ -146,6 +136,19 @@ class DayPage(private val a: MainActivity) {
 
         val th = DayThemes.list[DayThemes.idx(jdn)]
         pillCol = th.pill
+        if (USE_IMAGE_SHEET) {
+            val yearCc = LunarCalendar.canChi(l.year)
+            val data = SheetData(
+                month = "THÁNG $m", year = "$y", yearCc = yearCc, word = th.word, day = "$d",
+                slogan = if (hol.isNotEmpty()) hol[0] else th.slogan,
+                dow = DOW[c.get(Calendar.DAY_OF_WEEK) - 1], headYear = "NĂM ${yearCc.uppercase()}",
+                monthCc = info.monthCanChi, dayCc = info.dayCanChi,
+                lunarDay = "${l.day}", lunarMonth = "THÁNG ${l.month}" + (if (l.leap) " NHUẬN" else ""),
+                term = TERMS[cur], next = nextTxt, good = info.good)
+            box.addView(CalSheetView(a, CalSheetView.pick(m, jdn), data).apply { layoutParams = LinearLayout.LayoutParams(-1, 0, 1f) })
+            box.addView(tv("‹  vuốt để lật sang ngày khác  ›", 12f, Color.parseColor("#BFD7F0")).apply { setPadding(0, dp(6), 0, dp(4)) })
+            return
+        }
         // ----- khung chính -----
         val panel = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
