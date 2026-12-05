@@ -181,7 +181,7 @@ object SlabGlass {
         val path = squircle(m, m, w - m, h - m, rad.coerceAtLeast(2f), if (stadium) 2.15 else 2.7)
         val side = (0.3f + 0.6f * ((mn / d - 40f) / 80f).coerceIn(0f, 1f))
         val sa = { a: Float -> ((a * side).coerceIn(0f, 1f) * 255).toInt() shl 24 }
-        p.style = Paint.Style.FILL
+        p.style = Paint.Style.FILL; p.color = -1
         p.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(0x33101A2C, 0x1A101A2C, 0x2C101A2C), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
         if (tint != 0) { p.shader = null; p.color = tint; c.drawPath(path, p) }
@@ -190,17 +190,20 @@ object SlabGlass {
         p.strokeWidth = 10f * d; p.color = 0x14000000; c.drawPath(path, p)
         p.strokeWidth = 4f * d; p.color = 0x0F000000; c.drawPath(path, p)
         p.strokeWidth = 3.5f * d
+        p.color = -1
         p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0x38FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF), floatArrayOf(0f, .35f, .65f, 1f), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
         c.restore()
         p.shader = null; p.strokeWidth = 2f * d; p.color = 0x66000000
         c.drawPath(path, p)
         p.strokeWidth = 1f * d
+        p.color = -1
         p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0xD9FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0xF2FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
         // hai viền bên đen
         val e = minOf(0.09f, 14f * d / w)
         p.strokeWidth = 1.5f * d
+        p.color = -1
         p.shader = LinearGradient(0f, 0f, w, 0f,
             intArrayOf(sa(.9f), sa(.8f), 0, 0, sa(.8f), sa(.9f)),
             floatArrayOf(0f, e * .4f, e, 1f - e, 1f - e * .4f, 1f), Shader.TileMode.CLAMP)
