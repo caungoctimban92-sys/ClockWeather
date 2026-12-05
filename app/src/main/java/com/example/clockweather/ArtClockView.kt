@@ -18,6 +18,7 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val src: Bitmap? = try { BitmapFactory.decodeResource(resources, R.drawable.clock_art) } catch (e: Throwable) { null }
     private var scaled: Bitmap? = null
+    private val digitFont: Typeface = try { androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.art_digits) ?: Typeface.DEFAULT_BOLD } catch (e: Throwable) { Typeface.DEFAULT_BOLD }
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
 
@@ -111,15 +112,15 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
             val hh = if (h24) cal.get(Calendar.HOUR_OF_DAY) else cal.get(Calendar.HOUR).let { if (it == 0) 12 else it }
             val hm = String.format("%02d:%02d", hh, min)
             p.reset(); p.isAntiAlias = true; p.textAlign = Paint.Align.CENTER
-            p.typeface = Typeface.create("sans-serif", Typeface.BOLD); p.fontFeatureSettings = "tnum"
-            p.textSize = 76f * k
-            val cxd = if (showSec) 855f * k else 883f * k
-            val cyd = 522f * k
+            p.typeface = digitFont; p.fontFeatureSettings = "tnum"; p.letterSpacing = 0.03f
+            p.textSize = 82f * k
+            val cxd = if (showSec) 867f * k else 896f * k
+            val cyd = 525f * k
             p.color = 0xFFFFF2CC.toInt(); p.setShadowLayer(7f * k, 0f, 2f * k, 0xCCE0A040.toInt())
             c.drawText(hm, cxd, cyd, p)
             if (showSec) {
-                p.textSize = 38f * k; p.textAlign = Paint.Align.LEFT
-                c.drawText(String.format("%02d", sec), cxd + 127f * k, cyd - 1f * k, p)
+                p.textSize = 44f * k; p.textAlign = Paint.Align.LEFT
+                c.drawText(String.format("%02d", sec), 982f * k, cyd, p)
             }
         }
         // chữ thời tiết ở các góc
