@@ -26,11 +26,12 @@ class StylePane(private val act: MainActivity) {
         Themes.applyGlass(outer)
         option(outer, 0, "Liquid Glass 3D", "Mặc định: kính dày, khối nổi, viền sáng rõ")
         option(outer, 1, "Liquid Glass WebGL", "Kính trong, mép khúc xạ mỏng, viền sáng mảnh")
+        option(outer, 2, "Liquid Glass Slab", "Tấm kính trong, góc cong mượt, hai cạnh bên đen nổi khối")
         box.addView(outer)
     }
 
     private fun option(box: LinearLayout, style: Int, title: String, desc: String) {
-        val selected = (if (GlassStyle.webgl) 1 else 0) == style
+        val selected = GlassStyle.mode == style
         val card = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(14), px(10), px(14), px(10))
@@ -58,7 +59,7 @@ class StylePane(private val act: MainActivity) {
         })
         card.setOnClickListener {
             if (!selected) {
-                GlassStyle.save(act, style == 1)
+                GlassStyle.save(act, style)
                 GlassBackdrop.invalidateAll()
                 act.window.decorView.invalidate()
                 refresh()

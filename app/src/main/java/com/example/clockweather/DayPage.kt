@@ -217,7 +217,7 @@ class EmeraldGlass(private val density: Float, private val radiusDp: Float, priv
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private val path = Path()
-    private val webGlass by lazy { LiquidGlassDrawable(density, radiusDp, (cols.getOrElse(1) { cols[0] } and 0xFFFFFF) or 0x6A000000, 1) }
+    private val webGlass by lazy { LiquidGlassDrawable(density, radiusDp, (cols.getOrElse(1) { cols[0] } and 0xFFFFFF) or 0x6A000000, -1) }
     private fun lin(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray? = null) =
         LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
     override fun draw(c: Canvas) {

@@ -141,9 +141,72 @@ half4 main(float2 p) {
 
 /** Kiểu kính đang dùng: false = Liquid Glass 3D (mặc định, giao diện cũ), true = Liquid Glass WebGL. */
 object GlassStyle {
-    @Volatile var webgl = false
-    fun load(c: Context) { webgl = Prefs.i(c, "glass_style", 0) == 1 }
-    fun save(c: Context, w: Boolean) { webgl = w; Prefs.sp(c).edit().putInt("glass_style", if (w) 1 else 0).apply() }
+    /** 0 = Liquid Glass 3D (mặc định), 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab. */
+    @Volatile var mode = 0
+    /** true với mọi kiểu "kính trong" (WebGL và Slab). */
+    val webgl: Boolean get() = mode >= 1
+    fun load(c: Context) { mode = Prefs.i(c, "glass_style", 0).coerceIn(0, 2) }
+    fun save(c: Context, m: Int) { mode = m.coerceIn(0, 2); Prefs.sp(c).edit().putInt("glass_style", mode).apply() }
+}
+
+/** Kính "Liquid Glass Slab": tấm kính trong, góc squircle, viền sáng mảnh trên-dưới, hai cạnh bên đen cho nổi khối. Vẽ tay, không cần shader. */
+object SlabGlass {
+    fun squircle(l: Float, t: Float, r: Float, b: Float, rad: Float, n: Double): Path {
+        val p = Path()
+        val steps = 16
+        var first = true
+        fun quarter(cx: Float, cy: Float, sx: Int, sy: Int, fx: Boolean) {
+            for (i in 0..steps) {
+                val k = i.toDouble() / steps
+                val ang = (Math.PI / 2) * (if (fx) k else 1 - k)
+                val x = cx + sx * rad * Math.pow(Math.abs(Math.cos(ang)), 2.0 / n).toFloat()
+                val y = cy + sy * rad * Math.pow(Math.abs(Math.sin(ang)), 2.0 / n).toFloat()
+                if (first) { p.moveTo(x, y); first = false } else p.lineTo(x, y)
+            }
+        }
+        quarter(l + rad, t + rad, -1, -1, true)
+        quarter(r - rad, t + rad, 1, -1, false)
+        quarter(r - rad, b - rad, 1, 1, true)
+        quarter(l + rad, b - rad, -1, 1, false)
+        p.close()
+        return p
+    }
+
+    /** Vẽ vào vùng (0,0,w,h). side = độ đậm hai viền đen bên (0..1): khung lớn đậm, khung nhỏ nhạt. */
+    fun draw(c: Canvas, w: Float, h: Float, d: Float, radiusDp: Float, tint: Int, p: Paint) {
+        val m = 2f * d
+        val mn = minOf(w, h)
+        val rad = minOf(radiusDp * d, mn / 2f - m)
+        val stadium = rad * 2f >= mn * 0.8f
+        val path = squircle(m, m, w - m, h - m, rad.coerceAtLeast(2f), if (stadium) 2.15 else 2.7)
+        val side = (0.3f + 0.6f * ((mn / d - 40f) / 80f).coerceIn(0f, 1f))
+        val sa = { a: Float -> ((a * side).coerceIn(0f, 1f) * 255).toInt() shl 24 }
+        p.style = Paint.Style.FILL
+        p.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(0x33101A2C, 0x1A101A2C, 0x2C101A2C), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        if (tint != 0) { p.shader = null; p.color = tint; c.drawPath(path, p) }
+        c.save(); c.clipPath(path)
+        p.style = Paint.Style.STROKE; p.shader = null
+        p.strokeWidth = 10f * d; p.color = 0x14000000; c.drawPath(path, p)
+        p.strokeWidth = 4f * d; p.color = 0x0F000000; c.drawPath(path, p)
+        p.strokeWidth = 3.5f * d
+        p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0x38FFFFFF, 0x10FFFFFF, 0x00FFFFFF, 0x30FFFFFF), floatArrayOf(0f, .35f, .65f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        c.restore()
+        p.shader = null; p.strokeWidth = 2f * d; p.color = 0x66000000
+        c.drawPath(path, p)
+        p.strokeWidth = 1f * d
+        p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0xD9FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0x99FFFFFF.toInt(), 0xF2FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        // hai viền bên đen
+        val e = minOf(0.09f, 14f * d / w)
+        p.strokeWidth = 1.5f * d
+        p.shader = LinearGradient(0f, 0f, w, 0f,
+            intArrayOf(sa(.9f), sa(.8f), 0, 0, sa(.8f), sa(.9f)),
+            floatArrayOf(0f, e * .4f, e, 1f - e, 1f - e * .4f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        p.shader = null
+    }
 }
 
 /** Kính "Liquid Glass WebGL" (Android 13+): kính trong, khúc xạ mỏng ở mép, tán sắc nhẹ, viền sáng mảnh. Bám theo bản v3 đã duyệt. */
@@ -246,8 +309,16 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
         path.reset(); path.addRoundRect(rect, r, r, Path.Direction.CW)
 
-        val web = if (forceStyle >= 0) forceStyle == 1 else GlassStyle.webgl
-        if (web) { drawWebgl(c, w, h, r); return }
+        val mode = if (forceStyle >= 0) forceStyle else GlassStyle.mode
+        if (mode == 2) {
+            val host = hostView ?: (callback as? View)
+            if (host != null) GlassBackdrop.views[host] = true
+            c.save(); c.translate(b.left.toFloat(), b.top.toFloat())
+            SlabGlass.draw(c, w, h, d, radiusDp, tint, p)
+            c.restore()
+            return
+        }
+        if (mode == 1) { drawWebgl(c, w, h, r); return }
         if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgsl.failed) {
             val hv = callback as? View
             if (hv != null) GlassBackdrop.views[hv] = true
