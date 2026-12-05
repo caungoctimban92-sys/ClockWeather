@@ -99,6 +99,7 @@ class MainActivity : AppCompatActivity() {
         sw(R.id.swWLunar, "w_lunar", true)
         sw(R.id.swWSeam, "w_seam", true); sw(R.id.swWClips, "w_clips", true)
         sw(R.id.swHdr, "hdr_on", true)
+        spinner(R.id.spCard, "wcard", listOf("Thẻ trắng (kiểu cũ, mặc định)", "Glass Slab (kính trong)"))
         spinner(R.id.spShelf, "shelf_style", listOf("Kính cũ (mặc định)", "Kính 3D bóng (mới)"))
         spinner(R.id.spHdrFont, "hdr_font", HeaderArt.FONTS.map { it.name })
         spinner(R.id.spHdrColor, "hdr_color", HeaderArt.COLORS)
@@ -672,7 +673,7 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = FrameLayout.LayoutParams((w / s).toInt(), (h / s).toInt())
                 pivotX = 0f; pivotY = 0f; scaleX = s; scaleY = s
             }
-            inner.addView(ClockWidget.build(this).apply(applicationContext, inner))
+            inner.addView(ClockWidget.build(this, ((w / s) / resources.displayMetrics.density).toInt(), ((h / s) / resources.displayMetrics.density).toInt()).apply(applicationContext, inner))
             box.addView(inner)
         } catch (e: Exception) { }
     }

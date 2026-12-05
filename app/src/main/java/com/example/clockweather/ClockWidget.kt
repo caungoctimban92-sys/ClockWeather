@@ -62,10 +62,15 @@ class ClockWidget : AppWidgetProvider() {
         fun updateAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, ClockWidget::class.java))
-            if (ids.isNotEmpty()) mgr.updateAppWidget(ids, build(ctx))
+            for (id in ids) {
+                val o = mgr.getAppWidgetOptions(id)
+                val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300).coerceAtLeast(120)
+                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 220).coerceAtLeast(100)
+                try { mgr.updateAppWidget(id, build(ctx, w, h)) } catch (e: Throwable) { }
+            }
         }
 
-        fun build(ctx: Context): RemoteViews {
+        fun build(ctx: Context, wDp: Int = 300, hDp: Int = 220): RemoteViews {
             val v = RemoteViews(ctx.packageName, LAYOUTS[Prefs.i(ctx, "wfont", 0).coerceIn(0, 4)])
             val scale = Prefs.i(ctx, "wscale", 100) / 100f
             val colIdx = Prefs.i(ctx, "wcolor", 0).coerceIn(PALETTE.indices)
@@ -99,6 +104,25 @@ class ClockWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.rodBotOff, if (on) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.rodTopOn, if (on) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.rodBotOn, if (on) View.VISIBLE else View.GONE)
+
+            // kiểu thẻ số: 0 = thẻ trắng (cũ), 1 = Glass Slab (kính trong, số trắng)
+            val slab = Prefs.i(ctx, "wcard", 0) == 1
+            val dens = ctx.resources.displayMetrics.density
+            if (slab) {
+                val cwDp = ((wDp - 32f) / 2f - 2f).coerceAtLeast(40f)
+                val chDp = (hDp * 0.66f * (if (on) 0.81f else 1f) - 3f).coerceAtLeast(40f)
+                val bw = (cwDp * dens).toInt().coerceIn(60, 700); val bh = (chDp * dens).toInt().coerceIn(60, 700)
+                try {
+                    val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+                    SlabGlass.draw(android.graphics.Canvas(bmp), bw.toFloat(), bh.toFloat(), dens, 26f, 0, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG))
+                    v.setImageViewBitmap(R.id.slabH, bmp); v.setImageViewBitmap(R.id.slabM, bmp)
+                } catch (e: Throwable) { }
+            }
+            for (cid in intArrayOf(R.id.cardH, R.id.cardM)) v.setInt(cid, "setBackgroundResource", if (slab) 0 else R.drawable.card_white)
+            for (sid in intArrayOf(R.id.slabH, R.id.slabM)) v.setViewVisibility(sid, if (slab) View.VISIBLE else View.GONE)
+            for (tid in intArrayOf(R.id.clkHour, R.id.clkMin)) v.setTextColor(tid, if (slab) Color.WHITE else Color.parseColor("#141B2A"))
+            for (tid in intArrayOf(R.id.lblH, R.id.lblM)) v.setTextColor(tid, if (slab) 0xE6FFFFFF.toInt() else Color.parseColor("#222222"))
+            for (tid in intArrayOf(R.id.seamH, R.id.seamM)) v.setInt(tid, "setBackgroundColor", if (slab) 0x66FFFFFF else 0x66A8A8A8)
 
             // chữ trên khay kính: ngày, âm lịch
             val now = Calendar.getInstance()
