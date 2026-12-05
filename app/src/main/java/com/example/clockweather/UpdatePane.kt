@@ -101,6 +101,17 @@ class UpdatePane(private val a: MainActivity) {
         card.addView(sw("Tự kiểm tra khi mở app", "upd_auto", true))
         card.addView(sw("Chỉ tải khi có Wi-Fi", "upd_wifi", false))
 
+        // dòng đánh dấu sản phẩm dưới cùng tab Cài đặt
+        root.addView(TextView(a).apply {
+            text = "Đồng hồ Thời tiết · v" + Updater.currentVersion(a)
+            setTextColor(0xB3FFFFFF.toInt()); textSize = 13f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
+            letterSpacing = 0.04f
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) })
+        root.addView(TextView(a).apply {
+            text = "Thiết kế & phát triển bởi Thưởng Bắc Bling"
+            setTextColor(0x80FFFFFF.toInt()); textSize = 12f; gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(3f); bottomMargin = dp(28f) })
+
         showIdle()
     }
 
