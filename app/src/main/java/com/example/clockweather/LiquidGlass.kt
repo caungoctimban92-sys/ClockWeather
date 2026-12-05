@@ -197,10 +197,10 @@ object SlabGlass {
         p.shader = null; p.strokeWidth = 2f * d; p.color = 0x66000000
         c.drawPath(path, p)
         p.color = -1
-        p.strokeWidth = 3f * d
+        p.strokeWidth = 1.8f * d
         p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0x59FFFFFF, 0x38FFFFFF, 0x38FFFFFF, 0x66FFFFFF), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
-        p.strokeWidth = 1.2f * d
+        p.strokeWidth = 0.7f * d
         p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(0xFFFFFFFF.toInt(), 0xD9FFFFFF.toInt(), 0xD9FFFFFF.toInt(), 0xFFFFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
         // hai viền bên đen
