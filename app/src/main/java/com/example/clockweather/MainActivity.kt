@@ -887,8 +887,18 @@ class MainActivity : AppCompatActivity() {
             override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getDropDownView(position, convertView, parent) as TextView
                 v.text = colorPreview(position, items[position]); v.setTypeface(null, Typeface.BOLD)
-                v.textSize = 17f; v.setBackgroundColor(Color.TRANSPARENT)
-                v.setPadding((18 * dp).toInt(), (12 * dp).toInt(), (18 * dp).toInt(), (12 * dp).toInt())
+                v.textSize = 15f
+                v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END
+                v.minHeight = 0; v.minimumHeight = 0
+                // mỗi màu một khung kính riêng, giống danh sách font
+                v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
+                val sel = s.selectedItemPosition == position
+                val card = GradientDrawable().apply {
+                    cornerRadius = 14 * dp
+                    setColor(if (sel) 0x40FFFFFF else 0x14FFFFFF)
+                    setStroke((1 * dp).toInt().coerceAtLeast(1), if (sel) 0xCCFFFFFF.toInt() else 0x55FFFFFF)
+                }
+                v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
                 return v
             }
         }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
