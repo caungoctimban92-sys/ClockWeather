@@ -43,23 +43,33 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
             } catch (e: Throwable) { null }
         }
 
-        private val RED = Color.rgb(192, 24, 42)
-        private val BROWN = Color.rgb(107, 46, 38)
+        private val RED = Color.rgb(222, 18, 24)
+        private val DARK = Color.rgb(70, 28, 22)
         private val CREAM = Color.rgb(255, 236, 190)
         private val TOPG = Color.rgb(255, 232, 170)
         private val GLOW = Color.argb(225, 255, 250, 236)
-        private val SERIF_B = Typeface.create(Typeface.SERIF, Typeface.BOLD)
-        private val SERIF_BI = Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC)
-        private val SERIF_I = Typeface.create(Typeface.SERIF, Typeface.ITALIC)
-        private val SANS_B = Typeface.create("sans-serif", Typeface.BOLD)
-        private val COND_B = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+        private var fontsReady = false
+        private lateinit var SERIF_B: Typeface   // Playfair Display 800 (số lining)
+        private lateinit var SERIF_I: Typeface   // Playfair Display Italic 500
+        private lateinit var NUM: Typeface       // Montserrat 800
+        private lateinit var SANS_B: Typeface    // Montserrat 700
+        private lateinit var COND_B: Typeface    // Roboto Condensed 700
         private val SANS = Typeface.create("sans-serif", Typeface.NORMAL)
-        private val BLACK = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        fun fonts(c: Context) {
+            if (fontsReady) return
+            fun f(id: Int, fb: Typeface) = try { androidx.core.content.res.ResourcesCompat.getFont(c, id) ?: fb } catch (e: Throwable) { fb }
+            SERIF_B = f(R.font.cal_serif_bold, Typeface.create(Typeface.SERIF, Typeface.BOLD))
+            SERIF_I = f(R.font.cal_serif_italic, Typeface.create(Typeface.SERIF, Typeface.ITALIC))
+            NUM = f(R.font.cal_num, Typeface.create("sans-serif-black", Typeface.NORMAL))
+            SANS_B = f(R.font.cal_sans_bold, Typeface.create("sans-serif", Typeface.BOLD))
+            COND_B = f(R.font.cal_cond_bold, Typeface.create("sans-serif-condensed", Typeface.BOLD))
+            fontsReady = true
+        }
     }
 
     /** Khung 1 (xanh tuyết) có phần ô dưới thấp hơn các khung khác ~31px. */
     private val dy = if (frame == 1) 31f else 0f
-    private val bmp = bitmap(c, frame)
+    private val bmp = bitmap(c, frame).also { fonts(c) }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val bp = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val dst = RectF(0f, 0f, IW, IH)
@@ -98,28 +108,22 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         }
     }
 
-    /** Số ngày lớn: bóng mềm, khối nổi 3D, viền vàng, lõi đỏ chuyển sắc. */
+    /** Số ngày lớn: đỏ tươi phẳng, viền vàng mảnh, khối nổi nhẹ + bóng mềm (giống mẫu). */
     private fun bigDay(cv: Canvas, s: String, x: Float, y: Float, size: Float) {
-        p.typeface = BLACK; p.textAlign = Paint.Align.CENTER; p.textSize = size; p.shader = null
-        while (p.measureText(s) > 600f) { p.textSize -= 4f }
+        p.typeface = NUM; p.textAlign = Paint.Align.CENTER; p.textSize = size; p.shader = null
+        while (p.measureText(s) > 620f) { p.textSize -= 4f }
         val r = Rect(); p.getTextBounds(s, 0, s.length, r)
         val by = y - r.exactCenterY()
         p.strokeJoin = Paint.Join.ROUND
-        // bóng mềm
-        p.style = Paint.Style.FILL_AND_STROKE; p.strokeWidth = 20f
-        p.color = Color.argb(120, 0, 0, 0); p.setShadowLayer(16f, 0f, 0f, Color.argb(120, 0, 0, 0))
-        cv.drawText(s, x + 18f, by + 22f, p); p.clearShadowLayer()
-        // khối nổi
-        p.color = Color.rgb(120, 12, 12)
-        for (k in 10 downTo 1) cv.drawText(s, x + k, by + k, p)
-        // viền vàng + viền kem trong
-        p.color = Color.rgb(255, 208, 84); cv.drawText(s, x, by, p)
-        p.strokeWidth = 8f; p.color = Color.rgb(255, 246, 214); cv.drawText(s, x, by, p)
-        // lõi đỏ chuyển sắc
-        p.style = Paint.Style.FILL; p.color = Color.WHITE
-        p.shader = LinearGradient(0f, by + r.top, 0f, by + r.bottom, Color.rgb(238, 34, 34), Color.rgb(180, 14, 20), Shader.TileMode.CLAMP)
-        cv.drawText(s, x, by, p)
-        p.shader = null; p.strokeJoin = Paint.Join.MITER
+        p.style = Paint.Style.FILL_AND_STROKE; p.strokeWidth = 16f
+        p.color = Color.argb(110, 60, 0, 0); p.setShadowLayer(14f, 0f, 0f, Color.argb(110, 60, 0, 0))
+        cv.drawText(s, x + 10f, by + 16f, p); p.clearShadowLayer()
+        p.strokeWidth = 14f; p.color = Color.rgb(150, 10, 10)
+        for (k in 7 downTo 1) cv.drawText(s, x + k * 0.8f, by + k, p)
+        p.color = Color.rgb(246, 196, 70); cv.drawText(s, x, by, p)
+        p.strokeWidth = 6f; p.color = Color.rgb(255, 236, 170); cv.drawText(s, x, by, p)
+        p.style = Paint.Style.FILL; p.color = Color.rgb(226, 18, 22); cv.drawText(s, x, by, p)
+        p.strokeJoin = Paint.Join.MITER
     }
 
     override fun onDraw(cv: Canvas) {
@@ -132,31 +136,31 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         bmp?.let { cv.drawBitmap(it, null, dst, bp) }
 
         val C = Paint.Align.CENTER; val RA = Paint.Align.RIGHT
-        text(cv, "Vạn Sự Như Ý", 496f, 79f, SERIF_B, 54f, TOPG)
+        text(cv, "Vạn Sự Như Ý", 496f, 79f, SERIF_B, 56f, TOPG)
         text(cv, "PHÚ QUÝ · VINH HOA", 496f, 174f, SANS_B, 36f, CREAM)
-        text(cv, t.month, 470f, 268f, SERIF_B, 64f, RED, C, 520f, glow = true, stroke = 2f)
-        text(cv, t.year, 912f, 262f, BLACK, 74f, RED, RA, 300f, glow = true, stroke = 2f)
-        text(cv, t.yearCc, 912f, 330f, SERIF_B, 40f, BROWN, RA, 300f, glow = true, stroke = 1f)
-        text(cv, t.word, 862f, 478f, SERIF_BI, 44f, BROWN, C, 200f, glow = true, stroke = 1f)
-        bigDay(cv, t.day, 500f, 600f, 400f)
-        text(cv, t.slogan, 496f, 880f + dy * 0.97f, SERIF_BI, 44f, BROWN, C, 760f, glow = true)
+        text(cv, t.month, 490f, 268f, SERIF_B, 66f, RED, C, 520f, glow = true, stroke = 2f)
+        text(cv, t.year, 912f, 262f, NUM, 76f, RED, RA, 300f, glow = true, stroke = 2f)
+        text(cv, t.yearCc, 912f, 330f, COND_B, 42f, DARK, RA, 300f, glow = true, stroke = 1f)
+        text(cv, t.word, 866f, 488f, SERIF_I, 46f, DARK, C, 200f, glow = true, stroke = 1f)
+        bigDay(cv, t.day, 500f, 595f, 410f)
+        text(cv, t.slogan, 496f, 880f + dy * 0.97f, SERIF_I, 48f, DARK, C, 760f, glow = true)
 
-        text(cv, t.dow, 496f, 969f + dy, SANS_B, 48f, CREAM, C, 760f)
+        text(cv, t.dow, 496f, 969f + dy, SANS_B, 46f, CREAM, C, 760f)
         text(cv, t.headYear, 211f, 1052f + dy, COND_B, 32f, CREAM, C, 245f)
         text(cv, "ÂM LỊCH", 496f, 1052f + dy, COND_B, 32f, CREAM, C, 245f)
         text(cv, "TIẾT KHÍ", 781f, 1052f + dy, COND_B, 32f, CREAM, C, 245f)
 
-        text(cv, "Tháng ${t.monthCc}", 211f, 1128f + dy, COND_B, 40f, BROWN, C, 260f)
-        text(cv, "Ngày ${t.dayCc}", 211f, 1176f + dy, COND_B, 40f, BROWN, C, 260f)
-        text(cv, "Giữ tâm an\nĐón ngày lành", 211f, 1252f + dy, SERIF_I, 35f, BROWN, C, 260f)
+        text(cv, "Tháng ${t.monthCc}", 211f, 1124f + dy, COND_B, 42f, DARK, C, 260f)
+        text(cv, "Ngày ${t.dayCc}", 211f, 1176f + dy, COND_B, 42f, DARK, C, 260f)
+        text(cv, "Giữ tâm an\nĐón ngày lành", 211f, 1262f + dy, SERIF_I, 38f, DARK, C, 270f)
 
-        text(cv, t.lunarDay, 496f, 1165f + dy, BLACK, 132f, RED)
-        text(cv, t.lunarMonth, 496f, 1262f + dy, SANS_B, 40f, RED, C, 260f)
+        text(cv, t.lunarDay, 496f, 1165f + dy, NUM, 140f, RED)
+        text(cv, t.lunarMonth, 496f, 1268f + dy, COND_B, 44f, RED, C, 260f)
 
-        text(cv, t.term, 781f, 1135f + dy, SERIF_BI, 50f, RED, C, 260f)
-        text(cv, t.next, 781f, 1232f + dy, SERIF_I, 36f, BROWN, C, 260f)
+        text(cv, t.term, 781f, 1135f + dy, SERIF_I, 54f, RED, C, 260f)
+        text(cv, t.next, 781f, 1228f + dy, SERIF_I, 38f, DARK, C, 260f)
 
-        text(cv, "Hợp việc: ${t.good}", 496f, 1365f + dy * 0.95f, SANS, 36f, Color.rgb(38, 52, 30), C, 720f)
+        text(cv, "Hợp việc: ${t.good}", 496f, 1365f + dy * 0.95f, SANS, 36f, Color.rgb(34, 34, 30), C, 720f)
         cv.restore()
     }
 }
