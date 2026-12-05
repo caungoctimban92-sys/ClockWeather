@@ -75,6 +75,8 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
     private val dst = RectF(0f, 0f, IW, IH)
     /** Bo góc tờ lịch (đơn vị pixel ảnh) + viền kính kiểu WebGL. */
     private val RAD = 48f
+    /** Hệ số cỡ chữ cho mọi chữ/số trên tờ lịch (trừ số ngày lớn ở giữa). */
+    private val TS = 0.9f
     private val clip = Path().apply { addRoundRect(RectF(0f, 0f, IW, IH), RAD, RAD, Path.Direction.CW) }
     private val rp = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -140,7 +142,7 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
         if (s.isEmpty()) return
         val lines = s.split("\n")
         p.typeface = tf; p.textAlign = align; p.shader = null; p.clearShadowLayer(); p.strokeJoin = Paint.Join.ROUND
-        var sz = size; p.textSize = sz
+        var sz = size * TS; p.textSize = sz
         while (sz > 10f && lines.maxOf { p.measureText(it) } > maxW) { sz -= 1f; p.textSize = sz }
         val fm = p.fontMetrics
         val mid = -(fm.ascent + fm.descent) / 2f
@@ -233,10 +235,10 @@ class CalSheetView(c: Context, private val frame: Int, private val t: SheetData)
 
         // hợp việc: dài quá thì xuống 2 dòng, ngắt ở dấu phẩy cho cân
         val good = "Hợp việc: ${t.good}"
-        p.typeface = REG; p.textSize = 36f
+        p.typeface = REG; p.textSize = 36f * TS
         if (p.measureText(good) > 720f && good.contains(", ")) {
             val parts = good.split(", ")
-            p.textSize = 32f
+            p.textSize = 32f * TS
             var best = good; var bw = Float.MAX_VALUE
             for (i in 1 until parts.size) {
                 val l1 = parts.subList(0, i).joinToString(", ") + ","
