@@ -861,11 +861,7 @@ class MainActivity : AppCompatActivity() {
                 // mỗi font một khung kính riêng, cách nhau một chút
                 v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
                 val sel = s.selectedItemPosition == position
-                val card = GradientDrawable().apply {
-                    cornerRadius = 14 * dp
-                    setColor(if (sel) 0x40FFFFFF else 0x14FFFFFF)
-                    setStroke((1 * dp).toInt().coerceAtLeast(1), if (sel) 0xCCFFFFFF.toInt() else 0x55FFFFFF)
-                }
+                val card = GlassItemDrawable(dp, sel)
                 v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
                 return v
             }
@@ -893,11 +889,7 @@ class MainActivity : AppCompatActivity() {
                 // mỗi màu một khung kính riêng, giống danh sách font
                 v.setPadding((22 * dp).toInt(), (11 * dp).toInt(), (22 * dp).toInt(), (11 * dp).toInt())
                 val sel = s.selectedItemPosition == position
-                val card = GradientDrawable().apply {
-                    cornerRadius = 14 * dp
-                    setColor(if (sel) 0x40FFFFFF else 0x14FFFFFF)
-                    setStroke((1 * dp).toInt().coerceAtLeast(1), if (sel) 0xCCFFFFFF.toInt() else 0x55FFFFFF)
-                }
+                val card = GlassItemDrawable(dp, sel)
                 v.background = android.graphics.drawable.InsetDrawable(card, (8 * dp).toInt(), (3 * dp).toInt(), (8 * dp).toInt(), (3 * dp).toInt())
                 return v
             }
