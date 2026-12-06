@@ -127,7 +127,7 @@ class MonthWidget : AppWidgetProvider() {
             val d = dens
             val pad = 10f * d
             val outer = RectF(pad * 0.25f, pad * 0.25f, W - pad * 0.25f, H - pad * 0.25f)
-            glass(c, outer, 22f * d, d, strong = true)
+            glass(c, outer, 22f * d, d, strong = true, frosted = mode == MODE_DAY)
 
             val today = Calendar.getInstance()
             when (mode) {
@@ -146,11 +146,20 @@ class MonthWidget : AppWidgetProvider() {
             LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
 
         /** Tấm kính lỏng trong suốt: thân mờ nhẹ, vệt sáng trên, dải dày kính quanh mép, viền sáng cong (sáng trên-trái). */
-        private fun glass(c: Canvas, r: RectF, rad: Float, d: Float, strong: Boolean) {
+        private fun glass(c: Canvas, r: RectF, rad: Float, d: Float, strong: Boolean, frosted: Boolean = !strong) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val path = Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) }
-            // thân kính trong suốt 100%: không tô nền, không bóng đổ — chỉ giữ cạnh kính bên dưới
+            if (frosted) {
+                // kính mờ (ô ngày hôm nay): thân mờ nhẹ + vệt sáng mặt trên
+                p.shader = lin(0f, r.top, 0f, r.bottom, intArrayOf(0x30FFFFFF, 0x18FFFFFF, 0x1CFFFFFF), floatArrayOf(0f, .5f, 1f))
+                c.drawPath(path, p)
+            }
+            // khung ngoài: thân kính trong suốt 100%, chỉ giữ cạnh kính
             c.save(); c.clipPath(path)
+            if (frosted) {
+                p.shader = lin(0f, r.top, 0f, r.top + r.height() * 0.4f, intArrayOf(0x26FFFFFF, 0x00FFFFFF), floatArrayOf(0f, 1f))
+                c.drawRect(r.left, r.top, r.right, r.top + r.height() * 0.4f, p)
+            }
             // độ dày kính
             p.style = Paint.Style.STROKE; p.strokeWidth = (if (strong) 8f else 5f) * d
             p.shader = lin(r.left, r.top, r.right, r.bottom, intArrayOf(0x40FFFFFF, 0x0AFFFFFF, 0x00FFFFFF, 0x1FFFFFFF), floatArrayOf(0f, .4f, .65f, 1f))
