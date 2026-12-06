@@ -16,7 +16,21 @@ object LiquidLight {
 object GlassBackdrop {
     var bmp: Bitmap? = null
     val views = java.util.WeakHashMap<View, Boolean>()
-    fun invalidateAll() { for (v in views.keys.toList()) if (v.isShown) v.invalidate() }
+    private var pending = false
+    private val vis = android.graphics.Rect()
+    /**
+     * Vẽ lại các thẻ kính lấy màu nền phía sau. Khi cuộn: gộp nhiều lần báo cuộn trong cùng một khung hình thành một lần,
+     * và chỉ vẽ lại thẻ đang thấy trên màn hình (thẻ khuất sẽ được vẽ lại khi cuộn tới). force = vẽ lại tất cả (đổi giao diện, đổi nền).
+     */
+    fun invalidateAll(force: Boolean = false) {
+        if (force) { pending = false; for (v in views.keys.toList()) if (v.isShown) v.invalidate(); return }
+        if (pending) return
+        pending = true
+        android.view.Choreographer.getInstance().postFrameCallback {
+            pending = false
+            for (v in views.keys.toList()) if (v.isShown && v.getGlobalVisibleRect(vis)) v.invalidate()
+        }
+    }
     var bgView: View? = null
     private val loc = IntArray(2)
 

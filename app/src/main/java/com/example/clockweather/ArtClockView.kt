@@ -73,20 +73,61 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         setMeasuredDimension(w, (w * 816f / 1303f).toInt())
     }
 
+    /** Lớp tĩnh (ảnh nền, chữ thời tiết/ngày, viền kính) vẽ sẵn một lần; mỗi giây chỉ vẽ lại kim và giờ điện tử. */
+    private var staticBmp: Bitmap? = null
+    private var staticKey = ""
+
+    private fun buildStatic(w: Float, h: Float): Bitmap {
+        val bmp = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val rad = 30f * d
+        val path = SlabGlass.squircle(1f, 1f, w - 1f, h - 1f, rad, 2.7)
+        val s = src
+        if (s != null) {
+            val sc = Bitmap.createScaledBitmap(s, w.toInt(), h.toInt(), true)
+            c.save(); c.clipPath(path); c.drawBitmap(sc, 0f, 0f, null); c.restore()
+            if (sc !== s) sc.recycle()
+        }
+        // chữ thời tiết ở các góc
+        val pad = 16f * d
+        fun txt(s: String, x: Float, y: Float, size: Float, col: Int, bold: Boolean, right: Boolean) {
+            p.reset(); p.isAntiAlias = true; p.color = col; p.textSize = size * d
+            p.typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+            p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT
+            c.drawText(s, x, y, p)
+        }
+        txt("📍 $city", pad, 24f * d, 12f, 0xFF3B342B.toInt(), true, false)
+        if (lunarTxt.isNotEmpty()) txt(lunarTxt, pad, h - 9f * d, 8.5f, 0xFF4A4237.toInt(), true, false)
+        if (dateTxt.isNotEmpty()) txt(dateTxt, pad, h - (if (lunarTxt.isNotEmpty()) 20f else 9f) * d, 9.5f, 0xFF3B342B.toInt(), true, false)
+        txt(temp, w - pad, 36f * d, 26f, 0xFF2B2417.toInt(), false, true)
+        txt(cond, w - pad, 53f * d, 12f, 0xFF3B342B.toInt(), true, true)
+        if (hiLo.isNotEmpty()) txt(hiLo, w - pad, h - 14f * d, 10.5f, 0xFF4A4237.toInt(), true, true)
+        // viền kính Slab: đường tối bao ngoài + viền sáng mảnh + hai cạnh bên đen
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE
+        p.strokeWidth = 2f * d; p.color = 0x66000000; c.drawPath(path, p)
+        p.strokeWidth = 0.9f * d; p.color = -1
+        p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(-1, 0xCCFFFFFF.toInt(), 0xCCFFFFFF.toInt(), -1), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        val e = minOf(0.09f, 14f * d / w)
+        p.strokeWidth = 1.5f * d
+        p.shader = LinearGradient(0f, 0f, w, 0f,
+            intArrayOf(0xD9000000.toInt(), 0xBF000000.toInt(), 0, 0, 0xBF000000.toInt(), 0xD9000000.toInt()),
+            floatArrayOf(0f, e * .4f, e, 1f - e, 1f - e * .4f, 1f), Shader.TileMode.CLAMP)
+        c.drawPath(path, p)
+        return bmp
+    }
+
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w < 10f || h < 10f) return
         refreshInfo()
-        val rad = 30f * d
-        val path = SlabGlass.squircle(1f, 1f, w - 1f, h - 1f, rad, 2.7)
-        // ảnh nền trong khung bo góc
-        val s = src
-        if (s != null) {
-            if (scaled == null || scaled!!.width != w.toInt()) scaled = Bitmap.createScaledBitmap(s, w.toInt(), h.toInt(), true)
-            c.save(); c.clipPath(path)
-            c.drawBitmap(scaled!!, 0f, 0f, null)
-            c.restore()
+        val key = "${w.toInt()}x${h.toInt()}|$city|$temp|$cond|$hiLo|$dateTxt|$lunarTxt"
+        if (staticBmp == null || key != staticKey) {
+            staticBmp?.recycle()
+            staticBmp = try { buildStatic(w, h) } catch (e: Throwable) { null }
+            staticKey = key
         }
+        staticBmp?.let { c.drawBitmap(it, 0f, 0f, null) }
         // kim đồng hồ
         val k = w / 1303f
         val cx = 395f * k; val cy = 405f * k; val r = 203f * k
@@ -123,31 +164,5 @@ class ArtClockView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
                 c.drawText(String.format("%02d", sec), 982f * k, cyd, p)
             }
         }
-        // chữ thời tiết ở các góc
-        val pad = 16f * d
-        fun txt(s: String, x: Float, y: Float, size: Float, col: Int, bold: Boolean, right: Boolean) {
-            p.reset(); p.isAntiAlias = true; p.color = col; p.textSize = size * d
-            p.typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
-            p.textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT
-            c.drawText(s, x, y, p)
-        }
-        txt("📍 $city", pad, 24f * d, 12f, 0xFF3B342B.toInt(), true, false)
-        if (lunarTxt.isNotEmpty()) txt(lunarTxt, pad, h - 9f * d, 8.5f, 0xFF4A4237.toInt(), true, false)
-        if (dateTxt.isNotEmpty()) txt(dateTxt, pad, h - (if (lunarTxt.isNotEmpty()) 20f else 9f) * d, 9.5f, 0xFF3B342B.toInt(), true, false)
-        txt(temp, w - pad, 36f * d, 26f, 0xFF2B2417.toInt(), false, true)
-        txt(cond, w - pad, 53f * d, 12f, 0xFF3B342B.toInt(), true, true)
-        if (hiLo.isNotEmpty()) txt(hiLo, w - pad, h - 14f * d, 10.5f, 0xFF4A4237.toInt(), true, true)
-        // viền kính Slab: đường tối bao ngoài + viền sáng mảnh + hai cạnh bên đen
-        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE
-        p.strokeWidth = 2f * d; p.color = 0x66000000; c.drawPath(path, p)
-        p.strokeWidth = 0.9f * d; p.color = -1
-        p.shader = LinearGradient(0f, 0f, w, h, intArrayOf(-1, 0xCCFFFFFF.toInt(), 0xCCFFFFFF.toInt(), -1), floatArrayOf(0f, .4f, .65f, 1f), Shader.TileMode.CLAMP)
-        c.drawPath(path, p)
-        val e = minOf(0.09f, 14f * d / w)
-        p.strokeWidth = 1.5f * d
-        p.shader = LinearGradient(0f, 0f, w, 0f,
-            intArrayOf(0xD9000000.toInt(), 0xBF000000.toInt(), 0, 0, 0xBF000000.toInt(), 0xD9000000.toInt()),
-            floatArrayOf(0f, e * .4f, e, 1f - e, 1f - e * .4f, 1f), Shader.TileMode.CLAMP)
-        c.drawPath(path, p)
     }
 }

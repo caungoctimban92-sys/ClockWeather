@@ -113,7 +113,7 @@ class StylePane(private val act: MainActivity) {
                 // cập nhật bóng đổ (kiểu Clear không đổ bóng)
                 fun walk(v: android.view.View) { v.invalidateOutline(); if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }
                 walk(act.window.decorView)
-                GlassBackdrop.invalidateAll()
+                GlassBackdrop.invalidateAll(true)
                 act.window.decorView.invalidate()
                 refresh()
             }

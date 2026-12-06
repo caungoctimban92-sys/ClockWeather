@@ -519,7 +519,7 @@ class MainActivity : AppCompatActivity() {
         clockTools.resume()
         permPane.refresh()
         if (widgetSel == 3) try { renderBattery() } catch (e: Throwable) { }
-        try { BatteryWidget.updateAll(this) } catch (e: Throwable) { }
+        bgWidgets { BatteryWidget.updateAll(it) }
         try { updatePane.resume() } catch (e: Throwable) { }
         refreshAll()
         if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
@@ -740,7 +740,14 @@ class MainActivity : AppCompatActivity() {
         renderWeather()
         renderTab()
         updateClockStyle()
-        ClockWidget.updateAll(this)
+        bgWidgets { ClockWidget.updateAll(it) }
+    }
+
+    /** Việc vẽ lại widget ngoài màn hình chạy ở luồng nền, không làm khựng giao diện app. */
+    private val bgExec = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private fun bgWidgets(job: (android.content.Context) -> Unit) {
+        val app = applicationContext
+        try { bgExec.execute { try { job(app) } catch (e: Throwable) { } } } catch (e: Throwable) { }
     }
 
     /** Kiểu đồng hồ trong app: 1 = đồng hồ nghệ thuật (mặc định), 0 = thẻ số lật cũ. */
@@ -770,9 +777,9 @@ class MainActivity : AppCompatActivity() {
         bg.setImageResource(R.drawable.bg_theme2)
         findViewById<View>(R.id.scrim).setBackgroundColor(Color.argb(10 * 255 / 100, 0, 0, 0))
         bg.addOnLayoutChangeListener { _, l, t2, r, b, ol, ot, orr, ob ->
-            if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll() }
+            if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll(true) }
         }
-        if (bg.width > 0) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll() }
+        if (bg.width > 0) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll(true) }
         window.decorView.viewTreeObserver.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
 
         updateClockStyle()
