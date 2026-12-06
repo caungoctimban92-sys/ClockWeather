@@ -9,7 +9,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="400" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="556" />
             <TextClock android:id="@+id/cbMin" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="444"
-                android:gravity="start|top" android:includeFontPadding="false" android:fontFamily="@font/cb_inter_bold" android:maxLines="1"
+                android:gravity="start|top" android:includeFontPadding="false" android:fontFamily="@font/cb_inter_xbold" android:maxLines="1"
                 android:textColor="#FFFFFF" android:format24Hour="mm" android:format12Hour="mm"
                 android:shadowColor="#80000000" android:shadowDy="2" android:shadowRadius="6"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="400sp" android:autoSizeStepGranularity="1sp" />
@@ -22,7 +22,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="182" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="290" />
             <TextClock android:id="@+id/cbHour" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="226"
-                android:gravity="end|top" android:includeFontPadding="false" android:fontFamily="@font/cb_inter_semibold" android:maxLines="1"
+                android:gravity="end|top" android:includeFontPadding="false" android:fontFamily="@font/cb_inter_bold" android:maxLines="1"
                 android:textColor="#FFFFFF" android:format24Hour="HH" android:format12Hour="HH"
                 android:shadowColor="#80000000" android:shadowDy="2" android:shadowRadius="6"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="300sp" android:autoSizeStepGranularity="1sp" />
