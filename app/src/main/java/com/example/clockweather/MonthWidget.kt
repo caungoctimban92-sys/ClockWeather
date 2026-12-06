@@ -21,7 +21,7 @@ import java.util.Calendar
  * Widget "Lịch Tháng": kính trong suốt, dựng bằng view thật (chữ + khung co giãn) nên luôn khớp khung widget,
  * không bị phóng to hay cắt dù launcher báo kích thước lệch.
  * Bố cục theo kích thước: rộng = ô ngày + lịch tháng; vừa = lịch tháng; nhỏ = ô ngày.
- * Android 12+: gửi cả 3 bố cục, hệ thống tự chọn theo khung thật. Máy cũ: chọn theo kích thước launcher báo.
+ * Chọn bố cục theo kích thước launcher báo (onAppWidgetOptionsChanged), bố cục bằng view thật nên luôn lấp đầy khung.
  */
 class MonthWidget : AppWidgetProvider() {
 
@@ -72,7 +72,7 @@ class MonthWidget : AppWidgetProvider() {
             try { mgr.updateAppWidget(id, build(ctx, mgr, id)) } catch (e: Throwable) { }
         }
 
-        // máy cũ (dưới Android 12): theo kích thước tối thiểu launcher báo (4 ô ≈ 250dp, 3 ô ≈ 180dp)
+        // theo kích thước launcher báo (máy dọc: rộng nhỏ nhất × cao lớn nhất): 4 ô ≥ 250dp, 3 ô ≥ 180dp, 2 ô nhỏ hơn
         fun modeFor(wDp: Int, hDp: Int) = when {
             wDp >= 250 && hDp >= 100 -> MODE_FULL
             wDp >= 180 && hDp >= 100 -> MODE_MONTH
@@ -81,15 +81,8 @@ class MonthWidget : AppWidgetProvider() {
 
         fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val off = Prefs.i(ctx, "mw_off_$id", 0)
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                // hệ thống chọn bố cục lớn nhất vừa với khung thật
-                // mốc theo kích thước thật (đo trên máy, giống Widget Pro): 4 cột ≈ 350–390dp → đầy đủ,
-                // 3 cột ≈ 260–290dp → chỉ lịch tháng, 2 cột ≈ 170–200dp → chỉ ô ngày
-                return RemoteViews(mapOf(
-                    android.util.SizeF(100f, 100f) to views(ctx, MODE_DAY, off, id),
-                    android.util.SizeF(230f, 100f) to views(ctx, MODE_MONTH, off, id),
-                    android.util.SizeF(320f, 100f) to views(ctx, MODE_FULL, off, id)))
-            }
+            // Một bố cục duy nhất, co giãn theo khung thật (match_parent). Không dùng bộ chọn bố cục theo kích thước
+            // của Android 12 vì launcher vivo xử lý sai (nội dung bị co vào một góc). Chọn bố cục theo kích thước launcher báo.
             val o = mgr.getAppWidgetOptions(id)
             val land = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             val w = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320)
