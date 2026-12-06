@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút tròn kính prev (co giãn theo chiều cao dải tiêu đề, mũi tên luôn ở giữa) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><size android:width="64dp" android:height="64dp" />
+        <gradient android:angle="270" android:startColor="#45FFFFFF" android:endColor="#1AFFFFFF" />
+        <stroke android:width="2dp" android:color="#8CFFFFFF" /></shape></item>
+    <item><vector android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+        <path android:pathData="M37,20 L25,32 L37,44" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </vector></item>
+</layer-list>
