@@ -136,6 +136,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddMonth).setOnClickListener { addWidgetShortcut(MonthWidget::class.java) }
         findViewById<Button>(R.id.btnAddMonthGrid).setOnClickListener { addWidgetShortcut(MonthGridWidget::class.java) }
         findViewById<Button>(R.id.btnAddDayCard).setOnClickListener { addWidgetShortcut(DayCardWidget::class.java) }
+        findViewById<Button>(R.id.btnAddBattery).setOnClickListener {
+            // chưa có quyền Bluetooth thì xin trước, xin xong mới mở hộp thoại thêm widget (tránh 2 hộp thoại chồng nhau)
+            if (!BatteryWidget.btAllowed(this) && Build.VERSION.SDK_INT >= 31) { addBatAfterPerm = true; askBt.launch(Manifest.permission.BLUETOOTH_CONNECT) }
+            else addWidgetShortcut(BatteryWidget::class.java)
+        }
+        findViewById<Button>(R.id.btnBatPerm).setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 31) askBt.launch(Manifest.permission.BLUETOOTH_CONNECT)
+        }
         findViewById<Button>(R.id.btnArtOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 2) 0 else 2) }
         setupQrColors()
         setupArtOptions()
@@ -266,7 +274,22 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
     }
+
+    /** Thẻ "Pin thiết bị": xem trước, số widget đang dùng, nút xin quyền Bluetooth. */
+    private fun renderBattery(retry: Int = 0) {
+        fitPreview(findViewById(R.id.batPrev), 340, 124, retry, { renderBattery(it) }) { BatteryWidget.preview(this) }
+        findViewById<TextView>(R.id.tvBatUsing).text = "Đang dùng: ${BatteryWidget.ids(this).size}"
+        findViewById<View>(R.id.btnBatPerm).visibility = if (BatteryWidget.btAllowed(this)) View.GONE else View.VISIBLE
+    }
+
+    private val askBt = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) Toast.makeText(this, "Chưa cho phép: widget chỉ hiện pin điện thoại", Toast.LENGTH_SHORT).show()
+        BatteryWidget.updateAll(this); renderBattery()
+        if (addBatAfterPerm) { addBatAfterPerm = false; addWidgetShortcut(BatteryWidget::class.java) }
+    }
+    private var addBatAfterPerm = false
 
     /** Xem trước widget Lịch Tháng ở 3 kích thước (rộng / vừa / nhỏ). */
     private fun renderMonthPreviews(retry: Int = 0) {
@@ -279,8 +302,8 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 3 nút chia đều bề ngang, luôn hiện đủ
-        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng")
+        // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút chia đều bề ngang, luôn hiện đủ
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
@@ -292,7 +315,7 @@ class MainActivity : AppCompatActivity() {
                     setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
                     // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -316,6 +339,7 @@ class MainActivity : AppCompatActivity() {
         MonthWidget::class.java -> "Lịch Tháng (4x3)"
         MonthGridWidget::class.java -> "Lịch Tháng gọn (3x2)"
         DayCardWidget::class.java -> "Ngày Hôm Nay (2x2)"
+        BatteryWidget::class.java -> "Pin thiết bị (2x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
         else -> "Đồng hồ (4x3)"
     }
@@ -401,6 +425,8 @@ class MainActivity : AppCompatActivity() {
         clearOldAlarms()
         clockTools.resume()
         permPane.refresh()
+        if (widgetSel == 3) try { renderBattery() } catch (e: Throwable) { }
+        try { BatteryWidget.updateAll(this) } catch (e: Throwable) { }
         try { updatePane.resume() } catch (e: Throwable) { }
         refreshAll()
         if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
@@ -658,10 +684,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secMonthW)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secMonthW, R.id.secBattery)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

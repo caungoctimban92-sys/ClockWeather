@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Pin thiết bị: khung kính mờ bo tròn, viền sáng + vệt sáng góc -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><corners android:radius="24dp" />
+        <gradient android:angle="270" android:startColor="#38FFFFFF" android:centerColor="#1AFFFFFF" android:endColor="#24FFFFFF" />
+        <stroke android:width="1.3dp" android:color="#B3FFFFFF" /></shape></item>
+    <item android:left="1.3dp" android:top="1.3dp" android:right="1.3dp" android:bottom="1.3dp">
+        <shape android:shape="rectangle"><corners android:radius="23dp" /><stroke android:width="3dp" android:color="#14FFFFFF" /></shape></item>
+    <item android:width="44dp" android:height="44dp" android:gravity="top|start" android:drawable="@drawable/mw_glint" />
+</layer-list>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Pin thiết bị: tối đa 4 vòng pin. Hàng 1 có 4 ô, hàng 2 có 2 ô; app tự xếp 1 hàng hoặc 2 hàng theo kích thước widget -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/btRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bt_glass" android:padding="7dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/btRow0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+<ImageView android:id="@+id/btS0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/btS1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/btS2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/btS3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" />
+</LinearLayout>
+<LinearLayout android:id="@+id/btRow1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:visibility="gone">
+<ImageView android:id="@+id/btS4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/btS5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" />
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>

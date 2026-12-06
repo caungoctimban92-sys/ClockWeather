@@ -250,6 +250,22 @@
 <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddDayCard" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="10dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Ngày Hôm Nay" />
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Các widget có kích thước cố định. Bấm ‹ › để xem tháng khác, bấm tên tháng để về tháng này, bấm chỗ khác để mở app." android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
 </LinearLayout>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:id="@+id/hdrBattery" android:text="Pin" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" android:visibility="gone" />
+<LinearLayout android:id="@+id/secBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pin thiết bị" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Vòng pin kiểu iOS cho điện thoại, tai nghe, đồng hồ, loa…\nMặc định 2x2, kéo giãn từ 1x1 đến 4x2" android:textColor="#A6FFFFFF" android:textSize="14sp" android:lineSpacingExtra="2dp" />
+</LinearLayout>
+<TextView android:id="@+id/tvBatUsing" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:background="@drawable/bat_pill" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:text="Đang dùng: 0" android:textColor="#8FA8FF" android:textSize="14sp" android:textStyle="bold" />
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bat_prev_bg" android:padding="16dp">
+<FrameLayout android:id="@+id/batPrev" android:layout_width="match_parent" android:layout_height="120dp" />
+</FrameLayout>
+<androidx.appcompat.widget.AppCompatButton android:id="@+id/btnBatPerm" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Cho phép đọc pin tai nghe, đồng hồ (Bluetooth)" android:visibility="gone" />
+<androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddBattery" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Pin thiết bị" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Điện thoại luôn hiện. Tai nghe, đồng hồ, loa Bluetooth tự hiện khi đang kết nối (tối đa 4 vòng). Một số thiết bị không báo pin cho điện thoại sẽ hiện --. Vòng xanh ≥ 50%, vàng 20–49%, đỏ dưới 20%." android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
+</LinearLayout>
                 </LinearLayout>
             </ScrollView>
         </FrameLayout>
