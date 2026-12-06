@@ -230,7 +230,7 @@ class MainActivity : AppCompatActivity() {
                         fill(); renderQrPreview(); QrWidget.updateAll(this@MainActivity)
                     }
                 }
-                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * d).toInt() })
+                row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i < names.size - 1) marginEnd = (8 * d).toInt() })
             }
         }
         fill(); renderQrPreview()
@@ -277,22 +277,25 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        val names = listOf("Widget Đồng Hồ", "Widget Mã QR", "Widget Lịch Tháng")
+        // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 3 nút chia đều bề ngang, luôn hiện đủ
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
             names.forEachIndexed { i, n ->
                 val tv = TextView(this).apply {
                     text = n; setTextColor(Color.WHITE); textSize = 14f
-                    gravity = android.view.Gravity.CENTER
+                    gravity = android.view.Gravity.CENTER; maxLines = 1
                     if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
-                    setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
+                    setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
+                    // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
+                    androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
                     setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
                 if (i == widgetSel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
-                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * d).toInt() })
+                row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i < names.size - 1) marginEnd = (8 * d).toInt() })
             }
         }
         show()
