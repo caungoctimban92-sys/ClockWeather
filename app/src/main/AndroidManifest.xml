@@ -85,5 +85,25 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/month_widget_info" />
         </receiver>
+        <receiver android:name=".MonthGridWidget" android:exported="true" android:label="Lịch Tháng gọn">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/month_grid_widget_info" />
+        </receiver>
+        <receiver android:name=".DayCardWidget" android:exported="true" android:label="Ngày Hôm Nay">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/day_widget_info" />
+        </receiver>
     </application>
 </manifest>

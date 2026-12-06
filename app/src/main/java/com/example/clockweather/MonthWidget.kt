@@ -23,13 +23,15 @@ import java.util.Calendar
  * Bố cục theo kích thước: rộng = ô ngày + lịch tháng; vừa = lịch tháng; nhỏ = ô ngày.
  * Chọn bố cục theo kích thước launcher báo (onAppWidgetOptionsChanged), bố cục bằng view thật nên luôn lấp đầy khung.
  */
-class MonthWidget : AppWidgetProvider() {
+open class MonthWidget : AppWidgetProvider() {
+    /** Mỗi widget một giao diện cố định: Lịch Tháng (đầy đủ), Lịch Tháng gọn, Ngày Hôm Nay. */
+    open val mode: Int = MODE_FULL
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        for (id in ids) push(ctx, mgr, id)
+        for (id in ids) push(ctx, mgr, id, mode, javaClass)
     }
 
-    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle) = push(ctx, mgr, id)
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle) = push(ctx, mgr, id, mode, javaClass)
 
     override fun onDeleted(ctx: Context, ids: IntArray) {
         val e = Prefs.sp(ctx).edit(); for (id in ids) e.remove("mw_off_$id"); e.apply()
@@ -43,13 +45,13 @@ class MonthWidget : AppWidgetProvider() {
                 val k = "mw_off_$id"
                 val off = when (intent.action) { ACT_PREV -> Prefs.i(ctx, k, 0) - 1; ACT_NEXT -> Prefs.i(ctx, k, 0) + 1; else -> 0 }
                 Prefs.sp(ctx).edit().putInt(k, off).apply()
-                push(ctx, AppWidgetManager.getInstance(ctx), id)
+                push(ctx, AppWidgetManager.getInstance(ctx), id, mode, javaClass)
             }
             Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_BOOT_COMPLETED -> {
                 val mgr = AppWidgetManager.getInstance(ctx)
-                val ids = mgr.getAppWidgetIds(ComponentName(ctx, MonthWidget::class.java))
+                val ids = mgr.getAppWidgetIds(ComponentName(ctx, javaClass))
                 val e = Prefs.sp(ctx).edit(); for (i in ids) e.remove("mw_off_$i"); e.apply()
-                updateAll(ctx)
+                for (i in ids) push(ctx, mgr, i, mode, javaClass)
             }
         }
     }
@@ -63,13 +65,16 @@ class MonthWidget : AppWidgetProvider() {
         const val MODE_MONTH = 1
         const val MODE_DAY = 2
 
+        private val KINDS: List<Pair<Class<out MonthWidget>, Int>> = listOf(
+            MonthWidget::class.java to MODE_FULL, MonthGridWidget::class.java to MODE_MONTH, DayCardWidget::class.java to MODE_DAY)
+
         fun updateAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
-            for (id in mgr.getAppWidgetIds(ComponentName(ctx, MonthWidget::class.java))) push(ctx, mgr, id)
+            for ((cls, m) in KINDS) for (id in mgr.getAppWidgetIds(ComponentName(ctx, cls))) push(ctx, mgr, id, m, cls)
         }
 
-        private fun push(ctx: Context, mgr: AppWidgetManager, id: Int) {
-            try { mgr.updateAppWidget(id, build(ctx, mgr, id)) } catch (e: Throwable) { }
+        private fun push(ctx: Context, mgr: AppWidgetManager, id: Int, mode: Int, cls: Class<out MonthWidget>) {
+            try { mgr.updateAppWidget(id, views(ctx, mode, Prefs.i(ctx, "mw_off_$id", 0), id, cls)) } catch (e: Throwable) { }
         }
 
         // theo kích thước launcher báo (máy dọc: rộng nhỏ nhất × cao lớn nhất): 4 ô ≥ 250dp, 3 ô ≥ 180dp, 2 ô nhỏ hơn
@@ -79,21 +84,16 @@ class MonthWidget : AppWidgetProvider() {
             else -> MODE_DAY
         }
 
-        fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
-            val off = Prefs.i(ctx, "mw_off_$id", 0)
-            // giao diện cố định: luôn là bản đầy đủ (ô ngày hôm nay + lịch tháng)
-            return views(ctx, MODE_FULL, off, id)
-        }
 
         /** Bản xem trong app theo kích thước (dp). */
-        fun preview(ctx: Context, wDp: Int, hDp: Int): RemoteViews = views(ctx, MODE_FULL, 0, -1)
+        fun preview(ctx: Context, mode: Int): RemoteViews = views(ctx, mode, 0, -1, MonthWidget::class.java)
 
         private val DOW = arrayOf("CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY")
         private val RED = Color.rgb(255, 107, 107)
         private val YEL = Color.rgb(255, 213, 79)
 
         /** id < 0 = bản xem trước trong app (không gắn nút bấm). */
-        fun views(ctx: Context, mode: Int, offset: Int, id: Int): RemoteViews {
+        fun views(ctx: Context, mode: Int, offset: Int, id: Int, cls: Class<out MonthWidget>): RemoteViews {
             val layout = when (mode) { MODE_FULL -> R.layout.widget_month_full; MODE_MONTH -> R.layout.widget_month_grid; else -> R.layout.widget_month_day }
             val rv = RemoteViews(ctx.packageName, layout)
             val today = Calendar.getInstance()
@@ -104,7 +104,7 @@ class MonthWidget : AppWidgetProvider() {
                 val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 fun act(a: String, rq: Int) = PendingIntent.getBroadcast(ctx, id * 10 + rq,
-                    Intent(ctx, MonthWidget::class.java).setAction(a).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+                    Intent(ctx, cls).setAction(a).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 rv.setOnClickPendingIntent(R.id.mwRoot, open)
                 if (mode != MODE_MONTH) rv.setOnClickPendingIntent(R.id.mwPanel, open)
@@ -196,3 +196,9 @@ class MonthWidget : AppWidgetProvider() {
         }
     }
 }
+
+/** Widget Lịch Tháng gọn (3x2): chỉ lịch tháng. */
+class MonthGridWidget : MonthWidget() { override val mode = MODE_MONTH }
+
+/** Widget Ngày Hôm Nay (2x2): chỉ ô ngày hôm nay. */
+class DayCardWidget : MonthWidget() { override val mode = MODE_DAY }

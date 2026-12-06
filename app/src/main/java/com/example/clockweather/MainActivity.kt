@@ -134,6 +134,8 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddMonth).setOnClickListener { addWidgetShortcut(MonthWidget::class.java) }
+        findViewById<Button>(R.id.btnAddMonthGrid).setOnClickListener { addWidgetShortcut(MonthGridWidget::class.java) }
+        findViewById<Button>(R.id.btnAddDayCard).setOnClickListener { addWidgetShortcut(DayCardWidget::class.java) }
         findViewById<Button>(R.id.btnArtOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 2) 0 else 2) }
         setupQrColors()
         setupArtOptions()
@@ -268,7 +270,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Xem trước widget Lịch Tháng ở 3 kích thước (rộng / vừa / nhỏ). */
     private fun renderMonthPreviews(retry: Int = 0) {
-        fitPreview(findViewById(R.id.monthPrevFull), 340, 170, retry, { renderMonthPreviews(it) }) { MonthWidget.preview(this, 340, 170) }
+        fitPreview(findViewById(R.id.monthPrevFull), 340, 170, retry, { renderMonthPreviews(it) }) { MonthWidget.preview(this, MonthWidget.MODE_FULL) }
+        fitPreview(findViewById(R.id.monthPrevGrid), 250, 170, retry, { }) { MonthWidget.preview(this, MonthWidget.MODE_MONTH) }
+        fitPreview(findViewById(R.id.monthPrevDay), 160, 170, retry, { }) { MonthWidget.preview(this, MonthWidget.MODE_DAY) }
     }
 
     /** Hàng nút chọn widget ở đầu tab Widget: chọn nút nào thì hiện thẻ của widget đó bên dưới. */
@@ -614,7 +618,7 @@ class MainActivity : AppCompatActivity() {
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secMonthW)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
