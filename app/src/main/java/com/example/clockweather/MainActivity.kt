@@ -277,10 +277,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
     }
 
-    /** Thẻ "Pin thiết bị": xem trước, số widget đang dùng, nút xin quyền Bluetooth. */
+    /** Thẻ "Pin thiết bị": xem trước, nút xin quyền Bluetooth. */
     private fun renderBattery(retry: Int = 0) {
         fitPreview(findViewById(R.id.batPrev), 340, 124, retry, { renderBattery(it) }) { BatteryWidget.preview(this) }
-        findViewById<TextView>(R.id.tvBatUsing).text = "Đang dùng: ${BatteryWidget.ids(this).size}"
         findViewById<View>(R.id.btnBatPerm).visibility = if (BatteryWidget.btAllowed(this)) View.GONE else View.VISIBLE
     }
 
