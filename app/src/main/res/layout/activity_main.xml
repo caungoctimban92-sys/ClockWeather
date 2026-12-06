@@ -237,6 +237,12 @@
 </LinearLayout>
 </LinearLayout>
 </LinearLayout>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:id="@+id/hdrCombo" android:text="Lịch Tổng Hợp" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" />
+<LinearLayout android:id="@+id/secCombo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật, tỷ lệ 4x4, nền trong suốt)" android:textColor="#B2EBF2" />
+<FrameLayout android:id="@+id/comboPrev" android:layout_width="match_parent" android:layout_height="260dp" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginTop="6dp" />
+<androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddCombo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="10dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Lịch Tổng Hợp vào màn hình" />
+</LinearLayout>
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:id="@+id/hdrMonthW" android:text="Lịch Tháng" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" android:visibility="gone" />
 <LinearLayout android:id="@+id/secMonthW" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#B2EBF2" android:textStyle="bold" android:text="1. Lịch Tháng (4x3, kéo được về 4x2): ngày hôm nay + lịch tháng" />

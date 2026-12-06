@@ -69,6 +69,7 @@ class ClockWidget : AppWidgetProvider() {
                 try { mgr.updateAppWidget(id, build(ctx, w, h)) } catch (e: Throwable) { }
             }
             try { ArtWidget.updateAll(ctx) } catch (e: Throwable) { }
+            try { ComboWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
         fun build(ctx: Context, wDp: Int = 300, hDp: Int = 220): RemoteViews {
