@@ -180,7 +180,7 @@ class ComboWidget : AppWidgetProvider() {
                     val isToday = inMonth && d == todayD && y == todayY
                     var col1 = if (inMonth) WHITE else 0x6EFFFFFF
                     if (col == 6 && inMonth) col1 = RED
-                    val dy = top + rh * 0.40f
+                    val dy = top + rh * 0.37f
                     if (isToday) {
                         p.color = RED; p.style = Paint.Style.FILL
                         c.drawCircle(cx, dy, 27f * fs, p); col1 = WHITE
@@ -188,8 +188,8 @@ class ComboWidget : AppWidgetProvider() {
                     center(d.toString(), cx, dy, 33f * fs, fBold, col1)
                     val l = LunarCalendar.convert(d, m + 1, y)
                     val lt = if (l.day == 1) "${l.day}/${l.month}" else l.day.toString()
-                    val lc = if (l.day == 1 || l.day == 15) YEL else if (inMonth) 0x96FFFFFF.toInt() else 0x46FFFFFF
-                    center(lt, cx, top + rh * 0.83f, 19f * fs, fMed, lc)
+                    val lc = if (l.day == 1 || l.day == 15) YEL else if (inMonth) 0xDCFFFFFF.toInt() else 0x5AFFFFFF
+                    center(lt, cx, top + rh * 0.80f, 23f * fs, fSemi, lc)
                     cell.add(Calendar.DAY_OF_MONTH, 1)
                 }
             }
