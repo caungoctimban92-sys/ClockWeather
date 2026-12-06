@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lịch Tháng Kính – bố cục rộng. Tỷ lệ 36/64 và 17/83 khớp MonthWidget.LEFT_FRAC / HEAD_FRAC -->
+<!-- Lịch Tháng – bố cục rộng. Tỷ lệ 36/64 và 17/83 khớp MonthWidget.LEFT_FRAC / HEAD_FRAC -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/mwImg" android:layout_width="match_parent" android:layout_height="match_parent"

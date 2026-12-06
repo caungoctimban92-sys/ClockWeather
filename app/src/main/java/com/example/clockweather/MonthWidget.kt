@@ -12,7 +12,7 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 /**
- * Widget "Lịch Tháng Kính": thẻ kính lỏng trong suốt, tự đổi bố cục theo kích thước:
+ * Widget "Lịch Tháng": thẻ kính lỏng trong suốt, tự đổi bố cục theo kích thước:
  *  - rộng (≥ 250dp): ô ngày hôm nay bên trái + lịch tháng bên phải
  *  - vừa (≥ 160dp):   chỉ lịch tháng
  *  - nhỏ:             chỉ ô ngày hôm nay

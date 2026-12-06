@@ -75,7 +75,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/art_widget_info" />
         </receiver>
-        <receiver android:name=".MonthWidget" android:exported="true" android:label="Lịch Tháng Kính">
+        <receiver android:name=".MonthWidget" android:exported="true" android:label="Lịch Tháng">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
