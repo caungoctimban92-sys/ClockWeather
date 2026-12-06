@@ -239,8 +239,8 @@
 </LinearLayout>
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:id="@+id/hdrMonthW" android:text="Lịch Tháng Kính" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" android:visibility="gone" />
 <LinearLayout android:id="@+id/secMonthW" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật, tỷ lệ 4x2)" android:textColor="#B2EBF2" />
-<FrameLayout android:id="@+id/monthPrevFull" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật, tỷ lệ 4x3)" android:textColor="#B2EBF2" />
+<FrameLayout android:id="@+id/monthPrevFull" android:layout_width="match_parent" android:layout_height="230dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kéo nhỏ widget lại sẽ tự đổi bố cục" android:textColor="#B2EBF2" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:baselineAligned="false">
 <FrameLayout android:id="@+id/monthPrevGrid" android:layout_width="0dp" android:layout_weight="60" android:layout_height="120dp" android:layout_marginEnd="10dp" />
