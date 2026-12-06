@@ -306,35 +306,78 @@ class MainActivity : AppCompatActivity() {
     private var pausedAt = 0L
 
     /** Lối tắt thêm widget: thử yêu cầu hệ thống; nếu máy (vd. vivo) không hiện hộp thoại thì hiện hướng dẫn + nút mở màn hình chính. */
+    private val ACT_PINNED = "com.example.clockweather.WIDGET_PINNED"
+    private var pinOk = false
+    private var pinReceiver: android.content.BroadcastReceiver? = null
+
+    /** Tên + cỡ widget để hiện trong hướng dẫn. */
+    private fun widgetLabel(cls: Class<*>): String = when (cls) {
+        ArtWidget::class.java -> "Sơn Thủy Widget (4x3)"
+        MonthWidget::class.java -> "Lịch Tháng (4x3)"
+        MonthGridWidget::class.java -> "Lịch Tháng gọn (3x2)"
+        DayCardWidget::class.java -> "Ngày Hôm Nay (2x2)"
+        QrWidget::class.java -> "Mã QR (4x2)"
+        else -> "Đồng hồ (4x3)"
+    }
+
     private fun addWidgetShortcut(cls: Class<*>? = null) {
+        val target = cls ?: (if (widgetSel == 1) QrWidget::class.java else ClockWidget::class.java)
         val mgr = AppWidgetManager.getInstance(this)
-        val start = System.currentTimeMillis()
+        pinOk = false
         var requested = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
                 if (mgr.isRequestPinAppWidgetSupported) {
-                    requested = mgr.requestPinAppWidget(ComponentName(this, cls ?: (if (widgetSel == 1) QrWidget::class.java else ClockWidget::class.java)), null, null)
+                    // nhận báo khi launcher thêm xong
+                    if (pinReceiver == null) {
+                        pinReceiver = object : android.content.BroadcastReceiver() {
+                            override fun onReceive(c: android.content.Context, i: Intent) {
+                                pinOk = true
+                                Toast.makeText(c, "Đã thêm widget ra màn hình chính", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        ContextCompat.registerReceiver(this, pinReceiver, android.content.IntentFilter(ACT_PINNED), ContextCompat.RECEIVER_NOT_EXPORTED)
+                    }
+                    val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                        (if (Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+                    val cb = android.app.PendingIntent.getBroadcast(this, 7701, Intent(ACT_PINNED).setPackage(packageName), flags)
+                    requested = mgr.requestPinAppWidget(ComponentName(this, target), null, cb)
                 }
             } catch (e: Exception) { requested = false }
         }
-        if (!requested) { showWidgetGuide(); return }
-        // một số launcher báo hỗ trợ nhưng không hiện gì → nếu app không bị che sau 1,5 giây thì hiện hướng dẫn
+        if (!requested) { showWidgetGuide(target, false); return }
+        Toast.makeText(this, "Đang mở hộp thoại thêm widget…", Toast.LENGTH_SHORT).show()
+        // vivo/Oppo… thường báo "đã gửi" nhưng chặn im lặng (thiếu quyền lối tắt màn hình chính).
+        // Nếu sau 2,5 giây chưa thêm được và app vẫn đang ở trước (không có hộp thoại nào che) → hiện hướng dẫn.
         handler.postDelayed({
-            if (pausedAt < start && !isFinishing) showWidgetGuide()
-        }, 1500)
+            if (!pinOk && !isFinishing && hasWindowFocus()) showWidgetGuide(target, true)
+        }, 2500)
     }
 
-    private fun showWidgetGuide() {
+    override fun onDestroy() {
+        pinReceiver?.let { try { unregisterReceiver(it) } catch (e: Exception) { } }
+        pinReceiver = null
+        super.onDestroy()
+    }
+
+    private fun showWidgetGuide(cls: Class<*>, blocked: Boolean) {
+        val head = if (blocked)
+            "Máy chưa cho app tự thêm widget. Trên vivo/Oppo/Xiaomi hãy bật quyền \"Lối tắt trên màn hình chính\" (Cài đặt → Ứng dụng → Đồng hồ Thời tiết → Quyền) rồi bấm thêm lại, hoặc thêm thủ công:\n\n"
+        else "Máy của bạn không hỗ trợ thêm tự động. Làm thủ công:\n\n"
         AlertDialog.Builder(this)
             .setTitle("Thêm widget ra màn hình chính")
-            .setMessage("Máy của bạn không cho thêm tự động. Làm thủ công:\n\n" +
+            .setMessage(head +
                 "1. Bấm \"Về màn hình chính\" bên dưới.\n" +
                 "2. Nhấn giữ vùng trống (hoặc chụm hai ngón tay) trên màn hình chính.\n" +
                 "3. Chọn \"Widget\" (vivo: \"Tiện ích\" / \"Công cụ\").\n" +
-                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget (đồng hồ 4x3, Sơn Thủy Widget 4x3, mã QR 4x2) rồi kéo thả ra màn hình.\n\n" +
-                "Nếu không thấy trong danh sách: Cài đặt → Ứng dụng → Đồng hồ Thời tiết → cho phép hiển thị trên màn hình chính.")
+                "4. Tìm \"Đồng hồ Thời tiết\", nhấn giữ widget \"${widgetLabel(cls)}\" rồi kéo thả ra màn hình.")
             .setPositiveButton("Về màn hình chính") { _, _ ->
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            .setNeutralButton("Mở quyền") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                } catch (e: Exception) { }
             }
             .setNegativeButton("Đóng", null)
             .show()
