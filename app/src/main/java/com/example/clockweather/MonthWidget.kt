@@ -73,8 +73,9 @@ class MonthWidget : AppWidgetProvider() {
         }
 
         fun modeFor(wDp: Int, hDp: Int) = when {
-            wDp >= 250 && hDp >= 120 -> MODE_FULL
-            wDp >= 160 && hDp >= 120 -> MODE_MONTH
+            // ngưỡng theo ô lưới màn hình chính: 4 cột ≈ 250–330dp, 3 cột ≈ 180–250dp, 2 cột < 180dp; 2 hàng ≈ 100–150dp
+            wDp >= 250 && hDp >= 100 -> MODE_FULL
+            wDp >= 180 && hDp >= 100 -> MODE_MONTH
             else -> MODE_DAY
         }
 
