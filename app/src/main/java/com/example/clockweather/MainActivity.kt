@@ -135,7 +135,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
         findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
-            val box = findViewById<LinearLayout>(R.id.llComboOpts)
+            val box = findViewById<LinearLayout>(R.id.llComboWrap)
             val open = box.visibility != View.VISIBLE
             box.visibility = if (open) View.VISIBLE else View.GONE
             (it as Button).text = if (open) "Tùy chỉnh • Lịch Tổng Hợp  ▴" else "Tùy chỉnh • Lịch Tổng Hợp  ▾"
