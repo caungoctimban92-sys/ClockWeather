@@ -69,7 +69,14 @@ class MonthWidget : AppWidgetProvider() {
         }
 
         private fun push(ctx: Context, mgr: AppWidgetManager, id: Int) {
-            try { mgr.updateAppWidget(id, build(ctx, mgr, id)) } catch (e: Throwable) { }
+            try { mgr.updateAppWidget(id, build(ctx, mgr, id)); return } catch (e: Throwable) { }
+            // dự phòng: nếu gói ảnh quá lớn với máy này thì gửi một ảnh duy nhất theo kích thước báo về
+            try {
+                val o = mgr.getAppWidgetOptions(id)
+                val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(100)
+                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 170).coerceAtLeast(90)
+                mgr.updateAppWidget(id, views(ctx, w, h, Prefs.i(ctx, "mw_off_$id", 0), id))
+            } catch (e: Throwable) { }
         }
 
         fun modeFor(wDp: Int, hDp: Int) = when {
@@ -81,10 +88,26 @@ class MonthWidget : AppWidgetProvider() {
 
         fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val o = mgr.getAppWidgetOptions(id)
+            val off = Prefs.i(ctx, "mw_off_$id", 0)
+            // Android 12+: launcher báo đúng từng kích thước thật (dọc/ngang) → mỗi kích thước một ảnh đúng tỷ lệ,
+            // hệ thống tự chọn bản khớp khung widget. Tránh lỗi ảnh bị phóng/cắt khi launcher báo kích thước lệch.
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                val sizes = try {
+                    @Suppress("DEPRECATION") o.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                } catch (e: Throwable) { null }
+                if (!sizes.isNullOrEmpty()) {
+                    val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
+                    for (sz in sizes.distinctBy { it.width.toInt() / 4 to it.height.toInt() / 4 }.take(2)) {
+                        val w = sz.width.toInt().coerceAtLeast(100); val h = sz.height.toInt().coerceAtLeast(90)
+                        map[sz] = views(ctx, w, h, off, id)
+                    }
+                    return RemoteViews(map)
+                }
+            }
             val land = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             val w = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(100)
             val h = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 170).coerceAtLeast(90)
-            return views(ctx, w, h, Prefs.i(ctx, "mw_off_$id", 0), id)
+            return views(ctx, w, h, off, id)
         }
 
         /** RemoteViews cho kích thước (dp) và độ lệch tháng; id < 0 = bản xem trước trong app (không gắn nút). */
@@ -120,7 +143,7 @@ class MonthWidget : AppWidgetProvider() {
         /** Ảnh widget (px) — giới hạn kích thước ảnh để không vượt bộ nhớ cho phép của widget. */
         fun render(ctx: Context, wDp: Int, hDp: Int, offset: Int, mode: Int = modeFor(wDp, hDp)): Bitmap {
             var dens = ctx.resources.displayMetrics.density
-            val maxPx = 1_400_000f
+            val maxPx = 340_000f
             if (wDp * hDp * dens * dens > maxPx) dens = kotlin.math.sqrt(maxPx / (wDp * hDp))
             val W = (wDp * dens).toInt().coerceAtLeast(1); val H = (hDp * dens).toInt().coerceAtLeast(1)
             val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
