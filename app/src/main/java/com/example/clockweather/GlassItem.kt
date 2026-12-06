@@ -89,7 +89,8 @@ object ThemedGlass {
 
     /** Hộp thoại nổi: cửa sổ trong suốt, thân hộp thoại là kính theo kiểu đang chọn (phủ tối nhẹ để chữ rõ). */
     fun dialog(dlg: android.app.Dialog, card: android.view.View) {
-        apply(card, 28f, 0x8C0E1530.toInt(), 12f)
+        // kiểu Clear không có lớp kính mờ phía sau → phủ gần kín để không nhìn xuyên thấy nội dung bên dưới
+        apply(card, 28f, if (GlassStyle.clear) 0xF0182448.toInt() else 0x8C0E1530.toInt(), 12f)
         dlg.window?.decorView?.viewTreeObserver?.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
         dlg.setOnShowListener { card.invalidate(); GlassBackdrop.invalidateAll() }
     }

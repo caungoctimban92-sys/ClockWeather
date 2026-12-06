@@ -86,7 +86,17 @@ class CalPane(private val a: MainActivity) {
     private fun moveDay(dir: Int) {
         val host = f<FrameLayout>(R.id.scrollDay); val sc = f<ScrollView>(R.id.scrollDayIn)
         val snap: android.graphics.Bitmap? = try {
-            if (sc.width > 0 && sc.height > 0) android.graphics.Bitmap.createBitmap(sc.width, sc.height, android.graphics.Bitmap.Config.ARGB_8888).also { sc.draw(android.graphics.Canvas(it)) } else null
+            if (sc.width > 0 && sc.height > 0) android.graphics.Bitmap.createBitmap(sc.width, sc.height, android.graphics.Bitmap.Config.ARGB_8888).also {
+                val cv = android.graphics.Canvas(it)
+                // kiểu Clear: các khung trong suốt → vẽ nền app vào ảnh chụp trước, để trang lật không nhìn xuyên thấy trang mới
+                if (GlassStyle.clear) try {
+                    val bg = a.findViewById<View>(R.id.appBg)
+                    val p1 = IntArray(2); val p2 = IntArray(2); sc.getLocationOnScreen(p1); bg.getLocationOnScreen(p2)
+                    cv.save(); cv.translate((p2[0] - p1[0]).toFloat(), (p2[1] - p1[1]).toFloat()); bg.draw(cv); cv.restore()
+                    cv.drawColor(Color.argb(10 * 255 / 100, 0, 0, 0))
+                } catch (e: Throwable) { }
+                sc.draw(cv)
+            } else null
         } catch (e: Throwable) { null }
         val c = Calendar.getInstance().apply { clear(); set(sy, sm, sd, 12, 0); add(Calendar.DAY_OF_MONTH, dir) }
         sy = c.get(Calendar.YEAR); sm = c.get(Calendar.MONTH); sd = c.get(Calendar.DAY_OF_MONTH)
