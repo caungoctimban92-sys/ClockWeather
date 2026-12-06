@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
+        setupCountdown()
         findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
             val box = findViewById<LinearLayout>(R.id.llComboWrap)
             val open = box.visibility != View.VISIBLE
@@ -355,6 +356,141 @@ class MainActivity : AppCompatActivity() {
         box.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
     }
 
+    // ---------- Đếm ngược sự kiện (dùng chung sự kiện với tab Lịch) ----------
+    private var cdLunar = false
+    private var cdD = 0; private var cdM = 0; private var cdY = 0
+
+    private fun setupCountdown() {
+        val now = Calendar.getInstance()
+        cdD = now.get(Calendar.DAY_OF_MONTH); cdM = now.get(Calendar.MONTH) + 1; cdY = now.get(Calendar.YEAR)
+        findViewById<Button>(R.id.btnCdOpts).setOnClickListener {
+            val box = findViewById<View>(R.id.llCdWrap)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (it as Button).text = if (open) "Tùy chỉnh • Đếm ngược  ▴" else "Tùy chỉnh • Đếm ngược  ▾"
+        }
+        findViewById<View>(R.id.tvCdSolar).setOnClickListener { setCdLunar(false) }
+        findViewById<View>(R.id.tvCdLunar).setOnClickListener { setCdLunar(true) }
+        findViewById<View>(R.id.tvCdDate).setOnClickListener { pickCdDate() }
+        Themes.applyGlass(findViewById(R.id.tvCdDate), true)
+        findViewById<Button>(R.id.btnCdAdd).setOnClickListener {
+            val et = findViewById<EditText>(R.id.etCdName)
+            val name = et.text.toString().trim()
+            if (name.isEmpty()) { Toast.makeText(this, "Nhập tên sự kiện trước nhé", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            val rep = cdLunar || findViewById<CheckBox>(R.id.cbCdRepeat).isChecked
+            MyEvents.add(this, MyEvent(System.currentTimeMillis(), name, cdLunar, cdD, cdM, cdY, rep, -1))
+            et.setText("")
+            Toast.makeText(this, "Đã thêm \"$name\"", Toast.LENGTH_SHORT).show()
+            renderCountdown(); try { calPane.refresh() } catch (e: Throwable) { }
+        }
+        findViewById<Button>(R.id.btnAddCd).setOnClickListener { addWidgetShortcut(CountdownWidget::class.java) }
+        findViewById<Button>(R.id.btnAddCdList).setOnClickListener { addWidgetShortcut(CountdownListWidget::class.java) }
+        // thêm nhanh ngày lễ: lưới 2 cột
+        val box = findViewById<LinearLayout>(R.id.llCdPresets)
+        val d = resources.displayMetrics.density
+        Countdown.PRESETS.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEachIndexed { k, (name, lunar, dm) ->
+                val tv = TextView(this).apply {
+                    text = if (lunar) "$name · ÂL" else name; setTextColor(Color.WHITE); textSize = 12.5f; gravity = android.view.Gravity.CENTER; maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding((6 * d).toInt(), (9 * d).toInt(), (6 * d).toInt(), (9 * d).toInt())
+                    setOnClickListener {
+                        val y = Calendar.getInstance().get(Calendar.YEAR)
+                        MyEvents.add(this@MainActivity, MyEvent(System.currentTimeMillis(), name, lunar, dm.first, dm.second, y, true, -1))
+                        Toast.makeText(this@MainActivity, "Đã thêm \"$name\"", Toast.LENGTH_SHORT).show()
+                        renderCountdown(); try { calPane.refresh() } catch (e: Throwable) { }
+                    }
+                }
+                Themes.applyGlass(tv, true)
+                row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (k == 0) marginEnd = (8 * d).toInt(); bottomMargin = (8 * d).toInt() })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            box.addView(row)
+        }
+        setCdLunar(false)
+    }
+
+    private fun setCdLunar(l: Boolean) {
+        val d = resources.displayMetrics.density
+        if (l != cdLunar) {
+            // đổi kiểu ngày: giữ đúng ngày hôm nay theo kiểu mới
+            val now = Calendar.getInstance()
+            if (l) { val lu = LunarCalendar.convert(now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.MONTH) + 1, now.get(Calendar.YEAR)); cdD = lu.day; cdM = lu.month }
+            else { cdD = now.get(Calendar.DAY_OF_MONTH); cdM = now.get(Calendar.MONTH) + 1 }
+            cdY = now.get(Calendar.YEAR)
+        }
+        cdLunar = l
+        for ((id, sel) in listOf(R.id.tvCdSolar to !l, R.id.tvCdLunar to l)) {
+            val tv = findViewById<TextView>(id)
+            Themes.applyGlass(tv, true)
+            tv.setTypeface(null, if (sel) Typeface.BOLD else Typeface.NORMAL)
+            if (sel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
+        }
+        findViewById<View>(R.id.cbCdRepeat).visibility = if (l) View.GONE else View.VISIBLE
+        updateCdDateLabel()
+    }
+
+    private fun updateCdDateLabel() {
+        findViewById<TextView>(R.id.tvCdDate).text =
+            if (cdLunar) "Ngày âm: $cdD/$cdM (lặp hằng năm)  · chạm để đổi"
+            else "Ngày dương: %02d/%02d/%04d  · chạm để đổi".format(cdD, cdM, cdY)
+    }
+
+    private fun pickCdDate() {
+        if (!cdLunar) {
+            android.app.DatePickerDialog(this, { _, y, m, dd -> cdY = y; cdM = m + 1; cdD = dd; updateCdDateLabel() }, cdY, cdM - 1, cdD).show()
+            return
+        }
+        val d = resources.displayMetrics.density
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; setPadding(0, (12 * d).toInt(), 0, 0) }
+        val npD = NumberPicker(this).apply { minValue = 1; maxValue = 30; value = cdD.coerceIn(1, 30) }
+        val npM = NumberPicker(this).apply { minValue = 1; maxValue = 12; value = cdM.coerceIn(1, 12); displayedValues = Array(12) { "Tháng ${it + 1}" } }
+        row.addView(npD); row.addView(View(this), LinearLayout.LayoutParams((24 * d).toInt(), 1)); row.addView(npM)
+        android.app.AlertDialog.Builder(this).setTitle("Chọn ngày âm lịch").setView(row)
+            .setPositiveButton("Chọn") { _, _ -> cdD = npD.value; cdM = npM.value; updateCdDateLabel() }
+            .setNegativeButton("Huỷ", null).show()
+    }
+
+    private fun renderCountdown(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.cdPrev), 340, 150, retry, { renderCountdown(it) }) { CountdownListWidget.views(this) } } catch (e: Throwable) { }
+        val box = findViewById<LinearLayout>(R.id.llCdEvents)
+        box.removeAllViews()
+        val d = resources.displayMetrics.density
+        val list = Countdown.upcoming(this)
+        if (list.isEmpty()) {
+            box.addView(TextView(this).apply {
+                text = "Chưa có sự kiện. Bấm \"Tùy chỉnh • Đếm ngược\" để thêm, hoặc thêm ở tab Lịch."
+                setTextColor(0xCCFFFFFF.toInt()); textSize = 13f; setPadding((4 * d).toInt(), (6 * d).toInt(), 0, (6 * d).toInt())
+            })
+            return
+        }
+        for (n in list) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.card_opt)
+                setPadding((14 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
+            }
+            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            col.addView(TextView(this).apply { text = n.ev.title; setTextColor(Color.WHITE); textSize = 15f; setTypeface(typeface, Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            col.addView(TextView(this).apply { text = Countdown.subtitle(n); setTextColor(0xCCFFFFFF.toInt()); textSize = 12f; maxLines = 1 })
+            row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(TextView(this).apply {
+                text = if (n.days == 0) "Hôm nay" else "${n.days} ngày"
+                setTextColor(Countdown.CYAN); textSize = 16f; setTypeface(typeface, Typeface.BOLD); setPadding((8 * d).toInt(), 0, (8 * d).toInt(), 0)
+            })
+            row.addView(TextView(this).apply {
+                text = "✕"; setTextColor(0xFFFF7A7A.toInt()); textSize = 18f; setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (4 * d).toInt())
+                setOnClickListener {
+                    android.app.AlertDialog.Builder(this@MainActivity).setMessage("Xoá sự kiện \"${n.ev.title}\"? (Sự kiện cũng mất khỏi tab Lịch)")
+                        .setPositiveButton("Xoá") { _, _ -> MyEvents.remove(this@MainActivity, n.ev.id); renderCountdown(); try { calPane.refresh() } catch (e: Throwable) { } }
+                        .setNegativeButton("Huỷ", null).show()
+                }
+            })
+            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * d).toInt() })
+        }
+    }
+
     private fun renderComboPreview(retry: Int = 0) {
         try { fitPreview(findViewById(R.id.comboPrev), 340, 333, retry, { renderComboPreview(it) }) { ComboWidget.render(this) } } catch (e: Throwable) { }
     }
@@ -368,6 +504,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && widgetFocus == 0) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
     }
 
     /** Thẻ "Pin thiết bị": xem trước, nút xin quyền Bluetooth. */
@@ -394,12 +531,18 @@ class MainActivity : AppCompatActivity() {
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút chia đều bề ngang, luôn hiện đủ
-        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin")
+        // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút một hàng, chia đều bề ngang
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
+            // lưới nút: 4 nút một hàng, nút mới tự xuống hàng dưới (mỗi nút luôn rộng 1/4)
+            var line: LinearLayout? = null
             names.forEachIndexed { i, n ->
+                if (i % 4 == 0) {
+                    line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    row.addView(line, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = (10 * d).toInt() })
+                }
                 val tv = TextView(this).apply {
                     text = n; setTextColor(Color.WHITE); textSize = 14f
                     gravity = android.view.Gravity.CENTER; maxLines = 1
@@ -407,13 +550,16 @@ class MainActivity : AppCompatActivity() {
                     setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
                     // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
                 if (i == widgetSel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
-                row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i < names.size - 1) marginEnd = (8 * d).toInt() })
+                line!!.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i % 4 != 3) marginEnd = (8 * d).toInt() })
             }
+            // hàng cuối chưa đủ 4 nút: thêm ô trống để các nút giữ đúng cỡ
+            val rest = (4 - names.size % 4) % 4
+            for (k in 0 until rest) line!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { if (k < rest - 1) marginEnd = (8 * d).toInt() })
         }
         show()
     }
@@ -433,6 +579,8 @@ class MainActivity : AppCompatActivity() {
         DayCardWidget::class.java -> "Ngày Hôm Nay (2x2)"
         BatteryWidget::class.java -> "Pin thiết bị (2x2)"
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
+        CountdownWidget::class.java -> "Đếm ngược (2x2)"
+        CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
         else -> "Đồng hồ (4x3)"
     }
@@ -508,6 +656,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntent(i: Intent?) {
         val t = i?.getIntExtra("tab", -1) ?: -1
+        val ws = i?.getIntExtra("wsel", -1) ?: -1
+        if (ws in 0..4) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown() } catch (e: Throwable) { } }
         if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
     }
 
@@ -784,10 +934,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secMonthW, R.id.secBattery)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secMonthW, R.id.secBattery, R.id.secCountdown)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnComboOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

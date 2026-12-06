@@ -36,6 +36,9 @@ object MyEvents {
                 .put("m", it.m).put("y", it.y).put("r", it.repeat).put("n", it.remind))
         }
         Prefs.sp(ctx).edit().putString(KEY, a.toString()).apply()
+        // sự kiện dùng chung: cập nhật widget Đếm ngược và Lịch Tháng
+        try { Countdown.updateAll(ctx) } catch (e: Throwable) { }
+        try { MonthWidget.updateAll(ctx) } catch (e: Throwable) { }
     }
 
     fun add(ctx: Context, e: MyEvent) = save(ctx, all(ctx) + e)

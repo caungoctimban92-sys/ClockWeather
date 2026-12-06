@@ -117,6 +117,26 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/day_widget_info" />
         </receiver>
+        <receiver android:name=".CountdownWidget" android:exported="true" android:label="Đếm ngược">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/countdown_widget_info" />
+        </receiver>
+        <receiver android:name=".CountdownListWidget" android:exported="true" android:label="Đếm ngược · danh sách">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/countdown_list_widget_info" />
+        </receiver>
         <receiver android:name=".BatteryWidget" android:exported="true" android:label="Pin thiết bị">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
