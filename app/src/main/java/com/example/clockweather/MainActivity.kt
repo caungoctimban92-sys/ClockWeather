@@ -397,6 +397,10 @@ class MainActivity : AppCompatActivity() {
                     setPadding((6 * d).toInt(), (9 * d).toInt(), (6 * d).toInt(), (9 * d).toInt())
                     setOnClickListener {
                         val y = Calendar.getInstance().get(Calendar.YEAR)
+                        // đã có rồi thì không thêm trùng
+                        if (MyEvents.all(this@MainActivity).any { it.title == name && it.lunar == lunar && it.d == dm.first && it.m == dm.second }) {
+                            Toast.makeText(this@MainActivity, "\"$name\" đã có trong danh sách", Toast.LENGTH_SHORT).show(); return@setOnClickListener
+                        }
                         MyEvents.add(this@MainActivity, MyEvent(System.currentTimeMillis(), name, lunar, dm.first, dm.second, y, true, -1))
                         Toast.makeText(this@MainActivity, "Đã thêm \"$name\"", Toast.LENGTH_SHORT).show()
                         renderCountdown(); try { calPane.refresh() } catch (e: Throwable) { }
