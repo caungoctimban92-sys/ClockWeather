@@ -41,6 +41,31 @@ class ComboWidget : AppWidgetProvider() {
     companion object {
         private const val DW = 1000f
         private const val DH = 980f
+        /** Bảng màu tùy chỉnh: 8 màu trơn (dùng được cho cả số phút) + 6 màu chuyển sắc (chữ thứ, số ngày). */
+        data class Swatch(val name: String, val top: Int, val bottom: Int)
+        val SWATCHES = listOf(
+            Swatch("Trắng", 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt()),
+            Swatch("Vàng", 0xFFFFD60A.toInt(), 0xFFFFD60A.toInt()),
+            Swatch("Cam", 0xFFFF9628.toInt(), 0xFFFF9628.toInt()),
+            Swatch("Hồng", 0xFFFF78BE.toInt(), 0xFFFF78BE.toInt()),
+            Swatch("Đỏ", 0xFFFF453A.toInt(), 0xFFFF453A.toInt()),
+            Swatch("Xanh ngọc", 0xFF64DCFF.toInt(), 0xFF64DCFF.toInt()),
+            Swatch("Xanh lá", 0xFF50DC78.toInt(), 0xFF50DC78.toInt()),
+            Swatch("Tím", 0xFFAF82FF.toInt(), 0xFFAF82FF.toInt()),
+            Swatch("Hoàng hôn", 0xFFFF9628.toInt(), 0xFFFF2DA0.toInt()),
+            Swatch("Hồng phấn", 0xFFFFFFFF.toInt(), 0xFFFF78BE.toInt()),
+            Swatch("Nắng vàng", 0xFFFFE65A.toInt(), 0xFFFF781E.toInt()),
+            Swatch("Đại dương", 0xFF64DCFF.toInt(), 0xFFAF6EFF.toInt()),
+            Swatch("Ngọn lửa", 0xFFFFD60A.toInt(), 0xFFFF3B30.toInt()),
+            Swatch("Kẹo ngọt", 0xFFFF9AD5.toInt(), 0xFF8A7BFF.toInt()),
+        )
+        const val SOLIDS = 8
+        const val K_MIN = "cb_col_min"; const val K_NAME = "cb_col_name"; const val K_DAY = "cb_col_day"
+        fun sw(ctx: Context, key: String, solidOnly: Boolean = false): Swatch {
+            val i = Prefs.i(ctx, key, 0).coerceIn(0, SWATCHES.size - 1)
+            return SWATCHES[if (solidOnly && i >= SOLIDS) 0 else i]
+        }
+
         private val THU = arrayOf("CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY")
 
         fun updateAll(ctx: Context) {
@@ -54,6 +79,7 @@ class ComboWidget : AppWidgetProvider() {
         fun render(ctx: Context): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_combo)
             try { v.setImageViewBitmap(R.id.cbBg, background(ctx)) } catch (e: Throwable) { }
+            v.setTextColor(R.id.cbMin, sw(ctx, K_MIN, true).top)
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             v.setOnClickPendingIntent(R.id.cbRoot, PendingIntent.getActivity(ctx, 79,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl))
@@ -114,7 +140,13 @@ class ComboWidget : AppWidgetProvider() {
             c.drawRoundRect(RectF(537f, 95f, 543f, 348f), 3f, 3f, p)
 
             // ---- thứ trong tuần, in hoa đậm
-            text(THU[now.get(Calendar.DAY_OF_WEEK) - 1], 965f, 430f, 74f, fMon, WHITE, Paint.Align.RIGHT)
+            run {
+                val n = sw(ctx, K_NAME)
+                p.typeface = fMon; p.textSize = 74f
+                if (n.top != n.bottom) p.shader = LinearGradient(0f, 430f - 74f * 0.72f, 0f, 430f, n.top, n.bottom, Shader.TileMode.CLAMP)
+                text(THU[now.get(Calendar.DAY_OF_WEEK) - 1], 965f, 430f, 74f, fMon, n.top, Paint.Align.RIGHT)
+                p.shader = null
+            }
 
             // ---- khung góc chuyển màu cam → hồng
             val x0 = 40f; val y0 = 488f; val x1 = 400f; val y1 = 935f; val bw = 7f
@@ -136,7 +168,12 @@ class ComboWidget : AppWidgetProvider() {
             val db = Rect(); p.getTextBounds(day, 0, day.length, db)
             val cy = (by0 + by1) / 2f
             c.save(); c.translate((bx0 + bx1) / 2f, 0f); c.scale(sq, 1f)
-            c.drawText(day, -(db.left + db.right) / 2f + 0f, cy - (db.top + db.bottom) / 2f, p.apply { textAlign = Paint.Align.LEFT; })
+            val dsw = sw(ctx, K_DAY)
+            val base = cy - (db.top + db.bottom) / 2f
+            p.color = dsw.top
+            if (dsw.top != dsw.bottom) p.shader = LinearGradient(0f, base + db.top, 0f, base + db.bottom, dsw.top, dsw.bottom, Shader.TileMode.CLAMP)
+            c.drawText(day, -(db.left + db.right) / 2f + 0f, base, p.apply { textAlign = Paint.Align.LEFT; })
+            p.shader = null
             c.restore()
 
             // ---- "Tháng M, YYYY" xoay dọc (đọc từ dưới lên)

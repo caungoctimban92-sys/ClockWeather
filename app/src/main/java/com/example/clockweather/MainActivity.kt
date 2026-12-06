@@ -134,6 +134,13 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
+        findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
+            val box = findViewById<LinearLayout>(R.id.llComboOpts)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (it as Button).text = if (open) "Tùy chỉnh • Lịch Tổng Hợp  ▴" else "Tùy chỉnh • Lịch Tổng Hợp  ▾"
+            if (open) buildComboOpts()
+        }
         findViewById<Button>(R.id.btnAddMonth).setOnClickListener { addWidgetShortcut(MonthWidget::class.java) }
         findViewById<Button>(R.id.btnAddMonthGrid).setOnClickListener { addWidgetShortcut(MonthGridWidget::class.java) }
         findViewById<Button>(R.id.btnAddDayCard).setOnClickListener { addWidgetShortcut(DayCardWidget::class.java) }
@@ -178,7 +185,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderArtPreview(retry: Int = 0) {
         val box = findViewById<FrameLayout>(R.id.artPreviewBox)
         fitPreview(box, 340, 248, retry, { renderArtPreview(it) }) { ArtWidget.render(this) }
-        try { fitPreview(findViewById(R.id.comboPrev), 340, 333, retry, { }) { ComboWidget.render(this) } } catch (e: Throwable) { }
+        renderComboPreview()
     }
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
@@ -290,6 +297,65 @@ class MainActivity : AppCompatActivity() {
         val pane = findViewById<ScrollView>(R.id.paneWidget)
         val target = findViewById<View>(if (f == 2) R.id.hdrArt else R.id.hdrClock)
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
+    }
+
+    /** Mục tùy chỉnh màu của widget Lịch Tổng Hợp: số phút (màu trơn), chữ thứ và số ngày (trơn + chuyển sắc). */
+    private fun buildComboOpts() {
+        val box = findViewById<LinearLayout>(R.id.llComboOpts)
+        box.removeAllViews()
+        val d = resources.displayMetrics.density
+        fun section(title: String, key: String, solidOnly: Boolean) {
+            box.addView(TextView(this).apply {
+                text = title; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(typeface, Typeface.BOLD); letterSpacing = 0.12f
+                setPadding((4 * d).toInt(), (14 * d).toInt(), 0, (6 * d).toInt())
+            })
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+                setPadding((6 * d).toInt(), (10 * d).toInt(), (6 * d).toInt(), (8 * d).toInt())
+            }
+            val cur = Prefs.i(this, key, 0)
+            val list = if (solidOnly) ComboWidget.SWATCHES.take(ComboWidget.SOLIDS) else ComboWidget.SWATCHES
+            list.chunked(ComboWidget.SOLIDS).forEach { rowItems ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (k in 0 until ComboWidget.SOLIDS) {
+                    val cell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL }
+                    if (k < rowItems.size) {
+                        val sw = rowItems[k]; val idx = ComboWidget.SWATCHES.indexOf(sw)
+                        val dot = View(this).apply {
+                            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(sw.top, sw.bottom)).apply {
+                                shape = GradientDrawable.OVAL
+                                setStroke(((if (idx == cur) 3f else 1f) * d).toInt(), if (idx == cur) Color.WHITE else 0x66FFFFFF)
+                            }
+                        }
+                        cell.addView(dot, LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()).apply { topMargin = (2 * d).toInt() })
+                        cell.addView(TextView(this).apply {
+                            text = sw.name; setTextColor(if (idx == cur) Color.WHITE else 0xCCFFFFFF.toInt()); textSize = 9.5f
+                            gravity = android.view.Gravity.CENTER; maxLines = 1
+                            if (idx == cur) setTypeface(typeface, Typeface.BOLD)
+                            setPadding(0, (4 * d).toInt(), 0, (6 * d).toInt())
+                        }, LinearLayout.LayoutParams(-1, -2))
+                        cell.setOnClickListener {
+                            Prefs.sp(this@MainActivity).edit().putInt(key, idx).apply()
+                            buildComboOpts(); renderComboPreview(); ComboWidget.updateAll(this@MainActivity)
+                        }
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
+                }
+                card.addView(row)
+            }
+            box.addView(card)
+        }
+        section("MÀU SỐ PHÚT", ComboWidget.K_MIN, true)
+        section("MÀU CHỮ THỨ (CHỦ NHẬT…)", ComboWidget.K_NAME, false)
+        section("MÀU SỐ NGÀY", ComboWidget.K_DAY, false)
+        box.addView(TextView(this).apply {
+            text = "Số phút chỉ dùng màu trơn (đồng hồ chạy trực tiếp chỉ tô được một màu). Chữ thứ và số ngày dùng được cả màu chuyển sắc."
+            setTextColor(0xCCFFFFFF.toInt()); textSize = 12f; setPadding((4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt(), 0)
+        })
+    }
+
+    private fun renderComboPreview(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.comboPrev), 340, 333, retry, { renderComboPreview(it) }) { ComboWidget.render(this) } } catch (e: Throwable) { }
     }
 
     private fun applyWidgetVisibility() {
@@ -713,7 +779,7 @@ class MainActivity : AppCompatActivity() {
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secMonthW, R.id.secBattery)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnComboOpts, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
