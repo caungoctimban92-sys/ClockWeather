@@ -101,8 +101,8 @@ class ComboWidget : AppWidgetProvider() {
                 FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, 36f, 50f, 140f)
                 text(WeatherRepo.fmt(ctx, w.temp) + unit, 188f, 118f, 62f, fBold, WHITE)
                 val city = try { WeatherRepo.cityName(ctx) } catch (e: Throwable) { "" }
-                text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 161f, 29f, fSemi, WHITE, maxW = 340f)
-                text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 201f, 26f, fSemi, 0xE6FFFFFF.toInt(), maxW = 340f)
+                text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 161f, 29f, fSemi, WHITE, maxW = 325f)
+                text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 201f, 26f, fSemi, 0xE6FFFFFF.toInt(), maxW = 325f)
             } else {
                 FlatWx.draw(c, "partly", true, 36f, 50f, 140f)
                 text("--°$unit", 188f, 118f, 62f, fBold, WHITE)
