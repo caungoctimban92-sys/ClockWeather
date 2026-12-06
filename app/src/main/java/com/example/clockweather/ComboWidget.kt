@@ -16,7 +16,6 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import java.util.Calendar
 
@@ -98,14 +97,14 @@ class ComboWidget : AppWidgetProvider() {
             val w = try { WeatherRepo.cached(ctx) } catch (e: Throwable) { null }
             val unit = if (Prefs.b(ctx, "unitF", false)) "F" else "C"
             if (w != null) {
-                val (desc, icon) = WeatherRepo.desc(w.code, w.isDay, w.wind)
-                ContextCompat.getDrawable(ctx, icon)?.let { it.setBounds(36, 50, 176, 190); it.draw(c) }
+                val desc = WeatherRepo.desc(w.code, w.isDay, w.wind).first
+                FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, 36f, 50f, 140f)
                 text(WeatherRepo.fmt(ctx, w.temp) + unit, 188f, 118f, 62f, fBold, WHITE)
                 val city = try { WeatherRepo.cityName(ctx) } catch (e: Throwable) { "" }
                 text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 160f, 27f, fSemi, 0xDCFFFFFF.toInt(), maxW = 340f)
                 text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 198f, 24f, fMed, 0xAAFFFFFF.toInt(), maxW = 340f)
             } else {
-                ContextCompat.getDrawable(ctx, R.drawable.ic_w_partly)?.let { it.setBounds(36, 50, 176, 190); it.draw(c) }
+                FlatWx.draw(c, "partly", true, 36f, 50f, 140f)
                 text("--°$unit", 188f, 118f, 62f, fBold, WHITE)
                 text("Đang tải thời tiết…", 190f, 160f, 27f, fSemi, 0xDCFFFFFF.toInt())
             }
