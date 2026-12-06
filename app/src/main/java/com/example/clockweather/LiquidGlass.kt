@@ -141,12 +141,14 @@ half4 main(float2 p) {
 
 /** Kiểu kính đang dùng: false = Liquid Glass 3D (mặc định, giao diện cũ), true = Liquid Glass WebGL. */
 object GlassStyle {
-    /** 0 = Liquid Glass 3D (mặc định), 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab. */
+    /** 0 = Liquid Glass 3D (mặc định), 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab, 3 = Liquid Glass Clear (trong suốt 100%). */
     @Volatile var mode = 0
     /** true với mọi kiểu "kính trong" (WebGL và Slab). */
     val webgl: Boolean get() = mode >= 1
-    fun load(c: Context) { mode = Prefs.i(c, "glass_style", 0).coerceIn(0, 2) }
-    fun save(c: Context, m: Int) { mode = m.coerceIn(0, 2); Prefs.sp(c).edit().putInt("glass_style", mode).apply() }
+    /** Kính trong suốt 100%: không đổ bóng (bóng sẽ lộ qua kính). */
+    val clear: Boolean get() = mode == 3
+    fun load(c: Context) { mode = Prefs.i(c, "glass_style", 0).coerceIn(0, 3) }
+    fun save(c: Context, m: Int) { mode = m.coerceIn(0, 3); Prefs.sp(c).edit().putInt("glass_style", mode).apply() }
 }
 
 /** Kính "Liquid Glass Slab": tấm kính trong, góc squircle, viền sáng mảnh trên-dưới, hai cạnh bên đen cho nổi khối. Vẽ tay, không cần shader. */
@@ -325,6 +327,7 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
             return
         }
         if (mode == 1) { drawWebgl(c, w, h, r); return }
+        if (mode == 3) { drawClear(c, w, h, r); return }
         if (android.os.Build.VERSION.SDK_INT >= 33 && !GlassAgsl.failed) {
             val hv = callback as? View
             if (hv != null) GlassBackdrop.views[hv] = true
@@ -387,6 +390,40 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
         p.shader = lin(0f, rect.top, 0f, rect.top + th, intArrayOf(0x30FFFFFF, 0x08FFFFFF, 0x00FFFFFF), floatArrayOf(0f, .6f, 1f))
         c.save(); c.clipPath(path); c.drawRect(rect.left, rect.top, rect.right, rect.top + th, p); c.restore()
         p.shader = null
+    }
+
+    /**
+     * Liquid Glass Clear: bên trong trong suốt 100% (chỉ phủ màu khi có tint, vd. nút đang chọn, hộp thoại),
+     * viền kính mảnh nhưng vẫn cong 3D: dải sáng hẹp mép trong, khuất sáng dưới-phải, tán sắc mảnh,
+     * vạch tối mảnh nằm ngay trong vạch sáng ngoài (mép vát), điểm loá hai góc.
+     */
+    private fun drawClear(c: Canvas, w: Float, h: Float, r: Float) {
+        val k = density * (if (radiusDp >= 40f) 0.55f else 0.85f) * minOf(1f, minOf(w, h) / (60f * density))
+        val L = rect.left; val T = rect.top; val R = rect.right; val B = rect.bottom
+        fun diag(cols: IntArray, pos: FloatArray) = lin(L, T, R, B, cols, pos)
+        fun ring(e: Float, sw: Float) { val rr = maxOf(0f, r - e); c.drawRoundRect(L + e, T + e, R - e, B - e, rr, rr, p) }
+        if (tint != 0) { p.style = Paint.Style.FILL; p.shader = null; p.color = tint; c.drawPath(path, p) }
+        p.style = Paint.Style.STROKE; p.strokeJoin = Paint.Join.ROUND
+        c.save(); c.clipPath(path)
+        // mặt kính cong: dải sáng hẹp ở mép trong
+        p.strokeWidth = 14f * k; p.shader = diag(intArrayOf(0x40FFFFFF, 0x0CFFFFFF, 0x04FFFFFF, 0x22FFFFFF), floatArrayOf(0f, .35f, .65f, 1f)); ring(0f, 0f)
+        // khuất sáng dưới-phải
+        p.strokeWidth = 7f * k; p.shader = diag(intArrayOf(0x00000000, 0x00000000, 0x0C000000, 0x30000000), floatArrayOf(0f, .5f, .75f, 1f)); ring(0f, 0f)
+        // tán sắc mảnh
+        p.strokeWidth = 2.2f * k; p.shader = diag(intArrayOf(0x38BFE8FF, 0x0CFFFFFF, 0x0CFFFFFF, 0x30FFE0C0), floatArrayOf(0f, .4f, .6f, 1f)); ring(3.2f * k, 0f)
+        // vạch tối mảnh ngay trong vạch sáng → cảm giác mép vát cong
+        p.strokeWidth = 0.9f * k; p.shader = diag(intArrayOf(0x28000000, 0x18000000, 0x18000000, 0x30000000), floatArrayOf(0f, .4f, .6f, 1f)); ring(2.1f * k, 0f)
+        c.restore()
+        // vạch sáng mép ngoài
+        p.strokeWidth = 1.3f * k; p.shader = diag(intArrayOf(0xF2FFFFFF.toInt(), 0x8CFFFFFF.toInt(), 0x5CFFFFFF, 0xD9FFFFFF.toInt()), floatArrayOf(0f, .4f, .65f, 1f)); ring(0.9f * k, 0f)
+        // điểm loá góc trên-trái và dưới-phải
+        p.shader = null; p.strokeCap = Paint.Cap.ROUND
+        val g = 2f * k
+        p.strokeWidth = 2.2f * k; p.color = 0xEBFFFFFF.toInt()
+        c.drawArc(L + g, T + g, L + g + r * 2, T + g + r * 2, 196f, 56f, false, p)
+        p.strokeWidth = 1.6f * k; p.color = 0x96FFFFFF.toInt()
+        c.drawArc(R - g - r * 2, B - g - r * 2, R - g, B - g, 16f, 56f, false, p)
+        p.strokeCap = Paint.Cap.BUTT
     }
 
     private fun drawWebgl(c: Canvas, w: Float, h: Float, r: Float) {

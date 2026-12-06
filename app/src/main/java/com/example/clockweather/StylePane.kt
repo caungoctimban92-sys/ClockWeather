@@ -28,6 +28,7 @@ class StylePane(private val act: MainActivity) {
         option(outer, 0, "Liquid Glass 3D", "Mặc định: kính dày, khối nổi, viền sáng rõ")
         option(outer, 1, "Liquid Glass WebGL", "Kính trong, mép khúc xạ mỏng, viền sáng mảnh")
         option(outer, 2, "Liquid Glass Slab", "Tấm kính trong, góc cong mượt, hai cạnh bên đen nổi khối")
+        option(outer, 3, "Liquid Glass Clear", "Trong suốt 100%, viền kính mảnh cong 3D")
         box.addView(outer)
     }
 
@@ -88,7 +89,7 @@ class StylePane(private val act: MainActivity) {
             elevation = 4f * dp
             outlineProvider = object : android.view.ViewOutlineProvider() {
                 override fun getOutline(view: android.view.View, o: android.graphics.Outline) {
-                    o.setRoundRect(0, 0, view.width, view.height, minOf(22f * dp, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
+                    o.setRoundRect(0, 0, view.width, view.height, minOf(22f * dp, minOf(view.width, view.height) / 2f)); o.alpha = if (style == 3) 0f else 0.5f
                 }
             }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(8) }
@@ -109,6 +110,9 @@ class StylePane(private val act: MainActivity) {
         card.setOnClickListener {
             if (!selected) {
                 GlassStyle.save(act, style)
+                // cập nhật bóng đổ (kiểu Clear không đổ bóng)
+                fun walk(v: android.view.View) { v.invalidateOutline(); if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i)) }
+                walk(act.window.decorView)
                 GlassBackdrop.invalidateAll()
                 act.window.decorView.invalidate()
                 refresh()

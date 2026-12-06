@@ -46,7 +46,7 @@ object Themes {
             v.background = LiquidGlassDrawable(d, rad)
             v.outlineProvider = object : android.view.ViewOutlineProvider() {
                 override fun getOutline(view: View, o: android.graphics.Outline) {
-                    o.setRoundRect(0, 0, view.width, view.height, minOf(rad * d, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
+                    o.setRoundRect(0, 0, view.width, view.height, minOf(rad * d, minOf(view.width, view.height) / 2f)); o.alpha = if (GlassStyle.clear) 0f else 0.5f
                 }
             }
             v.elevation = (if (GlassStyle.webgl) 3f else 8f) * d

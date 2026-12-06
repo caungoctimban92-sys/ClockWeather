@@ -81,7 +81,7 @@ object ThemedGlass {
         v.background = LiquidGlassDrawable(d, radiusDp, tint)
         v.outlineProvider = object : android.view.ViewOutlineProvider() {
             override fun getOutline(view: android.view.View, o: Outline) {
-                o.setRoundRect(0, 0, view.width, view.height, minOf(radiusDp * d, minOf(view.width, view.height) / 2f)); o.alpha = 0.5f
+                o.setRoundRect(0, 0, view.width, view.height, minOf(radiusDp * d, minOf(view.width, view.height) / 2f)); o.alpha = if (GlassStyle.clear) 0f else 0.5f
             }
         }
         v.elevation = elevationDp * d
