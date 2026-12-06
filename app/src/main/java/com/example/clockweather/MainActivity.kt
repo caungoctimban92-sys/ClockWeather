@@ -334,7 +334,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Tên + cỡ widget để hiện trong hướng dẫn. */
     private fun widgetLabel(cls: Class<*>): String = when (cls) {
-        ArtWidget::class.java -> "Sơn Thủy Widget (4x3)"
+        ArtWidget::class.java -> "Đồng hồ Sơn Thủy (4x3)"
         MonthWidget::class.java -> "Lịch Tháng (4x3)"
         MonthGridWidget::class.java -> "Lịch Tháng gọn (3x2)"
         DayCardWidget::class.java -> "Ngày Hôm Nay (2x2)"
