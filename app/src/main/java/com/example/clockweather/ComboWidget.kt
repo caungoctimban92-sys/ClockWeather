@@ -23,7 +23,7 @@ import java.util.Calendar
 /**
  * Widget "Lịch Tổng Hợp" (4x4, nền trong suốt):
  * thời tiết góc trên trái · giờ nhỏ | phút cực lớn (TextClock chạy trực tiếp) · thứ in hoa ·
- * số ngày 2 chữ số trong khung góc cam → hồng · tháng năm xoay dọc · lịch tháng có số tuần và âm lịch.
+ * số ngày 2 chữ số trong khung góc cam → hồng · tháng năm xoay dọc · lịch tháng có âm lịch.
  * Ảnh nền vẽ trên khung thiết kế 1000 x 980 rồi giãn vừa widget; vị trí giờ/phút trong layout khớp theo tỷ lệ.
  */
 class ComboWidget : AppWidgetProvider() {
@@ -118,7 +118,7 @@ class ComboWidget : AppWidgetProvider() {
             text(THU[now.get(Calendar.DAY_OF_WEEK) - 1], 965f, 430f, 74f, fMon, WHITE, Paint.Align.RIGHT)
 
             // ---- khung góc chuyển màu cam → hồng
-            val x0 = 40f; val y0 = 488f; val x1 = 335f; val y1 = 935f; val bw = 7f
+            val x0 = 40f; val y0 = 488f; val x1 = 400f; val y1 = 935f; val bw = 7f
             val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(0f, y0, 0f, y1, 0xFFFF9628.toInt(), 0xFFFF2DA0.toInt(), Shader.TileMode.CLAMP)
             }
@@ -130,7 +130,7 @@ class ComboWidget : AppWidgetProvider() {
             val day = "%02d".format(now.get(Calendar.DAY_OF_MONTH))
             p.typeface = fCond; p.textSize = 100f; p.textAlign = Paint.Align.CENTER; p.color = WHITE
             val rb = Rect(); p.getTextBounds("28", 0, 2, rb)
-            val bx0 = x0 + bw + 12f; val bx1 = x1; val by0 = y0 + bw + 12f; val by1 = y1 - bw - 12f
+            val bx0 = x0 + bw + 8f; val bx1 = x1 - 4f; val by0 = y0 + bw + 12f; val by1 = y1 - bw - 12f
             val sq = 0.82f
             val k = minOf((by1 - by0) / rb.height(), (bx1 - bx0) / (rb.width() * sq))
             p.textSize = 100f * k
@@ -146,9 +146,9 @@ class ComboWidget : AppWidgetProvider() {
             c.restore()
 
             // ---- lịch tháng
-            val gx0 = 395f; val gx1 = 985f; val cw = (gx1 - gx0) / 8f
+            val gx0 = 455f; val gx1 = 990f; val cw = (gx1 - gx0) / 7f
             listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN").forEachIndexed { i, n ->
-                center(n, gx0 + cw * (i + 1.5f), 500f, 26f, fSemi, if (i == 6) RED else 0xC8FFFFFF.toInt())
+                center(n, gx0 + cw * (i + 0.5f), 500f, 26f, fSemi, if (i == 6) RED else 0xC8FFFFFF.toInt())
             }
             val todayY = now.get(Calendar.YEAR); val todayM = now.get(Calendar.MONTH); val todayD = now.get(Calendar.DAY_OF_MONTH)
             val first = Calendar.getInstance().apply { clear(); set(todayY, todayM, 1, 12, 0) }
@@ -171,12 +171,11 @@ class ComboWidget : AppWidgetProvider() {
                 }
                 if (hasToday) {
                     p.color = 0x28FFFFFF; p.style = Paint.Style.FILL
-                    c.drawRoundRect(RectF(gx0 + cw * 0.95f, top + 4f, gx1, top + rh - 4f), 22f, 22f, p)
+                    c.drawRoundRect(RectF(gx0 + 4f, top + 4f, gx1, top + rh - 4f), 22f, 22f, p)
                 }
-                center(wk.get(Calendar.WEEK_OF_YEAR).toString(), gx0 + cw * 0.5f, top + rh * 0.42f, 24f * fs, fMed, 0x78FFFFFF)
                 cell.timeInMillis = rowStart
                 for (col in 0 until 7) {
-                    val cx = gx0 + cw * (col + 1.5f)
+                    val cx = gx0 + cw * (col + 0.5f)
                     val d = cell.get(Calendar.DAY_OF_MONTH); val m = cell.get(Calendar.MONTH); val y = cell.get(Calendar.YEAR)
                     val inMonth = m == todayM
                     val isToday = inMonth && d == todayD && y == todayY
