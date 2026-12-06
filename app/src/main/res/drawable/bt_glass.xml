@@ -6,5 +6,4 @@
         <stroke android:width="1.3dp" android:color="#B3FFFFFF" /></shape></item>
     <item android:left="1.3dp" android:top="1.3dp" android:right="1.3dp" android:bottom="1.3dp">
         <shape android:shape="rectangle"><corners android:radius="23dp" /><stroke android:width="3dp" android:color="#14FFFFFF" /></shape></item>
-    <item android:width="44dp" android:height="44dp" android:gravity="top|start" android:drawable="@drawable/mw_glint" />
 </layer-list>
