@@ -203,6 +203,29 @@ class MainActivity : AppCompatActivity() {
         val col = findViewById<LinearLayout>(R.id.llArtSwitches)
         val d = resources.displayMetrics.density
         col.removeAllViews()
+        // Giao diện: Cổ điển (nền xám) / Trong suốt (tách nền + viền kính lỏng 3D)
+        col.addView(TextView(this).apply { text = "Giao diện"; setTextColor(Color.WHITE); textSize = 14f; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt()) })
+        val seg = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, (8 * d).toInt()) }
+        fun fillSeg() {
+            seg.removeAllViews()
+            val cur = Prefs.i(this, ArtWidget.K_STYLE, 0)
+            listOf("Cổ điển", "Trong suốt").forEachIndexed { i, n ->
+                val tv = TextView(this).apply {
+                    text = n; setTextColor(Color.WHITE); textSize = 14f; gravity = android.view.Gravity.CENTER; maxLines = 1
+                    if (i == cur) setTypeface(typeface, Typeface.BOLD)
+                    setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
+                    setOnClickListener {
+                        Prefs.sp(this@MainActivity).edit().putInt(ArtWidget.K_STYLE, i).apply()
+                        fillSeg(); renderArtPreview(); ArtWidget.updateAll(this@MainActivity)
+                    }
+                }
+                Themes.applyGlass(tv, true)
+                if (i == cur) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
+                seg.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i == 0) marginEnd = (8 * d).toInt() })
+            }
+        }
+        fillSeg()
+        col.addView(seg)
         for ((key, title, def) in ArtWidget.OPTS) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt()) }
             row.addView(TextView(this).apply { text = title; setTextColor(Color.WHITE); textSize = 14f }, LinearLayout.LayoutParams(0, -2, 1f))
