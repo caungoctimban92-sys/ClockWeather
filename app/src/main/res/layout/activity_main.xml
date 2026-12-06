@@ -239,14 +239,14 @@
 </LinearLayout>
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:id="@+id/hdrMonthW" android:text="Lịch Tháng" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" android:visibility="gone" />
 <LinearLayout android:id="@+id/secMonthW" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật, tỷ lệ 4x3)" android:textColor="#B2EBF2" />
-<FrameLayout android:id="@+id/monthPrevFull" android:layout_width="match_parent" android:layout_height="230dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kéo nhỏ widget lại sẽ tự đổi bố cục" android:textColor="#B2EBF2" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Xem trước (widget thật, tỷ lệ 4x2)" android:textColor="#B2EBF2" />
+<FrameLayout android:id="@+id/monthPrevFull" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kéo hẹp widget lại sẽ tự đổi bố cục" android:textColor="#B2EBF2" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:baselineAligned="false">
 <FrameLayout android:id="@+id/monthPrevGrid" android:layout_width="0dp" android:layout_weight="60" android:layout_height="120dp" android:layout_marginEnd="10dp" />
 <FrameLayout android:id="@+id/monthPrevDay" android:layout_width="0dp" android:layout_weight="40" android:layout_height="120dp" />
 </LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Giữ widget trên màn hình chính rồi kéo các cạnh: rộng = ngày hôm nay + lịch tháng, vừa = chỉ lịch tháng, nhỏ = chỉ ngày hôm nay. Bấm ‹ › để xem tháng khác, bấm tên tháng để về tháng này." android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Giữ widget trên màn hình chính rồi kéo cạnh trái/phải: 4 cột = ngày hôm nay + lịch tháng, 3 cột = chỉ lịch tháng, 2 cột = chỉ ngày hôm nay. Bấm ‹ › để xem tháng khác, bấm tên tháng để về tháng này." android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
 <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddMonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="14dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Lịch Tháng vào màn hình" />
 </LinearLayout>
                 </LinearLayout>
