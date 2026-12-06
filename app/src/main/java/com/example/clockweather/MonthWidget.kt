@@ -72,7 +72,7 @@ class MonthWidget : AppWidgetProvider() {
             try { mgr.updateAppWidget(id, build(ctx, mgr, id)) } catch (e: Throwable) { }
         }
 
-        // ngưỡng theo ô lưới: 4 cột ≈ 250dp+, 3 cột ≈ 180–250dp, 2 cột < 180dp
+        // máy cũ (dưới Android 12): theo kích thước tối thiểu launcher báo (4 ô ≈ 250dp, 3 ô ≈ 180dp)
         fun modeFor(wDp: Int, hDp: Int) = when {
             wDp >= 250 && hDp >= 100 -> MODE_FULL
             wDp >= 180 && hDp >= 100 -> MODE_MONTH
@@ -83,10 +83,12 @@ class MonthWidget : AppWidgetProvider() {
             val off = Prefs.i(ctx, "mw_off_$id", 0)
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 // hệ thống chọn bố cục lớn nhất vừa với khung thật
+                // mốc theo kích thước thật (đo trên máy, giống Widget Pro): 4 cột ≈ 350–390dp → đầy đủ,
+                // 3 cột ≈ 260–290dp → chỉ lịch tháng, 2 cột ≈ 170–200dp → chỉ ô ngày
                 return RemoteViews(mapOf(
                     android.util.SizeF(100f, 100f) to views(ctx, MODE_DAY, off, id),
-                    android.util.SizeF(180f, 100f) to views(ctx, MODE_MONTH, off, id),
-                    android.util.SizeF(250f, 100f) to views(ctx, MODE_FULL, off, id)))
+                    android.util.SizeF(230f, 100f) to views(ctx, MODE_MONTH, off, id),
+                    android.util.SizeF(320f, 100f) to views(ctx, MODE_FULL, off, id)))
             }
             val o = mgr.getAppWidgetOptions(id)
             val land = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
