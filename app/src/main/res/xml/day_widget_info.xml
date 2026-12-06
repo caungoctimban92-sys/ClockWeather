@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ngày Hôm Nay: cố định 2x2, chỉ ô ngày hôm nay -->
+<!-- Ngày Hôm Nay: chỉ ô ngày hôm nay, mặc định 2x2, kéo được lên 2x3, 3x3 (luôn giữ bố cục ô ngày) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minHeight="110dp"
@@ -10,5 +10,5 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_month_day"
     android:previewImage="@drawable/day_widget_preview"
-    android:resizeMode="none"
+    android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
