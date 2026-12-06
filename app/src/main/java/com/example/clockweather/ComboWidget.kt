@@ -101,12 +101,12 @@ class ComboWidget : AppWidgetProvider() {
                 FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, 36f, 50f, 140f)
                 text(WeatherRepo.fmt(ctx, w.temp) + unit, 188f, 118f, 62f, fBold, WHITE)
                 val city = try { WeatherRepo.cityName(ctx) } catch (e: Throwable) { "" }
-                text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 160f, 27f, fSemi, 0xDCFFFFFF.toInt(), maxW = 340f)
-                text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 198f, 24f, fMed, 0xAAFFFFFF.toInt(), maxW = 340f)
+                text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 161f, 29f, fSemi, WHITE, maxW = 340f)
+                text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 201f, 26f, fSemi, 0xE6FFFFFF.toInt(), maxW = 340f)
             } else {
                 FlatWx.draw(c, "partly", true, 36f, 50f, 140f)
                 text("--°$unit", 188f, 118f, 62f, fBold, WHITE)
-                text("Đang tải thời tiết…", 190f, 160f, 27f, fSemi, 0xDCFFFFFF.toInt())
+                text("Đang tải thời tiết…", 190f, 161f, 29f, fSemi, WHITE)
             }
 
             // ---- vạch dọc giữa giờ và phút (giờ/phút là TextClock trong layout)
@@ -141,7 +141,7 @@ class ComboWidget : AppWidgetProvider() {
 
             // ---- "Tháng M, YYYY" xoay dọc (đọc từ dưới lên)
             c.save(); c.translate(x1 + 41f, (y0 + y1) / 2f); c.rotate(-90f)
-            center("Tháng ${now.get(Calendar.MONTH) + 1}, ${now.get(Calendar.YEAR)}", 0f, 0f, 30f, fSemi, 0xDCFFFFFF.toInt())
+            center("Tháng ${now.get(Calendar.MONTH) + 1}, ${now.get(Calendar.YEAR)}", 0f, 0f, 32f, fBold, WHITE)
             c.restore()
 
             // ---- lịch tháng
@@ -178,7 +178,7 @@ class ComboWidget : AppWidgetProvider() {
                     val d = cell.get(Calendar.DAY_OF_MONTH); val m = cell.get(Calendar.MONTH); val y = cell.get(Calendar.YEAR)
                     val inMonth = m == todayM
                     val isToday = inMonth && d == todayD && y == todayY
-                    var col1 = if (inMonth) WHITE else 0x6EFFFFFF
+                    var col1 = if (inMonth) WHITE else 0x8CFFFFFF.toInt()
                     if (col == 6 && inMonth) col1 = RED
                     val dy = top + rh * 0.37f
                     if (isToday) {
@@ -188,7 +188,7 @@ class ComboWidget : AppWidgetProvider() {
                     center(d.toString(), cx, dy, 33f * fs, fBold, col1)
                     val l = LunarCalendar.convert(d, m + 1, y)
                     val lt = if (l.day == 1) "${l.day}/${l.month}" else l.day.toString()
-                    val lc = if (l.day == 1 || l.day == 15) YEL else if (inMonth) 0xDCFFFFFF.toInt() else 0x5AFFFFFF
+                    val lc = if (l.day == 1 || l.day == 15) YEL else if (inMonth) 0xE6FFFFFF.toInt() else 0x78FFFFFF
                     center(lt, cx, top + rh * 0.80f, 23f * fs, fSemi, lc)
                     cell.add(Calendar.DAY_OF_MONTH, 1)
                 }
@@ -201,7 +201,7 @@ class ComboWidget : AppWidgetProvider() {
                 val off = IntArray(2)
                 val blur = Paint().apply { maskFilter = BlurMaskFilter(8f, BlurMaskFilter.Blur.NORMAL) }
                 val sh = layer.extractAlpha(blur, off)
-                oc.drawBitmap(sh, off[0].toFloat(), off[1] + 2f, Paint().apply { color = 0x8C000000.toInt() })
+                oc.drawBitmap(sh, off[0].toFloat(), off[1] + 2f, Paint().apply { color = 0xA6000000.toInt() })
                 sh.recycle()
             } catch (e: Throwable) { }
             oc.drawBitmap(layer, 0f, 0f, null)
