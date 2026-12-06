@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lịch Tháng gọn: cố định 3x2, chỉ lịch tháng -->
+<!-- Lịch Tháng gọn: chỉ lịch tháng, mặc định 3x2, kéo giãn được ra 4x2, 4x3 (luôn giữ bố cục lịch tháng) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="180dp"
     android:minHeight="110dp"
@@ -10,5 +10,5 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_month_grid"
     android:previewImage="@drawable/month_grid_widget_preview"
-    android:resizeMode="none"
+    android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
