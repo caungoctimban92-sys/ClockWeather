@@ -17,11 +17,16 @@ android {
         applicationId = "com.example.clockweather"
         minSdk = 24
         targetSdk = 34
-        versionCode = 81
-        versionName = "1.80"
+        versionCode = 82
+        versionName = "1.81"
     }
     buildTypes {
-        getByName("debug") { signingConfig = signingConfigs.getByName("fixed") }
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("fixed")
+            // Thu gọn mã: bỏ phần thư viện không dùng để app nhẹ hơn (giữ nguyên chữ ký nên vẫn cập nhật đè bình thường)
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

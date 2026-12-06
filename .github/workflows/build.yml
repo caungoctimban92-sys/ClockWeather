@@ -44,6 +44,13 @@ jobs:
           name: ClockWeather-APK
           path: out/*.apk
 
+      # File giải mã báo lỗi (do bật thu gọn mã), giữ lại để tra lỗi khi cần
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClockWeather-mapping
+          path: app/build/outputs/mapping/debug/mapping.txt
+          if-no-files-found: ignore
+
       - name: Phat hanh APK
         env:
           GH_TOKEN: ${{ github.token }}
