@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lịch Tháng Kính – bố cục nhỏ: chỉ ô ngày hôm nay -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mwOpen" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/mwImg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:importantForAccessibility="no" />
+</FrameLayout>

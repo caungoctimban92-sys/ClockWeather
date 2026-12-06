@@ -283,7 +283,7 @@ class CalPane(private val a: MainActivity) {
             notes.addView(line("📌 ${e.title}" + (if (e.lunar) " (âm lịch)" else "") + "  ✕", DOT_EVT).apply {
                 setOnClickListener {
                     AlertDialog.Builder(a).setTitle("Xóa sự kiện?").setMessage(e.title)
-                        .setPositiveButton("Xóa") { _, _ -> MyEvents.remove(a, e.id); Reminders.scheduleNext(a); refresh() }
+                        .setPositiveButton("Xóa") { _, _ -> MyEvents.remove(a, e.id); Reminders.scheduleNext(a); try { MonthWidget.updateAll(a) } catch (x: Throwable) { }; refresh() }
                         .setNegativeButton("Hủy", null).show()
                 }
             })
@@ -543,6 +543,7 @@ class CalPane(private val a: MainActivity) {
                     MyEvent(System.currentTimeMillis(), title, true, l.day, l.month, l.year, true, remind)
                 } else MyEvent(System.currentTimeMillis(), title, false, pd, pm + 1, py, swRepeat.isChecked, remind)
                 MyEvents.add(a, ev)
+                try { MonthWidget.updateAll(a) } catch (e: Throwable) { }
                 if (remind >= 0 && Build.VERSION.SDK_INT >= 33 &&
                     ContextCompat.checkSelfPermission(a, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                     a.askNotifications()

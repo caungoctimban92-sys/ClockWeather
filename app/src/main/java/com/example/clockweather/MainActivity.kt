@@ -133,6 +133,7 @@ class MainActivity : AppCompatActivity() {
             (b as Button).text = if (open) "Tùy chỉnh widget QR  ▴" else "Tùy chỉnh widget QR  ▾"
         }
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
+        findViewById<Button>(R.id.btnAddMonth).setOnClickListener { addWidgetShortcut(MonthWidget::class.java) }
         findViewById<Button>(R.id.btnArtOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 2) 0 else 2) }
         setupQrColors()
         setupArtOptions()
@@ -262,13 +263,21 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (clock) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
+    }
+
+    /** Xem trước widget Lịch Tháng Kính ở 3 kích thước (rộng / vừa / nhỏ). */
+    private fun renderMonthPreviews(retry: Int = 0) {
+        fitPreview(findViewById(R.id.monthPrevFull), 320, 170, retry, { renderMonthPreviews(it) }) { MonthWidget.views(this, 320, 170, 0) }
+        fitPreview(findViewById(R.id.monthPrevGrid), 200, 160, retry, { }) { MonthWidget.views(this, 200, 160, 0) }
+        fitPreview(findViewById(R.id.monthPrevDay), 120, 150, retry, { }) { MonthWidget.views(this, 120, 150, 0) }
     }
 
     /** Hàng nút chọn widget ở đầu tab Widget: chọn nút nào thì hiện thẻ của widget đó bên dưới. */
     private fun setupWidgetChips() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
-        val names = listOf("Widget Đồng Hồ", "Widget Mã QR")
+        val names = listOf("Widget Đồng Hồ", "Widget Mã QR", "Widget Lịch Tháng")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
@@ -278,7 +287,7 @@ class MainActivity : AppCompatActivity() {
                     gravity = android.view.Gravity.CENTER
                     if (i == widgetSel) setTypeface(typeface, Typeface.BOLD)
                     setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -601,10 +610,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secMonthW)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

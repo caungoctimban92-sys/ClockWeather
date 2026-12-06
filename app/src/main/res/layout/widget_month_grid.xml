@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lịch Tháng Kính – chỉ lịch tháng. Tỷ lệ 17/83 khớp MonthWidget.HEAD_FRAC -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/mwImg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+        <FrameLayout android:id="@+id/mwOpen" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="100" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17" android:orientation="horizontal">
+                <FrameLayout android:id="@+id/mwPrev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="Tháng trước" />
+                <FrameLayout android:id="@+id/mwTitle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:contentDescription="Về tháng này" />
+                <FrameLayout android:id="@+id/mwNext" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="Tháng sau" />
+            </LinearLayout>
+            <FrameLayout android:id="@+id/mwGrid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="83" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
