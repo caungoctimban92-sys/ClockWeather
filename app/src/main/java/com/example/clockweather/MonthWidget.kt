@@ -96,7 +96,7 @@ class MonthWidget : AppWidgetProvider() {
         }
 
         /** Bản xem trong app theo kích thước (dp). */
-        fun views(ctx: Context, wDp: Int, hDp: Int, offset: Int): RemoteViews = views(ctx, modeFor(wDp, hDp), offset, -1)
+        fun preview(ctx: Context, wDp: Int, hDp: Int): RemoteViews = views(ctx, modeFor(wDp, hDp), 0, -1)
 
         private val DOW = arrayOf("CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY")
         private val RED = Color.rgb(255, 107, 107)

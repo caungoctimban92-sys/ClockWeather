@@ -268,9 +268,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Xem trước widget Lịch Tháng ở 3 kích thước (rộng / vừa / nhỏ). */
     private fun renderMonthPreviews(retry: Int = 0) {
-        fitPreview(findViewById(R.id.monthPrevFull), 340, 248, retry, { renderMonthPreviews(it) }) { MonthWidget.views(this, 340, 248, 0) }
-        fitPreview(findViewById(R.id.monthPrevGrid), 200, 160, retry, { }) { MonthWidget.views(this, 200, 160, 0) }
-        fitPreview(findViewById(R.id.monthPrevDay), 120, 150, retry, { }) { MonthWidget.views(this, 120, 150, 0) }
+        fitPreview(findViewById(R.id.monthPrevFull), 340, 248, retry, { renderMonthPreviews(it) }) { MonthWidget.preview(this, 340, 248) }
+        fitPreview(findViewById(R.id.monthPrevGrid), 200, 160, retry, { }) { MonthWidget.preview(this, 200, 160) }
+        fitPreview(findViewById(R.id.monthPrevDay), 120, 150, retry, { }) { MonthWidget.preview(this, 120, 150) }
     }
 
     /** Hàng nút chọn widget ở đầu tab Widget: chọn nút nào thì hiện thẻ của widget đó bên dưới. */
