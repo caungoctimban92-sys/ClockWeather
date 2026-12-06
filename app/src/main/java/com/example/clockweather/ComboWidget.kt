@@ -147,7 +147,7 @@ class ComboWidget : AppWidgetProvider() {
             // ---- lịch tháng
             val gx0 = 455f; val gx1 = 990f; val cw = (gx1 - gx0) / 7f
             listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN").forEachIndexed { i, n ->
-                center(n, gx0 + cw * (i + 0.5f), 500f, 26f, fSemi, if (i == 6) RED else 0xC8FFFFFF.toInt())
+                center(n, gx0 + cw * (i + 0.5f), 500f, 29f, fBold, if (i == 6) RED else WHITE)
             }
             val todayY = now.get(Calendar.YEAR); val todayM = now.get(Calendar.MONTH); val todayD = now.get(Calendar.DAY_OF_MONTH)
             val first = Calendar.getInstance().apply { clear(); set(todayY, todayM, 1, 12, 0) }
