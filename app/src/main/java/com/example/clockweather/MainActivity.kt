@@ -230,7 +230,7 @@ class MainActivity : AppCompatActivity() {
                         fill(); renderQrPreview(); QrWidget.updateAll(this@MainActivity)
                     }
                 }
-                row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i < names.size - 1) marginEnd = (8 * d).toInt() })
+                row.addView(tv, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * d).toInt() })
             }
         }
         fill(); renderQrPreview()
