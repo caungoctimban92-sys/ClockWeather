@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lịch Tháng: mặc định 4x2, chỉ kéo ngang (4 cột = đầy đủ, 3 cột = lịch tháng, 2 cột = ô ngày) — giống Widget Pro,
-     tránh lỗi phóng to/cắt của một số launcher (vivo) khi widget cao 3 hàng -->
+<!-- Lịch Tháng: giao diện cố định 4x2 (ô ngày + lịch tháng), không co giãn — tránh lỗi phóng to/cắt của launcher vivo -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
@@ -11,5 +10,5 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_month_full"
     android:previewImage="@drawable/month_widget_preview"
-    android:resizeMode="horizontal"
+    android:resizeMode="none"
     android:widgetCategory="home_screen" />

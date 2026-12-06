@@ -81,17 +81,12 @@ class MonthWidget : AppWidgetProvider() {
 
         fun build(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val off = Prefs.i(ctx, "mw_off_$id", 0)
-            // Một bố cục duy nhất, co giãn theo khung thật (match_parent). Không dùng bộ chọn bố cục theo kích thước
-            // của Android 12 vì launcher vivo xử lý sai (nội dung bị co vào một góc). Chọn bố cục theo kích thước launcher báo.
-            val o = mgr.getAppWidgetOptions(id)
-            val land = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            val w = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320)
-            val h = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 240)
-            return views(ctx, modeFor(w, h), off, id)
+            // giao diện cố định: luôn là bản đầy đủ (ô ngày hôm nay + lịch tháng)
+            return views(ctx, MODE_FULL, off, id)
         }
 
         /** Bản xem trong app theo kích thước (dp). */
-        fun preview(ctx: Context, wDp: Int, hDp: Int): RemoteViews = views(ctx, modeFor(wDp, hDp), 0, -1)
+        fun preview(ctx: Context, wDp: Int, hDp: Int): RemoteViews = views(ctx, MODE_FULL, 0, -1)
 
         private val DOW = arrayOf("CHỦ NHẬT", "THỨ HAI", "THỨ BA", "THỨ TƯ", "THỨ NĂM", "THỨ SÁU", "THỨ BẢY")
         private val RED = Color.rgb(255, 107, 107)
