@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.clockweather"
         minSdk = 24
         targetSdk = 34
-        versionCode = 80
-        versionName = "1.79"
+        versionCode = 81
+        versionName = "1.80"
     }
     buildTypes {
         getByName("debug") { signingConfig = signingConfigs.getByName("fixed") }
