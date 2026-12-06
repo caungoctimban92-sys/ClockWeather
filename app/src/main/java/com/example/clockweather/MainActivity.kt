@@ -299,59 +299,60 @@ class MainActivity : AppCompatActivity() {
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
-    /** Mục tùy chỉnh màu của widget Lịch Tổng Hợp: số phút (màu trơn), chữ thứ và số ngày (trơn + chuyển sắc). */
+    /**
+     * Mục tùy chỉnh màu của widget Lịch Tổng Hợp (gọn): một khung chung, mỗi mục 1 dòng tiêu đề kèm tên màu đang chọn
+     * và 1 hàng chấm màu cuộn ngang (không ghi tên dưới từng chấm). Số phút chỉ có màu trơn.
+     */
     private fun buildComboOpts() {
         val box = findViewById<LinearLayout>(R.id.llComboOpts)
         box.removeAllViews()
         val d = resources.displayMetrics.density
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
         fun section(title: String, key: String, solidOnly: Boolean) {
-            box.addView(TextView(this).apply {
-                text = title; setTextColor(0xFFB2EBF2.toInt()); textSize = 12f; setTypeface(typeface, Typeface.BOLD); letterSpacing = 0.12f
-                setPadding((4 * d).toInt(), (14 * d).toInt(), 0, (6 * d).toInt())
+            val cur = Prefs.i(this, key, 0).let { if (solidOnly && it >= ComboWidget.SOLIDS) 0 else it }
+            card.addView(TextView(this).apply {
+                text = android.text.SpannableStringBuilder(title).apply {
+                    val st = length; append("  ·  ${ComboWidget.SWATCHES[cur].name}")
+                    setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
+                    setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+                }
+                setTextColor(0xFFB2EBF2.toInt()); textSize = 13f
+                setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
             })
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
-                setPadding((6 * d).toInt(), (10 * d).toInt(), (6 * d).toInt(), (8 * d).toInt())
-            }
-            val cur = Prefs.i(this, key, 0)
             val list = if (solidOnly) ComboWidget.SWATCHES.take(ComboWidget.SOLIDS) else ComboWidget.SWATCHES
-            list.chunked(ComboWidget.SOLIDS).forEach { rowItems ->
+            // mỗi hàng 8 chấm chia đều bề ngang: màu trơn hàng trên, màu chuyển sắc hàng dưới (không phải cuộn)
+            list.chunked(ComboWidget.SOLIDS).forEach { items ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (k in 0 until ComboWidget.SOLIDS) {
-                    val cell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL }
-                    if (k < rowItems.size) {
-                        val sw = rowItems[k]; val idx = ComboWidget.SWATCHES.indexOf(sw)
+                    val cell = FrameLayout(this)
+                    if (k < items.size) {
+                        val sw = items[k]; val idx = ComboWidget.SWATCHES.indexOf(sw); val sel = idx == cur
                         val dot = View(this).apply {
-                            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(sw.top, sw.bottom)).apply {
-                                shape = GradientDrawable.OVAL
-                                setStroke(((if (idx == cur) 3f else 1f) * d).toInt(), if (idx == cur) Color.WHITE else 0x66FFFFFF)
+                            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                                GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.TRANSPARENT); if (sel) setStroke((2.5f * d).toInt(), Color.WHITE) },
+                                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(sw.top, sw.bottom)).apply {
+                                    shape = GradientDrawable.OVAL; setStroke((1 * d).toInt(), 0x55FFFFFF)
+                                })).apply { val ins = (4f * d).toInt(); setLayerInset(1, ins, ins, ins, ins) }
+                            contentDescription = sw.name
+                            setOnClickListener {
+                                Prefs.sp(this@MainActivity).edit().putInt(key, idx).apply()
+                                buildComboOpts(); renderComboPreview(); ComboWidget.updateAll(this@MainActivity)
                             }
                         }
-                        cell.addView(dot, LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()).apply { topMargin = (2 * d).toInt() })
-                        cell.addView(TextView(this).apply {
-                            text = sw.name; setTextColor(if (idx == cur) Color.WHITE else 0xCCFFFFFF.toInt()); textSize = 9.5f
-                            gravity = android.view.Gravity.CENTER; maxLines = 1
-                            if (idx == cur) setTypeface(typeface, Typeface.BOLD)
-                            setPadding(0, (4 * d).toInt(), 0, (6 * d).toInt())
-                        }, LinearLayout.LayoutParams(-1, -2))
-                        cell.setOnClickListener {
-                            Prefs.sp(this@MainActivity).edit().putInt(key, idx).apply()
-                            buildComboOpts(); renderComboPreview(); ComboWidget.updateAll(this@MainActivity)
-                        }
+                        cell.addView(dot, FrameLayout.LayoutParams((31 * d).toInt(), (31 * d).toInt(), android.view.Gravity.CENTER))
                     }
-                    row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(cell, LinearLayout.LayoutParams(0, (36 * d).toInt(), 1f))
                 }
                 card.addView(row)
             }
-            box.addView(card)
         }
-        section("MÀU SỐ PHÚT", ComboWidget.K_MIN, true)
-        section("MÀU CHỮ THỨ (CHỦ NHẬT…)", ComboWidget.K_NAME, false)
-        section("MÀU SỐ NGÀY", ComboWidget.K_DAY, false)
-        box.addView(TextView(this).apply {
-            text = "Số phút chỉ dùng màu trơn (đồng hồ chạy trực tiếp chỉ tô được một màu). Chữ thứ và số ngày dùng được cả màu chuyển sắc."
-            setTextColor(0xCCFFFFFF.toInt()); textSize = 12f; setPadding((4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt(), 0)
-        })
+        section("Số phút", ComboWidget.K_MIN, true)
+        section("Chữ thứ", ComboWidget.K_NAME, false)
+        section("Số ngày", ComboWidget.K_DAY, false)
+        box.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
     }
 
     private fun renderComboPreview(retry: Int = 0) {
