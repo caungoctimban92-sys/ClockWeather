@@ -270,7 +270,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Xem trước widget Lịch Tháng ở 3 kích thước (rộng / vừa / nhỏ). */
     private fun renderMonthPreviews(retry: Int = 0) {
-        fitPreview(findViewById(R.id.monthPrevFull), 340, 170, retry, { renderMonthPreviews(it) }) { MonthWidget.preview(this, MonthWidget.MODE_FULL) }
+        fitPreview(findViewById(R.id.monthPrevFull), 340, 248, retry, { renderMonthPreviews(it) }) { MonthWidget.preview(this, MonthWidget.MODE_FULL) }
         fitPreview(findViewById(R.id.monthPrevGrid), 250, 170, retry, { }) { MonthWidget.preview(this, MonthWidget.MODE_MONTH) }
         fitPreview(findViewById(R.id.monthPrevDay), 160, 170, retry, { }) { MonthWidget.preview(this, MonthWidget.MODE_DAY) }
     }
