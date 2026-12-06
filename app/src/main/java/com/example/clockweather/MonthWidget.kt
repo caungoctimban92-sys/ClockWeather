@@ -149,26 +149,11 @@ class MonthWidget : AppWidgetProvider() {
         private fun glass(c: Canvas, r: RectF, rad: Float, d: Float, strong: Boolean) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val path = Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) }
-            // bóng mờ nhẹ phía dưới để tách khỏi hình nền
-            if (strong) {
-                p.color = 0x33000000; p.maskFilter = BlurMaskFilter(6f * d, BlurMaskFilter.Blur.NORMAL)
-                c.drawRoundRect(RectF(r.left + 2 * d, r.top + 4 * d, r.right - 2 * d, r.bottom + 2 * d), rad, rad, p)
-                p.maskFilter = null
-            }
-            p.shader = lin(0f, r.top, 0f, r.bottom,
-                if (strong) intArrayOf(0x40FFFFFF, 0x24FFFFFF, 0x2A0A1030) else intArrayOf(0x30FFFFFF, 0x18FFFFFF, 0x1CFFFFFF),
-                floatArrayOf(0f, .5f, 1f))
-            c.drawPath(path, p)
+            // thân kính trong suốt 100%: không tô nền, không bóng đổ — chỉ giữ cạnh kính bên dưới
             c.save(); c.clipPath(path)
-            // vệt sáng mặt trên
-            p.shader = lin(0f, r.top, 0f, r.top + r.height() * 0.4f, intArrayOf(0x26FFFFFF, 0x00FFFFFF), floatArrayOf(0f, 1f))
-            c.drawRect(r.left, r.top, r.right, r.top + r.height() * 0.4f, p)
             // độ dày kính
-            p.style = Paint.Style.STROKE; p.strokeWidth = (if (strong) 9f else 6f) * d
-            p.shader = lin(r.left, r.top, r.right, r.bottom, intArrayOf(0x4DFFFFFF, 0x10FFFFFF, 0x04FFFFFF, 0x26FFFFFF), floatArrayOf(0f, .4f, .65f, 1f))
-            c.drawRoundRect(r, rad, rad, p)
-            p.strokeWidth = 4f * d
-            p.shader = lin(0f, r.top, 0f, r.bottom, intArrayOf(0x00000000, 0x00000000, 0x30000000), floatArrayOf(0f, .6f, 1f))
+            p.style = Paint.Style.STROKE; p.strokeWidth = (if (strong) 8f else 5f) * d
+            p.shader = lin(r.left, r.top, r.right, r.bottom, intArrayOf(0x40FFFFFF, 0x0AFFFFFF, 0x00FFFFFF, 0x1FFFFFFF), floatArrayOf(0f, .4f, .65f, 1f))
             c.drawRoundRect(r, rad, rad, p)
             c.restore()
             // viền sáng mảnh
@@ -183,7 +168,7 @@ class MonthWidget : AppWidgetProvider() {
         private fun tp(size: Float, color: Int, bold: Boolean, d: Float, align: Paint.Align = Paint.Align.CENTER) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size; this.color = color; textAlign = align
             typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
-            setShadowLayer(2f * d, 0f, 1f * d, 0x55000000)
+            setShadowLayer(2.5f * d, 0f, 1f * d, 0x99000000.toInt())
         }
 
         /** Vẽ chữ căn giữa dọc tại y, tự thu nhỏ nếu rộng quá maxW. */
