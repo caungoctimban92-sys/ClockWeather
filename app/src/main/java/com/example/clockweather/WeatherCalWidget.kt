@@ -234,7 +234,7 @@ class WeatherCalWidget : AppWidgetProvider() {
                 text("Đang tải thời tiết…", L, 486f, 38f, fMed, SOFT)
             }
             // câu châm ngôn
-            text(quoteOfDay(now), 40f, 585f, 42f, italic, 0xFFEDEDF0.toInt(), maxW = 992f)
+            text(quoteOfDay(now), 40f, 585f, 36f, italic, 0xFFEDEDF0.toInt(), maxW = 992f)
 
             // --- dự báo 7 ngày
             val days = try { WeatherRepo.forecast(ctx) } catch (e: Throwable) { emptyList() }
