@@ -135,6 +135,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
         findViewById<Button>(R.id.btnAddWxCal).setOnClickListener { addWidgetShortcut(WeatherCalWidget::class.java) }
+        findViewById<CompoundButton>(R.id.swWcQuote).apply {
+            isChecked = Prefs.b(this@MainActivity, WeatherCalWidget.K_QUOTE, true)
+            setOnCheckedChangeListener { _, v ->
+                Prefs.sp(this@MainActivity).edit().putBoolean(WeatherCalWidget.K_QUOTE, v).apply()
+                renderWxCalPreview(); bgWidgets { WeatherCalWidget.updateAll(it) }
+            }
+        }
         setupCountdown()
         findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
             val box = findViewById<LinearLayout>(R.id.llComboWrap)

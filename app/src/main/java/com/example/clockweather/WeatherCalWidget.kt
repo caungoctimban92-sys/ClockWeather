@@ -42,6 +42,7 @@ class WeatherCalWidget : AppWidgetProvider() {
 
     companion object {
         private const val W = 1072; private const val H = 860
+        const val K_QUOTE = "wc_quote"
         private const val CREAM = 0xFFF6F0E4.toInt(); private const val CORAL = 0xFFFF8A6E.toInt()
         private const val WHITE = 0xFFFFFFFF.toInt(); private const val SOFT = 0xFFE8E8EC.toInt()
 
@@ -234,7 +235,7 @@ class WeatherCalWidget : AppWidgetProvider() {
                 text("Đang tải thời tiết…", L, 486f, 38f, fMed, SOFT)
             }
             // câu châm ngôn
-            text(quoteOfDay(now), 40f, 585f, 36f, italic, 0xFFEDEDF0.toInt(), maxW = 992f)
+            if (Prefs.b(ctx, K_QUOTE, true)) text(quoteOfDay(now), 40f, 585f, 36f, italic, 0xFFEDEDF0.toInt(), maxW = 992f)
 
             // --- dự báo 7 ngày
             val days = try { WeatherRepo.forecast(ctx) } catch (e: Throwable) { emptyList() }
