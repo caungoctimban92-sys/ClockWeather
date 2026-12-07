@@ -148,6 +148,13 @@ class ComboWidget : AppWidgetProvider() {
                 p.shader = null
             }
 
+            // ---- dòng âm lịch viết tắt phía trên khung số ngày
+            run {
+                val l = LunarCalendar.convert(now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.MONTH) + 1, now.get(Calendar.YEAR))
+                val lt = "ÂL ${l.day}/${l.month}${if (l.leap) " nhuận" else ""} · ${LunarCalendar.canChi(l.year)}"
+                text(lt, 40f, 470f, 34f, fBold, WHITE, maxW = 500f)
+            }
+
             // ---- khung góc chuyển màu cam → hồng
             val x0 = 40f; val y0 = 488f; val x1 = 400f; val y1 = 935f; val bw = 7f
             val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
