@@ -70,6 +70,7 @@ class ClockWidget : AppWidgetProvider() {
             }
             try { ArtWidget.updateAll(ctx) } catch (e: Throwable) { }
             try { ComboWidget.updateAll(ctx) } catch (e: Throwable) { }
+            try { WeatherCalWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
         fun build(ctx: Context, wDp: Int = 300, hDp: Int = 220): RemoteViews {
