@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lịch Tổng Hợp: cố định 4x4 (không kéo giãn, tránh lỗi phóng/cắt ảnh trên một số máy) -->
+<!-- Lịch Tổng Hợp: mặc định 4x4, kéo to được (ảnh giữ tỷ lệ, không phóng/cắt); tối thiểu 300dp để máy lưới 5 cột vẫn cấp đủ 4x4 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp"
-    android:minHeight="250dp"
+    android:minWidth="300dp"
+    android:minHeight="300dp"
     android:targetCellWidth="4"
     android:targetCellHeight="4"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_combo"
     android:previewImage="@drawable/combo_widget_preview"
-    android:resizeMode="none"
+    android:resizeMode="horizontal|vertical"
+    android:minResizeWidth="300dp"
+    android:minResizeHeight="300dp"
     android:widgetCategory="home_screen" />

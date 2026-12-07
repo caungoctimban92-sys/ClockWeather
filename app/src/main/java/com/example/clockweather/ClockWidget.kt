@@ -83,7 +83,9 @@ class ClockWidget : AppWidgetProvider() {
             // Máy có lưới 5 cột (vd vivo X200 Pro) làm widget 4x3 hẹp và cao hơn thiết kế (330 x 241):
             // thu nhỏ chữ theo tỷ lệ rộng/cao thực tế; cỡ chữ hệ thống to cũng không làm tràn chữ.
             val aspect = wDp.toFloat() / hDp.coerceAtLeast(1)
-            val fit = (aspect / 1.25f).coerceIn(0.68f, 1f)
+            // kéo to (vd 5x4): chữ trên khay to theo widget để bố cục cân như bản 4x3 (330 x 241)
+            val grow = minOf(wDp / 330f, hDp / 241f)
+            val fit = if (grow >= 1.12f) grow.coerceAtMost(1.6f) else (aspect / 1.25f).coerceIn(0.68f, 1f)
             val fontScale = ctx.resources.configuration.fontScale.coerceAtLeast(1f)
             fun tx(id: Int, t: CharSequence?, sp: Float, c: Int) {
                 if (t != null) v.setTextViewText(id, t)
