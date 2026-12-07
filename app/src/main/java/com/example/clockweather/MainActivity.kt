@@ -158,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         setupArtOptions()
         setupWidgetChips()
         findViewById<View>(R.id.btnHowAdd).setOnClickListener { addWidgetShortcut() }
+        findViewById<Button>(R.id.btnAddSystem).setOnClickListener { addWidgetShortcut(SystemWidget::class.java) }
         findViewById<Button>(R.id.btnAddWidget).setOnClickListener { addWidgetShortcut() }
         findViewById<FlipCardView>(R.id.flipH).setLabel("Giờ")
         findViewById<FlipCardView>(R.id.flipM).setLabel("Phút")
@@ -509,6 +510,12 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.secSystem).visibility = if (widgetSel == 5) View.VISIBLE else View.GONE
+    }
+
+    /** Thẻ "Hệ thống": xem trước số liệu thật. */
+    private fun renderSystem(retry: Int = 0) {
+        fitPreview(findViewById(R.id.sysPrev), 340, 124, retry, { renderSystem(it) }) { SystemWidget.preview(this) }
     }
 
     /** Thẻ "Pin thiết bị": xem trước, nút xin quyền Bluetooth. */
@@ -536,7 +543,7 @@ class MainActivity : AppCompatActivity() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
         // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút một hàng, chia đều bề ngang
-        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược")
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược", "Hệ thống")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
@@ -554,7 +561,7 @@ class MainActivity : AppCompatActivity() {
                     setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
                     // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown(); if (i == 5) renderSystem() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -582,6 +589,7 @@ class MainActivity : AppCompatActivity() {
         MonthGridWidget::class.java -> "Lịch Tháng gọn (3x2)"
         DayCardWidget::class.java -> "Ngày Hôm Nay (2x2)"
         BatteryWidget::class.java -> "Pin thiết bị (2x2)"
+        SystemWidget::class.java -> "Hệ thống (2x2)"
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
@@ -661,7 +669,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: Intent?) {
         val t = i?.getIntExtra("tab", -1) ?: -1
         val ws = i?.getIntExtra("wsel", -1) ?: -1
-        if (ws in 0..4) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown() } catch (e: Throwable) { } }
+        if (ws in 0..5) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown(); if (ws == 5) renderSystem() } catch (e: Throwable) { } }
         if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
     }
 
@@ -673,7 +681,8 @@ class MainActivity : AppCompatActivity() {
         clockTools.resume()
         permPane.refresh()
         if (widgetSel == 3) try { renderBattery() } catch (e: Throwable) { }
-        bgWidgets { BatteryWidget.updateAll(it) }
+        if (widgetSel == 5) try { renderSystem() } catch (e: Throwable) { }
+        bgWidgets { BatteryWidget.updateAll(it); SystemWidget.updateAll(it) }
         try { updatePane.resume() } catch (e: Throwable) { }
         refreshAll()
         if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
@@ -938,10 +947,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secMonthW, R.id.secBattery, R.id.secCountdown)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

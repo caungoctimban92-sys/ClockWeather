@@ -286,6 +286,15 @@
 <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddCdList" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Widget danh sách 4x2 ra màn hình chính" />
 </LinearLayout>
 </LinearLayout>
+<LinearLayout android:id="@+id/secSystem" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hệ thống" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Pin, nhiệt độ pin, RAM, ROM\nMặc định 2x2, kéo giãn từ 1x1 đến 4x2" android:textColor="#A6FFFFFF" android:textSize="14sp" android:lineSpacingExtra="2dp" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bat_prev_bg" android:padding="16dp">
+<FrameLayout android:id="@+id/sysPrev" android:layout_width="match_parent" android:layout_height="120dp" />
+</FrameLayout>
+<androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAddSystem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingStart="26dp" android:paddingEnd="26dp" android:paddingTop="9dp" android:paddingBottom="9dp" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp" android:textAllCaps="false" android:text="Thêm Widget ra màn hình chính" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Chạm vào từng vòng để mở cài đặt Pin hoặc Bộ nhớ của máy. Widget đủ rộng sẽ hiện thêm dung lượng GB. Tự cập nhật khi pin thay đổi và khoảng 15 phút một lần, không chạy ngầm." android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
+</LinearLayout>
 <LinearLayout android:id="@+id/secBattery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:orientation="vertical" android:padding="18dp" android:visibility="gone">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">

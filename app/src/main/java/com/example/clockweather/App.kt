@@ -26,7 +26,7 @@ class App : Application() {
 
         // Widget Pin thiết bị: pin máy đổi → vẽ lại (chỉ khi % hoặc trạng thái sạc đổi)
         val bat = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, i: Intent) { try { BatteryWidget.onBatteryTick(ctx) } catch (e: Exception) { } }
+            override fun onReceive(ctx: Context, i: Intent) { try { BatteryWidget.onBatteryTick(ctx) } catch (e: Exception) { }; try { SystemWidget.onBatteryTick(ctx) } catch (e: Exception) { } }
         }
         val fb = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(bat, fb, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(bat, fb)

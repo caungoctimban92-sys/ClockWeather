@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Hệ thống: 4 vòng Pin · Nhiệt độ · RAM · ROM; 1 hàng (4 ô) hoặc 2 hàng (2+2) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/syRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/cd_glass_rim" android:padding="7dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/syRow0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+<ImageView android:id="@+id/syS0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/syS1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/syS2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/syS3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" />
+</LinearLayout>
+<LinearLayout android:id="@+id/syRow1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:visibility="gone">
+<ImageView android:id="@+id/syS4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" /><ImageView android:id="@+id/syS5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="1dp" android:scaleType="fitCenter" android:adjustViewBounds="false" android:visibility="gone" />
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>
