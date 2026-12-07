@@ -65,7 +65,8 @@ class ClockWidget : AppWidgetProvider() {
             for (id in ids) {
                 val o = mgr.getAppWidgetOptions(id)
                 val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300).coerceAtLeast(120)
-                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 220).coerceAtLeast(100)
+                // dọc màn hình: rộng = MIN_WIDTH, cao = MAX_HEIGHT
+                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).let { if (it > 0) it else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 241) }.coerceAtLeast(100)
                 try { mgr.updateAppWidget(id, build(ctx, w, h)) } catch (e: Throwable) { }
             }
             try { ArtWidget.updateAll(ctx) } catch (e: Throwable) { }
@@ -79,9 +80,14 @@ class ClockWidget : AppWidgetProvider() {
             val colIdx = Prefs.i(ctx, "wcolor", 0).coerceIn(PALETTE.indices)
             val col = PALETTE[colIdx]
 
+            // Máy có lưới 5 cột (vd vivo X200 Pro) làm widget 4x3 hẹp và cao hơn thiết kế (330 x 241):
+            // thu nhỏ chữ theo tỷ lệ rộng/cao thực tế; cỡ chữ hệ thống to cũng không làm tràn chữ.
+            val aspect = wDp.toFloat() / hDp.coerceAtLeast(1)
+            val fit = (aspect / 1.25f).coerceIn(0.68f, 1f)
+            val fontScale = ctx.resources.configuration.fontScale.coerceAtLeast(1f)
             fun tx(id: Int, t: CharSequence?, sp: Float, c: Int) {
                 if (t != null) v.setTextViewText(id, t)
-                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale)
+                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale * fit / fontScale)
                 v.setTextColor(id, c)
             }
 
@@ -159,6 +165,15 @@ class ClockWidget : AppWidgetProvider() {
             if (hol != null) tx(R.id.tvLunar2, hol, 13f, GOLD) else tx(R.id.tvLunar2, l2, 13f, col)
             val vis = if (showL) View.VISIBLE else View.INVISIBLE
             v.setViewVisibility(R.id.tvLunar1, vis); v.setViewVisibility(R.id.tvLunar2, vis)
+
+            // quả cầu thời tiết: giới hạn theo chiều rộng để không đè lên chữ khi widget hẹp
+            run {
+                val d = ctx.resources.displayMetrics.density
+                val boxH = hDp * 0.39f
+                val maxIcon = wDp * 0.29f
+                val pad = if (boxH > maxIcon) ((boxH - maxIcon) / 2f * d).toInt() else 0
+                v.setViewPadding(R.id.ivIcon, 0, pad, 0, pad)
+            }
 
             // thời tiết: góc phải
             tx(R.id.tvCity, WeatherRepo.cityName(ctx), 11f, col)
