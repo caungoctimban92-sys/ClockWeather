@@ -152,7 +152,8 @@ class ComboWidget : AppWidgetProvider() {
             run {
                 val l = LunarCalendar.convert(now.get(Calendar.DAY_OF_MONTH), now.get(Calendar.MONTH) + 1, now.get(Calendar.YEAR))
                 val lt = "ÂL ${l.day}/${l.month}${if (l.leap) " nhuận" else ""} · ${LunarCalendar.canChi(l.year)}"
-                text(lt, 40f, 470f, 34f, fBold, WHITE, maxW = 500f)
+                // căn giữa trên cạnh trên của khung số ngày (x 40 → 400)
+                text(lt, 220f, 472f, 29f, fBold, WHITE, Paint.Align.CENTER, maxW = 360f)
             }
 
             // ---- khung góc chuyển màu cam → hồng
