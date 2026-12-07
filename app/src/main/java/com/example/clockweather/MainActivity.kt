@@ -142,20 +142,9 @@ class MainActivity : AppCompatActivity() {
                 renderWxCalPreview(); bgWidgets { WeatherCalWidget.updateAll(it) }
             }
         }
-        findViewById<Button>(R.id.btnWxCalOpts).setOnClickListener {
-            val box = findViewById<View>(R.id.llWxCalWrap)
-            val open = box.visibility != View.VISIBLE
-            box.visibility = if (open) View.VISIBLE else View.GONE
-            (it as Button).text = if (open) "Tùy chỉnh • Đồng hồ Thời Tiết  ▴" else "Tùy chỉnh • Đồng hồ Thời Tiết  ▾"
-        }
+        findViewById<Button>(R.id.btnWxCalOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 4) 0 else 4) }
         setupCountdown()
-        findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
-            val box = findViewById<LinearLayout>(R.id.llComboWrap)
-            val open = box.visibility != View.VISIBLE
-            box.visibility = if (open) View.VISIBLE else View.GONE
-            (it as Button).text = if (open) "Tùy chỉnh • Lịch Tổng Hợp  ▴" else "Tùy chỉnh • Lịch Tổng Hợp  ▾"
-            if (open) buildComboOpts()
-        }
+        findViewById<Button>(R.id.btnComboOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 3) 0 else 3) }
         findViewById<Button>(R.id.btnAddMonth).setOnClickListener { addWidgetShortcut(MonthWidget::class.java) }
         findViewById<Button>(R.id.btnAddMonthGrid).setOnClickListener { addWidgetShortcut(MonthGridWidget::class.java) }
         findViewById<Button>(R.id.btnAddDayCard).setOnClickListener { addWidgetShortcut(DayCardWidget::class.java) }
@@ -310,9 +299,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.llArtOpts).visibility = if (f == 2) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnWidgetOpts).text = if (f == 1) "Tùy chỉnh widget  ▴" else "Tùy chỉnh widget  ▾"
         findViewById<Button>(R.id.btnArtOpts).text = if (f == 2) "Tùy chỉnh • Sơn Thủy Widget  ▴" else "Tùy chỉnh • Sơn Thủy Widget  ▾"
+        findViewById<View>(R.id.llComboWrap).visibility = if (f == 3) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnComboOpts).text = if (f == 3) "Tùy chỉnh • Lịch Tổng Hợp  ▴" else "Tùy chỉnh • Lịch Tổng Hợp  ▾"
+        if (f == 3) buildComboOpts()
+        findViewById<View>(R.id.llWxCalWrap).visibility = if (f == 4) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnWxCalOpts).text = if (f == 4) "Tùy chỉnh • Đồng hồ Thời Tiết  ▴" else "Tùy chỉnh • Đồng hồ Thời Tiết  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
-        val target = findViewById<View>(if (f == 2) R.id.hdrArt else R.id.hdrClock)
+        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
@@ -520,12 +514,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyWidgetVisibility() {
-        val clock = widgetSel == 0 && widgetFocus != 2
-        val art = widgetSel == 0 && widgetFocus != 1
+        // đang mở Tùy chỉnh của widget nào thì chỉ hiện widget đó (1 đồng hồ, 2 Sơn Thủy, 3 Lịch Tổng Hợp, 4 Đồng hồ Thời Tiết)
+        val clock = widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 1)
+        val art = widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 2)
         for (id in intArrayOf(R.id.hdrClock, R.id.secWidget)) findViewById<View>(id).visibility = if (clock) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrQr, R.id.secQr)) findViewById<View>(id).visibility = if (widgetSel == 1) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
-        for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo, R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && widgetFocus == 0) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 3)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
