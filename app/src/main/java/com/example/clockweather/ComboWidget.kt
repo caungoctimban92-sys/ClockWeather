@@ -125,9 +125,21 @@ class ComboWidget : AppWidgetProvider() {
             if (w != null) {
                 val desc = WeatherRepo.desc(w.code, w.isDay, w.wind).first
                 FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, 36f, 50f, 140f)
-                text(WeatherRepo.fmt(ctx, w.temp) + unit, 188f, 118f, 62f, fBold, WHITE)
+                // dòng 1: nhiệt độ + trạng thái (Nắng, Ít mây…) đứng cạnh nhau
+                val tStr = WeatherRepo.fmt(ctx, w.temp) + unit
+                text(tStr, 188f, 118f, 62f, fBold, WHITE)
+                p.typeface = fBold; p.textSize = 62f
+                val tx = 188f + p.measureText(tStr) + 14f
+                text(desc, tx, 118f, 32f, fBold, WHITE, maxW = 530f - tx)
+                // dòng 2: ghim vị trí + tên nơi ở
                 val city = try { WeatherRepo.cityName(ctx) } catch (e: Throwable) { "" }
-                text(if (city.isNotBlank()) "$desc · $city" else desc, 190f, 161f, 29f, fSemi, WHITE, maxW = 325f)
+                if (city.isNotBlank()) {
+                    val pin = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE53935.toInt() }
+                    c.drawCircle(200f, 144f, 9f, pin)
+                    c.drawPath(android.graphics.Path().apply { moveTo(192.3f, 148f); lineTo(207.7f, 148f); lineTo(200f, 164f); close() }, pin)
+                    c.drawCircle(200f, 144f, 3.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHITE })
+                    text(city, 216f, 161f, 29f, fSemi, WHITE, maxW = 314f)
+                }
                 text("Cao ${WeatherRepo.fmt(ctx, w.max)} · Thấp ${WeatherRepo.fmt(ctx, w.min)}", 190f, 201f, 26f, fSemi, 0xE6FFFFFF.toInt(), maxW = 325f)
             } else {
                 FlatWx.draw(c, "partly", true, 36f, 50f, 140f)
