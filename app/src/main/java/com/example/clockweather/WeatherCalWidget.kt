@@ -30,7 +30,11 @@ import java.util.Calendar
 class WeatherCalWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        for (id in ids) try { mgr.updateAppWidget(id, render(ctx)) } catch (e: Throwable) { }
+        for (id in ids) try { mgr.updateAppWidget(id, render(ctx, mgr, id)) } catch (e: Throwable) { }
+    }
+
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: android.os.Bundle) {
+        try { mgr.updateAppWidget(id, render(ctx, mgr, id)) } catch (e: Throwable) { }
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {
@@ -115,8 +119,15 @@ class WeatherCalWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = try { mgr.getAppWidgetIds(ComponentName(ctx, WeatherCalWidget::class.java)) } catch (e: Throwable) { IntArray(0) }
             if (ids.isEmpty()) return
+            for (id in ids) try { mgr.updateAppWidget(id, render(ctx, mgr, id)) } catch (e: Throwable) { }
+        }
+
+        /** Bản cho từng widget: giữ đúng tỷ lệ thiết kế trên máy có ô widget khác tỷ lệ. */
+        fun render(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val v = render(ctx)
-            for (id in ids) try { mgr.updateAppWidget(id, v) } catch (e: Throwable) { }
+            val (w, h) = WidgetFit.sizeDp(ctx, mgr, id)
+            WidgetFit.apply(v, WidgetFit.pads(ctx, w, h, W.toFloat(), H.toFloat()), R.id.wcBg, R.id.wcBox)
+            return v
         }
 
         fun render(ctx: Context): RemoteViews {
