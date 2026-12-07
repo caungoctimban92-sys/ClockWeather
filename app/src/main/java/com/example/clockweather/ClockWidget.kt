@@ -116,8 +116,8 @@ class ClockWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.rodTopOn, if (on) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.rodBotOn, if (on) View.VISIBLE else View.GONE)
 
-            // kiểu thẻ số: 0 = thẻ trắng (cũ), 1 = Glass Slab (kính trong, số trắng)
-            val slab = Prefs.i(ctx, "wcard", 0) == 1
+            // kiểu thẻ số: 0 = thẻ trắng (cũ), 1 = Glass Slab (kính trong, số trắng) — mặc định
+            val slab = Prefs.i(ctx, "wcard", 1) == 1
             val dens = ctx.resources.displayMetrics.density
             if (slab) {
                 val cwDp = ((wDp - 32f) / 2f - 2f).coerceAtLeast(40f)

@@ -100,8 +100,8 @@ class MainActivity : AppCompatActivity() {
         sw(R.id.swWLunar, "w_lunar", true)
         sw(R.id.swWSeam, "w_seam", true); sw(R.id.swWClips, "w_clips", true)
         sw(R.id.swHdr, "hdr_on", true)
-        spinner(R.id.spCard, "wcard", listOf("Thẻ trắng (kiểu cũ, mặc định)", "Glass Slab (kính trong)"))
-        spinner(R.id.spShelf, "shelf_style", listOf("Kính cũ (mặc định)", "Kính 3D bóng (mới)", "Bàn Kính 5D (trong suốt)"))
+        spinner(R.id.spCard, "wcard", listOf("Thẻ trắng (kiểu cũ)", "Glass Slab (kính trong, mặc định)"))
+        spinner(R.id.spShelf, "shelf_style", listOf("Kính cũ", "Kính 3D bóng", "Bàn Kính 5D (trong suốt, mặc định)"))
         spinner(R.id.spHdrFont, "hdr_font", HeaderArt.FONTS.map { it.name })
         spinner(R.id.spHdrColor, "hdr_color", HeaderArt.COLORS)
         styleColorSpinner()
@@ -846,7 +846,7 @@ class MainActivity : AppCompatActivity() {
         val s = findViewById<Spinner>(id)
         s.adapter = glassAdapter(items)
         glassPopup(s)
-        val def = when (key) { "wstyle" -> 1; "wtheme" -> 2; else -> 0 }  // mặc định: Kính lỏng iOS + chủ đề Đêm
+        val def = when (key) { "wstyle" -> 1; "wtheme" -> 2; "wcard" -> 1; "shelf_style" -> 2; else -> 0 }  // mặc định: Kính lỏng iOS + chủ đề Đêm; widget: Bàn Kính 5D + Glass Slab
         s.setSelection(Prefs.i(this, key, def))
         s.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, rowId: Long) {
