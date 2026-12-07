@@ -226,11 +226,11 @@ class WeatherCalWidget : AppWidgetProvider() {
             val w = try { WeatherRepo.cached(ctx) } catch (e: Throwable) { null }
             if (w != null) {
                 FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, L, 438f, 96f)
-                val t = WeatherRepo.fmt(ctx, w.temp) + "°"
+                val t = WeatherRepo.fmt(ctx, w.temp)
                 digits(t, L + 112f, 486f, 104f, CORAL, Paint.Align.LEFT)
                 p.typeface = serif; p.textSize = 104f
                 val tx = L + 112f + p.measureText(t) + 30f
-                text("${WeatherRepo.fmt(ctx, w.max)}° / ${WeatherRepo.fmt(ctx, w.min)}°", tx, 493f, 40f, fMed, SOFT, maxW = W - 30f - tx)
+                text("${WeatherRepo.fmt(ctx, w.max)} / ${WeatherRepo.fmt(ctx, w.min)}", tx, 493f, 40f, fMed, SOFT, maxW = W - 30f - tx)
             } else {
                 text("Đang tải thời tiết…", L, 486f, 38f, fMed, SOFT)
             }

@@ -142,6 +142,12 @@ class MainActivity : AppCompatActivity() {
                 renderWxCalPreview(); bgWidgets { WeatherCalWidget.updateAll(it) }
             }
         }
+        findViewById<Button>(R.id.btnWxCalOpts).setOnClickListener {
+            val box = findViewById<View>(R.id.llWxCalWrap)
+            val open = box.visibility != View.VISIBLE
+            box.visibility = if (open) View.VISIBLE else View.GONE
+            (it as Button).text = if (open) "Tùy chỉnh • Đồng hồ Thời Tiết  ▴" else "Tùy chỉnh • Đồng hồ Thời Tiết  ▾"
+        }
         setupCountdown()
         findViewById<Button>(R.id.btnComboOpts).setOnClickListener {
             val box = findViewById<LinearLayout>(R.id.llComboWrap)
@@ -964,7 +970,7 @@ class MainActivity : AppCompatActivity() {
             R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
