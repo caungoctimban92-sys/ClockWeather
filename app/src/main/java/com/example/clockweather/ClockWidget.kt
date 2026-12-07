@@ -74,6 +74,23 @@ class ClockWidget : AppWidgetProvider() {
             try { WeatherCalWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
+        /** Hệ số thu chữ khi font hệ thống (font chủ đề) to hơn font chuẩn Roboto; 1 nếu gần bằng. */
+        private fun fontFix(): Float = try {
+            val p = android.graphics.Paint().apply { typeface = android.graphics.Typeface.SANS_SERIF; textSize = 100f }
+            val fm = p.fontMetrics
+            val f = minOf(132.7f / (fm.bottom - fm.top), 631.2f / p.measureText("Năm Bính Ngọ"), 1f)
+            if (f > 0.95f) 1f else f.coerceAtLeast(0.7f)
+        } catch (e: Throwable) { 1f }
+
+        /** "Thành phố Hồ Chí Minh, TP. Hồ Chí Minh" -> "TP. Hồ Chí Minh"; "Thành phố X" -> "TP. X". */
+        fun shortCity(s: String): String {
+            fun core(x: String) = x.trim().removePrefix("Thành phố ").removePrefix("TP. ").removePrefix("TP ").removePrefix("Tỉnh ").trim()
+            fun abbr(x: String) = x.trim().replace(Regex("^Thành phố "), "TP. ")
+            val parts = s.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.size >= 2 && core(parts[0]).equals(core(parts.last()), ignoreCase = true)) return abbr(parts.last()).let { if (it.startsWith("TP.")) it else it }
+            return parts.joinToString(", ") { abbr(it) }
+        }
+
         fun build(ctx: Context, wDp: Int = 300, hDp: Int = 220): RemoteViews {
             val v = RemoteViews(ctx.packageName, LAYOUTS[Prefs.i(ctx, "wfont", 0).coerceIn(0, 4)])
             val scale = Prefs.i(ctx, "wscale", 100) / 100f
@@ -87,9 +104,11 @@ class ClockWidget : AppWidgetProvider() {
             val grow = minOf(wDp / 330f, hDp / 241f)
             val fit = if (grow >= 1.12f) grow.coerceAtMost(1.6f) else (aspect / 1.25f).coerceIn(0.68f, 1f)
             val fontScale = ctx.resources.configuration.fontScale.coerceAtLeast(1f)
+            // Font chủ đề của máy (vd vivo) to/cao hơn font chuẩn -> thu chữ trên khay cho vừa khung
+            val ff = fontFix()
             fun tx(id: Int, t: CharSequence?, sp: Float, c: Int) {
                 if (t != null) v.setTextViewText(id, t)
-                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale * fit / fontScale)
+                v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale * fit * ff / fontScale)
                 v.setTextColor(id, c)
             }
 
@@ -178,7 +197,18 @@ class ClockWidget : AppWidgetProvider() {
             }
 
             // thời tiết: góc phải
-            tx(R.id.tvCity, WeatherRepo.cityName(ctx), 11f, col)
+            run {
+                // tên nơi ở: rút gọn tên lặp; dài quá thì chữ tự nhỏ lại, không lấn sang icon thời tiết
+                val city = shortCity(WeatherRepo.cityName(ctx))
+                val base = 11f * scale * fit * ff / fontScale
+                val maxWdp = (wDp * 0.5f - 42f).coerceAtLeast(60f)
+                val pp = android.graphics.Paint().apply { typeface = android.graphics.Typeface.SANS_SERIF; textSize = base * fontScale * 10f }
+                val wdp = pp.measureText(city) / 10f
+                val sz = if (wdp > maxWdp) (base * maxWdp / wdp).coerceAtLeast(base * 0.62f) else base
+                v.setTextViewText(R.id.tvCity, city)
+                v.setTextViewTextSize(R.id.tvCity, TypedValue.COMPLEX_UNIT_SP, sz)
+                v.setTextColor(R.id.tvCity, col)
+            }
             val w = WeatherRepo.cached(ctx)
             if (w != null) {
                 val (txt, icon) = WeatherRepo.desc(w.code, w.isDay, w.wind)
