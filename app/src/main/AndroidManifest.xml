@@ -81,7 +81,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/combo_widget_info" />
         </receiver>
-        <receiver android:name=".WeatherCalWidget" android:exported="true" android:label="Đồng hồ Lịch Thời Tiết">
+        <receiver android:name=".WeatherCalWidget" android:exported="true" android:label="Đồng hồ Thời Tiết">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />

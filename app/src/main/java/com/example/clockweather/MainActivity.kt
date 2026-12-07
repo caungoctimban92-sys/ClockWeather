@@ -604,7 +604,7 @@ class MainActivity : AppCompatActivity() {
         BatteryWidget::class.java -> "Pin thiết bị (2x2)"
         SystemWidget::class.java -> "Hệ thống (2x2)"
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
-        WeatherCalWidget::class.java -> "Đồng hồ Lịch Thời Tiết (4x3)"
+        WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
