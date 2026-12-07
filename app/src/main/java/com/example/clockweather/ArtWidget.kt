@@ -205,9 +205,8 @@ class ArtWidget : AppWidgetProvider() {
         fun render(ctx: Context, wDp: Int = 0, hDp: Int = 0): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_art)
             val wi = 900; val hi = 657
-            try { v.setImageViewBitmap(R.id.artBg, background(ctx, wi, hi, wi / 350f, wi / 360f)) } catch (e: Throwable) { }
+            try { v.setImageViewBitmap(R.id.artBg, WidgetFit.big(background(ctx, wi, hi, wi / 350f, wi / 360f))) } catch (e: Throwable) { }
             v.setViewVisibility(R.id.artDigBox, if (on(ctx, "aw_dig", true)) View.VISIBLE else View.GONE)
-            WidgetFit.apply(v, WidgetFit.pads(ctx, wDp, hDp, wi.toFloat(), hi.toFloat()), R.id.artBg, R.id.artHandsBox, R.id.artDigBox)
             val fmt = if (Prefs.b(ctx, "h24", true)) "HH:mm" else "h:mm"
             v.setCharSequence(R.id.artDig, "setFormat24Hour", fmt)
             v.setCharSequence(R.id.artDig, "setFormat12Hour", fmt)

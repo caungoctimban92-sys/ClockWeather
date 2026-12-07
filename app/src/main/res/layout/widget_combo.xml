@@ -2,9 +2,10 @@
 <!-- Lịch Tổng Hợp: ảnh nền vẽ sẵn (thời tiết, thứ, số ngày, lịch tháng) + giờ/phút chạy trực tiếp bằng TextClock.
      Khung thiết kế 1000 x 980: vị trí giờ/phút tính theo trọng số khớp với ảnh nền. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cbRoot" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/cbBg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/cbBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
     <!-- phút: chữ cực lớn, đường chân chữ ở y=345, cỡ chữ 330 -->
-    <LinearLayout android:id="@+id/cbBox1" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/cbBox1" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/cbBg" android:layout_alignTop="@id/cbBg" android:layout_alignRight="@id/cbBg" android:layout_alignBottom="@id/cbBg" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="25" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="400" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="556" />
@@ -17,7 +18,7 @@
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="555" />
     </LinearLayout>
     <!-- giờ: chữ nhỏ hơn, lệch xuống, căn phải sát vạch dọc -->
-    <LinearLayout android:id="@+id/cbBox2" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/cbBox2" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/cbBg" android:layout_alignTop="@id/cbBg" android:layout_alignRight="@id/cbBg" android:layout_alignBottom="@id/cbBg" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="200" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="182" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="290" />
@@ -30,4 +31,5 @@
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="598" />
     </LinearLayout>
+</RelativeLayout>
 </FrameLayout>

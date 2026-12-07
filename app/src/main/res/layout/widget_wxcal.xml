@@ -3,8 +3,9 @@
      + giờ/phút chạy trực tiếp bằng TextClock chữ có chân. Khung thiết kế 1072 x 860; hộp chữ số y 87→373
      (chân chữ ở y≈312), giờ:phút một khối căn trái từ x=424. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wcRoot" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/wcBg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
-    <LinearLayout android:id="@+id/wcBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/wcBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/wcBox" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/wcBg" android:layout_alignTop="@id/wcBg" android:layout_alignRight="@id/wcBg" android:layout_alignBottom="@id/wcBg" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="87" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="286" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="424" />
@@ -18,4 +19,5 @@
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="487" />
     </LinearLayout>
+</RelativeLayout>
 </FrameLayout>

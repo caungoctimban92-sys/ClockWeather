@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/artRoot" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/artBg" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:importantForAccessibility="no" />
-    <LinearLayout android:id="@+id/artHandsBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/artBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/artHandsBox" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/artBg" android:layout_alignTop="@id/artBg" android:layout_alignRight="@id/artBg" android:layout_alignBottom="@id/artBg" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="207" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="312" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="147" />
@@ -12,7 +12,7 @@
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="211" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/artDigBox" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/artBg" android:layout_alignTop="@id/artBg" android:layout_alignRight="@id/artBg" android:layout_alignBottom="@id/artBg" android:orientation="vertical">
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="392" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="79" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="557" />
@@ -26,4 +26,5 @@
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="259" />
     </LinearLayout>
+</RelativeLayout>
 </FrameLayout>

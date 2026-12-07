@@ -122,17 +122,15 @@ class WeatherCalWidget : AppWidgetProvider() {
             for (id in ids) try { mgr.updateAppWidget(id, render(ctx, mgr, id)) } catch (e: Throwable) { }
         }
 
-        /** Bản cho từng widget: giữ đúng tỷ lệ thiết kế trên máy có ô widget khác tỷ lệ. */
+        /** Bản cho từng widget (tỷ lệ được giữ trong layout: ảnh tự co vừa ô thật, chữ/kim bám theo ảnh). */
         fun render(ctx: Context, mgr: AppWidgetManager, id: Int): RemoteViews {
             val v = render(ctx)
-            val (w, h) = WidgetFit.sizeDp(ctx, mgr, id)
-            WidgetFit.apply(v, WidgetFit.pads(ctx, w, h, W.toFloat(), H.toFloat()), R.id.wcBg, R.id.wcBox)
             return v
         }
 
         fun render(ctx: Context): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_wxcal)
-            try { v.setImageViewBitmap(R.id.wcBg, background(ctx)) } catch (e: Throwable) { }
+            try { v.setImageViewBitmap(R.id.wcBg, WidgetFit.big(background(ctx))) } catch (e: Throwable) { }
             // giờ:phút với dấu hai chấm màu cam (định dạng có màu: TextClock giữ nguyên màu khi thay số)
             try {
                 val f = android.text.SpannableString("HH:mm").apply {
