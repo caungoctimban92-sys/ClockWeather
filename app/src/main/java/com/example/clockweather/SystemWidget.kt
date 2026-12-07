@@ -211,29 +211,29 @@ class SystemWidget : AppWidgetProvider() {
             val cx = bw / 2f; val cy = 112f; val r = 92f; val sw = 22f
             val oval = RectF(cx - r, cy - r, cx + r, cy + r)
 
-            val value: Float; val frac: Float; val color: Int; val main: String; val label: String
+            val value: Float; val frac: Float; val col: Int; val main: String; val label: String
             when (kind) {
                 K_BAT -> {
                     value = info.level.toFloat(); frac = info.level / 100f
-                    color = when { info.level < 0 -> 0x80FFFFFF.toInt(); info.level < 20 -> RED; info.level < 50 -> YELLOW; else -> GREEN }
+                    col = when { info.level < 0 -> 0x80FFFFFF.toInt(); info.level < 20 -> RED; info.level < 50 -> YELLOW; else -> GREEN }
                     main = if (info.level >= 0) "${info.level}%" else "--"
                     label = if (info.charging) "Đang sạc" else "Pin"
                 }
                 K_TEMP -> {
                     value = info.temp; frac = if (info.temp.isNaN()) 0f else (info.temp / 50f).coerceIn(0f, 1f)
-                    color = when { info.temp.isNaN() -> 0x80FFFFFF.toInt(); info.temp < 38f -> GREEN; info.temp < 43f -> YELLOW; else -> RED }
+                    col = when { info.temp.isNaN() -> 0x80FFFFFF.toInt(); info.temp < 38f -> GREEN; info.temp < 43f -> YELLOW; else -> RED }
                     main = if (info.temp.isNaN()) "--" else String.format("%.1f°C", info.temp).replace('.', ',')
                     label = "Nhiệt độ pin"
                 }
                 K_RAM -> {
                     val p = pct(info.ramUsed, info.ramTotal); value = p.toFloat(); frac = p / 100f
-                    color = when { p < 0 -> 0x80FFFFFF.toInt(); p < 70 -> GREEN; p < 85 -> YELLOW; else -> RED }
+                    col = when { p < 0 -> 0x80FFFFFF.toInt(); p < 70 -> GREEN; p < 85 -> YELLOW; else -> RED }
                     main = if (p >= 0) "$p%" else "--"
                     label = if (detail && info.ramTotal > 0) "RAM · ${gb(info.ramUsed, true)}/${ramTotalLabel(info.ramTotal)} GB" else "RAM"
                 }
                 else -> {
                     val p = pct(info.romUsed, info.romTotal); value = p.toFloat(); frac = p / 100f
-                    color = when { p < 0 -> 0x80FFFFFF.toInt(); p < 70 -> GREEN; p < 85 -> YELLOW; else -> RED }
+                    col = when { p < 0 -> 0x80FFFFFF.toInt(); p < 70 -> GREEN; p < 85 -> YELLOW; else -> RED }
                     main = if (p >= 0) "$p%" else "--"
                     label = if (detail && info.romTotal > 0) "ROM · ${gb(info.romUsed, false)}/${gb(info.romTotal, false)} GB" else "ROM"
                 }
@@ -242,7 +242,7 @@ class SystemWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw }
             p.color = 0x46FFFFFF; c.drawOval(oval, p)
             if (frac > 0f && value >= 0f) {
-                p.color = color
+                p.color = col
                 if (frac >= 1f) c.drawOval(oval, p)
                 else { p.strokeCap = Paint.Cap.ROUND; c.drawArc(oval, -90f, 360f * frac, false, p) }
             }
