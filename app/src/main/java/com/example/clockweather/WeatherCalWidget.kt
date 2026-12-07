@@ -122,6 +122,14 @@ class WeatherCalWidget : AppWidgetProvider() {
         fun render(ctx: Context): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_wxcal)
             try { v.setImageViewBitmap(R.id.wcBg, background(ctx)) } catch (e: Throwable) { }
+            // giờ:phút với dấu hai chấm màu cam (định dạng có màu: TextClock giữ nguyên màu khi thay số)
+            try {
+                val f = android.text.SpannableString("HH:mm").apply {
+                    setSpan(android.text.style.ForegroundColorSpan(CORAL), 2, 3, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                v.setCharSequence(R.id.wcTime, "setFormat24Hour", f)
+                v.setCharSequence(R.id.wcTime, "setFormat12Hour", f)
+            } catch (e: Throwable) { }
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             v.setOnClickPendingIntent(R.id.wcRoot, PendingIntent.getActivity(ctx, 81,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl))
@@ -212,11 +220,6 @@ class WeatherCalWidget : AppWidgetProvider() {
                 c.drawCircle(L + 17f, 75f, 5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHITE })
                 text(city, L + 46f, 84f, 42f, fMed, SOFT, maxW = W - 40f - (L + 46f))
             }
-            // dấu hai chấm màu cam giữa giờ và phút (giờ/phút là TextClock trong layout)
-            run {
-                val cp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CORAL }
-                c.drawCircle(712f, 203f, 15f, cp); c.drawCircle(712f, 272f, 15f, cp)
-            }
             // âm lịch
             try {
                 val l = LunarCalendar.convert(dd, mm, yy)
@@ -248,7 +251,9 @@ class WeatherCalWidget : AppWidgetProvider() {
                 val cal = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i) }
                 text(THU_NGAN[cal.get(Calendar.DAY_OF_WEEK) - 1], cx, strip.top + 52f, 40f, fSemi, if (i == 0) CORAL else WHITE, Paint.Align.CENTER)
                 val d = list.getOrNull(i)
-                if (d != null) FlatWx.draw(c, FlatWx.kind(d.code, 0.0), true, cx - 40f, strip.top + 82f, 80f)
+                // hôm nay: dùng đúng icon thời tiết hiện tại cho khớp với dòng nhiệt độ phía trên
+                if (i == 0 && w != null) FlatWx.draw(c, FlatWx.kind(w.code, w.wind), w.isDay, cx - 40f, strip.top + 82f, 80f)
+                else if (d != null) FlatWx.draw(c, FlatWx.kind(d.code, 0.0), true, cx - 40f, strip.top + 82f, 80f)
                 else text("–", cx, strip.top + 122f, 40f, fSemi, SOFT, Paint.Align.CENTER)
             }
 
