@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.clockweather"
         minSdk = 24
         targetSdk = 34
-        versionCode = 92
-        versionName = "1.91"
+        versionCode = 93
+        versionName = "1.92"
     }
     buildTypes {
         getByName("debug") {
