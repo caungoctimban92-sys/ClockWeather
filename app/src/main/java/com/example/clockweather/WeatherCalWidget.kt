@@ -153,14 +153,14 @@ class WeatherCalWidget : AppWidgetProvider() {
             // ===== lớp kính: thẻ lịch + dải dự báo (trong suốt 85%), không đổ bóng
             val card = RectF(40f, 40f, 380f, 520f)
             val strip = RectF(40f, 640f, 1032f, 820f)
-            // bán kính góc khớp với viền kính 9-patch (~24dp)
-            val RAD = 66f
+            // bán kính góc đúng bằng góc của viền kính 9-patch (72px ở xxhdpi = 24dp, máy tự co giãn theo mật độ màn hình)
+            val RAD = 24f * ctx.resources.displayMetrics.density + 2f
             glassBox(ctx, oc, card, RAD, glowAt = Pair(card.left + 30f, card.bottom - 30f), glowR = 240f, glowA = 0x50, withRim = false)
             glassBox(ctx, oc, strip, RAD, glowAt = Pair(strip.left + 80f, strip.bottom), glowR = 220f, glowA = 0x3A)
             // dải đỏ "THÁNG M" ở đầu thẻ
             run {
                 oc.save()
-                val clip = Path().apply { addRoundRect(card, RAD, RAD, Path.Direction.CW) }
+                val clip = Path().apply { addRoundRect(RectF(card.left + 1.5f, card.top + 1.5f, card.right - 1.5f, card.bottom), RAD, RAD, Path.Direction.CW) }
                 oc.clipPath(clip)
                 val hp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     shader = LinearGradient(0f, card.top, 0f, card.top + 86f, 0xFAD65254.toInt(), 0xFABA3A40.toInt(), Shader.TileMode.CLAMP)
