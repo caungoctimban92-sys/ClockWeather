@@ -8,8 +8,12 @@ import androidx.core.content.ContextCompat
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_MY_PACKAGE_REPLACED -> AlarmStore.scheduleAll(ctx)
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> AlarmStore.scheduleAll(ctx)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                AlarmStore.scheduleAll(ctx)
+                // Vừa cập nhật app: vẽ lại mọi widget đang đặt theo giao diện mới (không cần xoá thêm lại hay khởi động lại máy)
+                refreshAllWidgets(ctx)
+            }
             AlarmStore.ACT_ALARM -> {
                 val a = AlarmStore.find(ctx, intent.getIntExtra("id", 0)) ?: return
                 if (a.days == 0) {
@@ -35,5 +39,18 @@ class AlarmReceiver : BroadcastReceiver() {
         try { ContextCompat.startForegroundService(ctx, i) } catch (e: Exception) {
             try { ctx.startActivity(Intent(ctx, AlarmRingActivity::class.java).putExtra("label", label).putExtra("snooze", snooze).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
         }
+    }
+
+    private fun refreshAllWidgets(ctx: Context) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return
+        try {
+            val mgr = android.appwidget.AppWidgetManager.getInstance(ctx)
+            for (p in mgr.getInstalledProvidersForPackage(ctx.packageName, null)) {
+                val ids = mgr.getAppWidgetIds(p.provider)
+                if (ids.isEmpty()) continue
+                ctx.sendBroadcast(Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .setComponent(p.provider).putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+            }
+        } catch (e: Throwable) { }
     }
 }
