@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giữ lại tài nguyên được gọi theo tên trong code (getIdentifier), không để bước thu gọn xoá mất -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/bank_*,@drawable/shelf_*,@id/mwD*,@id/mwL*,@id/mwCell*" />

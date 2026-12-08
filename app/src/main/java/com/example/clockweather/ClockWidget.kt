@@ -38,7 +38,16 @@ class ClockWidget : AppWidgetProvider() {
 
     private fun run(ctx: Context) {
         val pr = goAsync()
-        thread { try { WeatherRepo.refreshLocation(ctx); WeatherRepo.fetch(ctx); updateAll(ctx) } finally { pr.finish() } }
+        thread {
+            try {
+                // Tiết kiệm pin: dữ liệu còn mới (<10 phút) thì không tải lại; màn hình tắt thì chỉ tải khi cũ hơn 1 giờ
+                // (mở máy lên app tự làm mới nếu cũ hơn 15 phút)
+                val age = System.currentTimeMillis() - Prefs.sp(ctx).getLong("w_time", 0L)
+                val screenOn = try { (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive } catch (e: Throwable) { true }
+                if (age > 10 * 60_000L && (screenOn || age > 60 * 60_000L)) { WeatherRepo.refreshLocation(ctx); WeatherRepo.fetch(ctx) }
+                updateAll(ctx)
+            } finally { pr.finish() }
+        }
     }
 
     companion object {

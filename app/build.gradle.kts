@@ -19,12 +19,16 @@ android {
         targetSdk = 34
         versionCode = 101
         versionName = "2.00"
+        // chỉ giữ chuỗi tiếng Việt + tiếng Anh của thư viện (bỏ ~80 ngôn ngữ không dùng)
+        resourceConfigurations += listOf("vi", "en")
     }
     buildTypes {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("fixed")
             // Thu gọn mã: bỏ phần thư viện không dùng để app nhẹ hơn (giữ nguyên chữ ký nên vẫn cập nhật đè bình thường)
             isMinifyEnabled = true
+            // bỏ ảnh/giao diện thừa của thư viện không dùng tới
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

@@ -8,14 +8,14 @@ import android.content.IntentFilter
 import android.os.Build
 import kotlin.concurrent.thread
 
-/** Khi người dùng bật màn hình / mở khóa máy thì làm mới thời tiết (nếu dữ liệu cũ hơn 3 phút). */
+/** Khi người dùng bật màn hình / mở khóa máy thì làm mới thời tiết (nếu dữ liệu cũ hơn 15 phút: đỡ tải mạng mỗi lần mở khoá). */
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
         val r = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, i: Intent) {
                 val t = Prefs.sp(ctx).getLong("w_time", 0L)
-                if (System.currentTimeMillis() - t < 3 * 60 * 1000L) return
+                if (System.currentTimeMillis() - t < 15 * 60 * 1000L) return
                 thread {
                     try { WeatherRepo.refreshLocation(ctx); WeatherRepo.fetch(ctx); ClockWidget.updateAll(ctx) } catch (e: Exception) { }
                 }
