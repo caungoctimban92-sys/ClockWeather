@@ -581,9 +581,10 @@ class MainActivity : AppCompatActivity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             MapVnWidget.BGS.forEachIndexed { i, name ->
                 val chip = TextView(this).apply {
-                    text = name; textSize = 13f; gravity = android.view.Gravity.CENTER
-                    setTextColor(Color.WHITE); setTypeface(typeface, if (i == cur) Typeface.BOLD else Typeface.NORMAL)
-                    setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
+                    text = name; textSize = 14f; gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
+                    setPadding((8 * d).toInt(), 0, (8 * d).toInt(), 0)
                     background = GradientDrawable().apply {
                         cornerRadius = 20 * d
                         if (i == 1) { colors = intArrayOf(0xFF3A2478.toInt(), 0xFF963C6E.toInt(), 0xFFEC8C28.toInt()); orientation = GradientDrawable.Orientation.TOP_BOTTOM }
@@ -592,7 +593,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     setOnClickListener { Prefs.sp(this@MainActivity).edit().putInt(MapVnWidget.K_BG, i).apply(); changed() }
                 }
-                row.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = (10 * d).toInt() })
+                row.addView(chip, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f).apply { if (i > 0) marginStart = (12 * d).toInt() })
             }
             c.addView(row)
             box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })

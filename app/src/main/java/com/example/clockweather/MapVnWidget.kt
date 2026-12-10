@@ -57,7 +57,7 @@ class MapVnWidget : AppWidgetProvider() {
             MapCol("Xanh ngọc", 0xFF3CC8B4.toInt()), MapCol("Xanh dương", 0xFF5096F0.toInt()), MapCol("Hồng", 0xFFF06EA0.toInt()),
             MapCol("Tím", 0xFF9664E6.toInt()),
         )
-        val BGS = listOf("Trong suốt", "Hoàng hôn · Trống đồng")
+        val BGS = listOf("Trong suốt", "Trống đồng")
 
         private const val GOLD = 0xFFFFC850.toInt(); private const val SOFT = 0xFFE8ECF0.toInt(); private const val WHITE = 0xFFFFFFFF.toInt()
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
