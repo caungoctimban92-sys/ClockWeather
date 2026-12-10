@@ -278,7 +278,7 @@ class MapVnWidget : AppWidgetProvider() {
                         val pw = tw + 44f; val ph = 56f
                         fun bx(x0: Float, y0: Float, x1: Float, y1: Float) = RectF(MOX + x0 * MSC, MOY + y0 * MSC, MOX + x1 * MSC, MOY + y1 * MSC)
                         val obst = listOf(bx(235f, 182f, 445f, 262f), bx(262f, 298f, 445f, 384f),
-                            RectF(0f, 0f, W.toFloat(), 88f), RectF(0f, 88f, 578f, 400f), RectF(0f, 400f, 560f, 620f), RectF(0f, 628f, W.toFloat(), H.toFloat()))
+                            RectF(0f, 0f, W.toFloat(), 80f), RectF(0f, 80f, 578f, 400f), RectF(0f, 400f, 560f, 620f), RectF(0f, 628f, W.toFloat(), H.toFloat()))
                         fun ok(r: RectF) = r.left >= 10f && r.right <= W - 10f && obst.none { RectF.intersects(it, r) }
                         val cands = listOf(x + 46f to y - 92f, x - 46f - pw to y - 92f, x - pw / 2 to y - 130f, x + 46f to y + 40f, x - 46f - pw to y + 40f,
                             x - pw / 2 to y + 60f, x + 60f to y - 28f, x - 60f - pw to y - 28f, x + 46f to y - 150f, x - 46f - pw to y - 150f)
