@@ -121,7 +121,7 @@ class MapVnWidget : AppWidgetProvider() {
             rim(ctx, oc, strip)
 
             // ===== bản đồ
-            drawMap(ctx, oc)
+            drawMap(ctx, oc, font(ctx, R.font.cb_inter_semibold))
 
             // ===== lớp chữ (có bóng đổ)
             val layer = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
@@ -224,7 +224,7 @@ class MapVnWidget : AppWidgetProvider() {
         private data class Quad(val a: String, val b: String, val x: Float, val y: Float)
 
         /** Bản đồ: bóng mờ, viền trắng, tô màu đã chọn, ngôi sao miền Bắc, vòng sáng ở vị trí người dùng. */
-        private fun drawMap(ctx: Context, oc: Canvas) {
+        private fun drawMap(ctx: Context, oc: Canvas, fSemi: Typeface) {
             val land = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
             val lc = Canvas(land)
             try {
@@ -268,6 +268,29 @@ class MapVnWidget : AppWidgetProvider() {
                     oc.drawCircle(x, y, 26f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         shader = RadialGradient(x, y, 26f, 0xAA78DCFF.toInt(), 0x0078DCFF, Shader.TileMode.CLAMP)
                     })
+                    val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = 0x46FFFFFF }
+                    oc.drawCircle(x, y, 30f, ring); ring.color = 0x78FFFFFF; oc.drawCircle(x, y, 23f, ring)
+                    // nhãn tên tỉnh (viên kính tối + đường nối), tự chọn chỗ không đè Hoàng Sa, Trường Sa, chữ, dải thời tiết
+                    val prov = try { ClockWidget.shortCity(WeatherRepo.cityName(ctx)).split(",").last().trim() } catch (e: Throwable) { "" }
+                    if (prov.isNotEmpty()) {
+                        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = fSemi; textSize = 30f; color = WHITE; textAlign = Paint.Align.CENTER }
+                        var tw = tp.measureText(prov); if (tw > 300f) { tp.textSize = 30f * 300f / tw; tw = 300f }
+                        val pw = tw + 44f; val ph = 56f
+                        fun bx(x0: Float, y0: Float, x1: Float, y1: Float) = RectF(MOX + x0 * MSC, MOY + y0 * MSC, MOX + x1 * MSC, MOY + y1 * MSC)
+                        val obst = listOf(bx(235f, 182f, 445f, 262f), bx(262f, 298f, 445f, 384f),
+                            RectF(0f, 0f, W.toFloat(), 88f), RectF(0f, 88f, 578f, 400f), RectF(0f, 400f, 560f, 620f), RectF(0f, 628f, W.toFloat(), H.toFloat()))
+                        fun ok(r: RectF) = r.left >= 10f && r.right <= W - 10f && obst.none { RectF.intersects(it, r) }
+                        val cands = listOf(x + 46f to y - 92f, x - 46f - pw to y - 92f, x - pw / 2 to y - 130f, x + 46f to y + 40f, x - 46f - pw to y + 40f,
+                            x - pw / 2 to y + 60f, x + 60f to y - 28f, x - 60f - pw to y - 28f, x + 46f to y - 150f, x - 46f - pw to y - 150f)
+                        val pick = cands.map { RectF(it.first, it.second, it.first + pw, it.second + ph) }.firstOrNull { ok(it) }
+                            ?: RectF(x + 46f, y - 92f, x + 46f + pw, y - 92f + ph)
+                        val lx = x.coerceIn(pick.left + 18f, pick.right - 18f); val ly = if (pick.top < y) pick.bottom else pick.top
+                        oc.drawLine(x, y, lx, ly, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xC8FFFFFF.toInt(); strokeWidth = 3f })
+                        oc.drawRoundRect(pick, ph / 2, ph / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xAA141C2C.toInt() })
+                        oc.drawRoundRect(pick, ph / 2, ph / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = 0x96FFFFFF.toInt() })
+                        val fm = tp.fontMetrics
+                        oc.drawText(prov, pick.centerX(), pick.centerY() - (fm.ascent + fm.descent) / 2f, tp)
+                    }
                     oc.drawCircle(x, y, 15f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = 0xFF78DCFF.toInt() })
                     oc.drawCircle(x, y, 4f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHITE })
                 }
