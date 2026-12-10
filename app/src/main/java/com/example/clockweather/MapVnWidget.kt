@@ -146,11 +146,17 @@ class MapVnWidget : AppWidgetProvider() {
             val city = try { ClockWidget.shortCity(WeatherRepo.cityName(ctx)) } catch (e: Throwable) { "" }
             var locLeft = 965f
             if (city.isNotBlank()) {
+                // tên nơi ở: tối đa ~nửa chiều ngang; dài thì nhỏ dần tới cỡ 22, vẫn dài nữa thì cắt "…" ở cuối (không bao giờ tràn)
                 p.typeface = fSemi; p.textSize = 34f
-                var lw = p.measureText(city); val maxLw = 420f
-                val ls = if (lw > maxLw) 34f * maxLw / lw else 34f
-                text(city, 965f, 62f, ls, fSemi, WHITE, Paint.Align.RIGHT)
-                p.textSize = ls; lw = p.measureText(city)
+                val maxLw = 360f
+                var shown = city
+                var ls = 34f
+                if (p.measureText(city) > maxLw) {
+                    ls = maxOf(22f, 34f * maxLw / p.measureText(city)); p.textSize = ls
+                    while (p.measureText(shown) > maxLw && shown.length > 4) shown = shown.dropLast(2).trimEnd(' ', ',') + "…"
+                }
+                text(shown, 965f, 62f, ls, fSemi, WHITE, Paint.Align.RIGHT)
+                p.textSize = ls; var lw = p.measureText(shown)
                 val px = 965f - lw - 24f
                 c.drawCircle(px, 62f, 11f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF28AAFF.toInt() })
                 c.drawCircle(px, 62f, 4f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHITE })
@@ -158,12 +164,16 @@ class MapVnWidget : AppWidgetProvider() {
             }
             if (Prefs.b(ctx, K_QUOTE, true)) {
                 val q = WeatherCalWidget.quoteOfDay(now)
-                val avail = locLeft - 50f - 72f
+                val avail = locLeft - 44f - 72f
                 var fs = 28f
                 p.typeface = italic
-                while (fs > 21f) { p.textSize = fs; if (p.measureText(q) <= avail) break; fs -= 1f }
-                text("“", 40f, 62f, 40f, fBold, GOLD)
-                text(q, 72f, 62f, fs, italic, SOFT, maxW = avail)
+                while (fs > 19f) { p.textSize = fs; if (p.measureText(q) <= avail) break; fs -= 1f }
+                p.textSize = fs
+                // vẫn không vừa (tên nơi ở quá dài) thì hôm đó ẩn câu châm ngôn, tránh chữ bé li ti hoặc đè nhau
+                if (p.measureText(q) <= avail) {
+                    text("“", 40f, 62f, 40f, fBold, GOLD)
+                    text(q, 72f, 62f, fs, italic, SOFT)
+                }
             }
 
             // --- ngày · thứ · tháng · âm lịch
