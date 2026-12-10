@@ -91,6 +91,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/wxcal_widget_info" />
         </receiver>
+        <receiver android:name=".MapVnWidget" android:exported="true" android:label="Đồng hồ Bản Đồ VN">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mapvn_widget_info" />
+        </receiver>
         <receiver android:name=".QrWidget" android:exported="true" android:label="Mã QR nhận tiền">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

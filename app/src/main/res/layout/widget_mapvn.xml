@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng hồ Bản Đồ VN: ảnh nền vẽ sẵn (khung 1000 x 880) + giờ:phút TextClock.
+     Giữ tỷ lệ: ảnh wrap_content + adjustViewBounds căn giữa, lớp giờ bám đúng 4 cạnh ảnh (xem WidgetFit).
+     Hộp giờ: x 22→562, y 118→387 (chân chữ số ≈ y 331). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/mvRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:id="@+id/mvBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:id="@+id/mvBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+            android:layout_alignLeft="@id/mvBg" android:layout_alignTop="@id/mvBg" android:layout_alignRight="@id/mvBg" android:layout_alignBottom="@id/mvBg">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="118" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="269" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="22" />
+                <TextClock android:id="@+id/mvTime" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="540"
+                    android:gravity="start|center_vertical" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1"
+                    android:textColor="#FFFFFF" android:format24Hour="HH:mm" android:format12Hour="HH:mm"
+                    android:shadowColor="#B3000000" android:shadowDy="2" android:shadowRadius="10"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="300sp" android:autoSizeStepGranularity="1sp" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="438" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="493" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>

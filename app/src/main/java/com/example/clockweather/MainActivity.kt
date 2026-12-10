@@ -135,6 +135,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
         findViewById<Button>(R.id.btnAddWxCal).setOnClickListener { addWidgetShortcut(WeatherCalWidget::class.java) }
+        findViewById<Button>(R.id.btnAddMapVn).setOnClickListener { addWidgetShortcut(MapVnWidget::class.java) }
+        findViewById<Button>(R.id.btnMapVnOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 5) 0 else 5) }
         findViewById<CompoundButton>(R.id.swWcQuote).apply {
             isChecked = Prefs.b(this@MainActivity, WeatherCalWidget.K_QUOTE, true)
             setOnCheckedChangeListener { _, v ->
@@ -192,6 +194,7 @@ class MainActivity : AppCompatActivity() {
         fitPreview(box, 340, 248, retry, { renderArtPreview(it) }) { ArtWidget.render(this) }
         renderComboPreview()
         renderWxCalPreview()
+        renderMapVnPreview()
     }
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
@@ -304,9 +307,12 @@ class MainActivity : AppCompatActivity() {
         if (f == 3) buildComboOpts()
         findViewById<View>(R.id.llWxCalWrap).visibility = if (f == 4) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnWxCalOpts).text = if (f == 4) "Tùy chỉnh • Đồng hồ Thời Tiết  ▴" else "Tùy chỉnh • Đồng hồ Thời Tiết  ▾"
+        findViewById<View>(R.id.llMapVnWrap).visibility = if (f == 5) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnMapVnOpts).text = if (f == 5) "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▴" else "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▾"
+        if (f == 5) buildMapVnOpts()
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
-        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; else -> R.id.hdrClock })
+        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
@@ -505,6 +511,102 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun renderMapVnPreview(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.mapvnPrev), 340, 299, retry, { renderMapVnPreview(it) }) { MapVnWidget.render(this) } } catch (e: Throwable) { }
+    }
+
+    /** Tùy chỉnh Đồng hồ Bản Đồ VN: màu số ngày, màu thứ, màu bản đồ, hình nền, câu châm ngôn. */
+    private fun buildMapVnOpts() {
+        val box = findViewById<LinearLayout>(R.id.llMapVnOpts)
+        box.removeAllViews()
+        val d = resources.displayMetrics.density
+        fun changed() { buildMapVnOpts(); renderMapVnPreview(); bgWidgets { MapVnWidget.updateAll(it) } }
+        fun card(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
+        fun title(c: LinearLayout, t: String, v: String) {
+            c.addView(TextView(this).apply {
+                text = android.text.SpannableStringBuilder(t).apply {
+                    val st = length; append("  ·  $v")
+                    setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
+                    setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+                }
+                setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
+            })
+        }
+        fun dotRow(c: LinearLayout, cols: List<Pair<Int, Int>>, names: List<String>, cur: Int, perRow: Int, pick: (Int) -> Unit) {
+            cols.indices.chunked(perRow).forEach { idxs ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (k in 0 until perRow) {
+                    val cell = FrameLayout(this)
+                    if (k < idxs.size) {
+                        val i = idxs[k]; val sel = i == cur
+                        val dot = View(this).apply {
+                            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                                GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.TRANSPARENT); if (sel) setStroke((2.5f * d).toInt(), Color.WHITE) },
+                                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(cols[i].first, cols[i].second)).apply {
+                                    shape = GradientDrawable.OVAL; setStroke((1 * d).toInt(), 0x55FFFFFF)
+                                })).apply { val ins = (4f * d).toInt(); setLayerInset(1, ins, ins, ins, ins) }
+                            contentDescription = names[i]
+                            setOnClickListener { pick(i) }
+                        }
+                        cell.addView(dot, FrameLayout.LayoutParams((31 * d).toInt(), (31 * d).toInt(), android.view.Gravity.CENTER))
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, (36 * d).toInt(), 1f))
+                }
+                c.addView(row)
+            }
+        }
+        val sws = ComboWidget.SWATCHES
+        for ((t, key) in listOf("Màu số ngày" to MapVnWidget.K_DAY, "Màu thứ" to MapVnWidget.K_WD)) {
+            val c = card(); val cur = Prefs.i(this, key, 1).coerceIn(0, sws.size - 1)
+            title(c, t, sws[cur].name)
+            dotRow(c, sws.map { it.top to it.bottom }, sws.map { it.name }, cur, ComboWidget.SOLIDS) { i ->
+                Prefs.sp(this).edit().putInt(key, i).apply(); changed()
+            }
+            box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
+        }
+        run {
+            val c = card(); val mc = MapVnWidget.MAP_COLS; val cur = Prefs.i(this, MapVnWidget.K_MAP, 0).coerceIn(0, mc.size - 1)
+            title(c, "Màu bản đồ", mc[cur].name)
+            dotRow(c, mc.map { it.color to it.color }, mc.map { it.name }, cur, mc.size) { i ->
+                Prefs.sp(this).edit().putInt(MapVnWidget.K_MAP, i).apply(); changed()
+            }
+            box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
+        }
+        run {
+            val c = card(); val cur = Prefs.i(this, MapVnWidget.K_BG, 0).coerceIn(0, MapVnWidget.BGS.size - 1)
+            title(c, "Hình nền", MapVnWidget.BGS[cur])
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            MapVnWidget.BGS.forEachIndexed { i, name ->
+                val chip = TextView(this).apply {
+                    text = name; textSize = 13f; gravity = android.view.Gravity.CENTER
+                    setTextColor(Color.WHITE); setTypeface(typeface, if (i == cur) Typeface.BOLD else Typeface.NORMAL)
+                    setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
+                    background = GradientDrawable().apply {
+                        cornerRadius = 20 * d
+                        if (i == 1) { colors = intArrayOf(0xFF3A2478.toInt(), 0xFF963C6E.toInt(), 0xFFEC8C28.toInt()); orientation = GradientDrawable.Orientation.TOP_BOTTOM }
+                        else setColor(0x22FFFFFF)
+                        setStroke((if (i == cur) 2.5f * d else 1f * d).toInt(), if (i == cur) Color.WHITE else 0x55FFFFFF)
+                    }
+                    setOnClickListener { Prefs.sp(this@MainActivity).edit().putInt(MapVnWidget.K_BG, i).apply(); changed() }
+                }
+                row.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = (10 * d).toInt() })
+            }
+            c.addView(row)
+            box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
+        }
+        run {
+            val c = card()
+            c.addView(com.google.android.material.switchmaterial.SwitchMaterial(this).apply {
+                text = "Hiện câu châm ngôn"; setTextColor(Color.WHITE); isChecked = Prefs.b(this@MainActivity, MapVnWidget.K_QUOTE, true)
+                setOnCheckedChangeListener { _, v -> Prefs.sp(this@MainActivity).edit().putBoolean(MapVnWidget.K_QUOTE, v).apply(); renderMapVnPreview(); bgWidgets { MapVnWidget.updateAll(it) } }
+            })
+            box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
+        }
+    }
+
     private fun renderWxCalPreview(retry: Int = 0) {
         try { fitPreview(findViewById(R.id.wxcalPrev), 340, 273, retry, { renderWxCalPreview(it) }) { WeatherCalWidget.render(this) } } catch (e: Throwable) { }
     }
@@ -522,6 +624,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 3)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
@@ -607,6 +710,7 @@ class MainActivity : AppCompatActivity() {
         SystemWidget::class.java -> "Hệ thống (2x2)"
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
+        MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
@@ -963,10 +1067,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng hồ Bản Đồ VN: mặc định 4x4, kéo to được (giữ tỷ lệ); tối thiểu 300dp để máy lưới 5 cột vẫn cấp đủ ô -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="300dp"
+    android:minHeight="260dp"
+    android:minResizeWidth="300dp"
+    android:minResizeHeight="260dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_mapvn"
+    android:previewImage="@drawable/mapvn_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />
