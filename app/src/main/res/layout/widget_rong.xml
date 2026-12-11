@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đồng hồ Rồng Pha Lê: ảnh nền vẽ sẵn (khung 1418 x 936) + kim AnalogClock.
+<!-- Đồng hồ Kỷ Nguyên Vươn Mình: ảnh nền vẽ sẵn (khung 1418 x 936) + kim AnalogClock.
      Giữ tỷ lệ: ảnh wrap_content + adjustViewBounds căn giữa, lớp kim bám đúng 4 cạnh ảnh (xem WidgetFit).
      Hộp mặt đồng hồ: x 203→623, y 132→552 (tâm 413,342). Ảnh kim 640px để luôn được thu nhỏ, không bị phóng. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rpRoot" android:layout_width="match_parent" android:layout_height="match_parent">

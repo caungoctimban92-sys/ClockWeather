@@ -321,7 +321,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnMapVnOpts).text = if (f == 5) "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▴" else "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▾"
         if (f == 5) buildMapVnOpts()
         findViewById<View>(R.id.llRongWrap).visibility = if (f == 6) View.VISIBLE else View.GONE
-        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Đồng hồ Rồng Pha Lê  ▴" else "Tùy chỉnh • Đồng hồ Rồng Pha Lê  ▾"
+        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Đồng hồ Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Đồng hồ Kỷ Nguyên Vươn Mình  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
         val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; else -> R.id.hdrClock })
@@ -729,7 +729,7 @@ class MainActivity : AppCompatActivity() {
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
-        RongWidget::class.java -> "Đồng hồ Rồng Pha Lê (4x3)"
+        RongWidget::class.java -> "Đồng hồ Kỷ Nguyên Vươn Mình (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"

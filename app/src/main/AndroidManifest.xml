@@ -101,7 +101,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mapvn_widget_info" />
         </receiver>
-        <receiver android:name=".RongWidget" android:exported="true" android:label="Đồng hồ Rồng Pha Lê">
+        <receiver android:name=".RongWidget" android:exported="true" android:label="Đồng hồ Kỷ Nguyên Vươn Mình">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
