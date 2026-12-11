@@ -27,7 +27,7 @@ import java.util.Calendar
 /**
  * Widget "Đồng hồ Robot Future" (4x3, nền kín, kéo giãn giữ tỷ lệ 1448:1086).
  * Nền vẽ sẵn rf_bg (1200 x 900) đã xoá chữ; app tự vẽ thời tiết, tên tỉnh + ảnh danh thắng, dương lịch, âm lịch.
- * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm): kiểu số LED (font DSEG7) hoặc chữ hệ thống.
+ * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm): kiểu số LED (font 7 đoạn rf_seg) hoặc chữ hệ thống.
  * Mọi toạ độ tính theo khung thiết kế 1448 x 1086.
  */
 class RobotWidget : AppWidgetProvider() {
