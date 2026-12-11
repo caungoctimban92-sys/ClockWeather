@@ -88,15 +88,12 @@ class ClockWidget : AppWidgetProvider() {
 
         /**
          * Bấm vào giờ trên widget: mở ứng dụng Đồng hồ mặc định của máy (báo thức / hẹn giờ).
-         * Máy không có ứng dụng nhận lệnh này thì mở app mình như bình thường.
+         * Đi qua OpenClockActivity (thử nhiều cách, cuối cùng mới mở app mình).
          */
-        fun clockIntent(ctx: Context): PendingIntent {
-            val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val show = Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val ok = try { show.resolveActivity(ctx.packageManager) != null } catch (e: Throwable) { false }
-            return if (ok) PendingIntent.getActivity(ctx, 90, show, fl)
-            else PendingIntent.getActivity(ctx, 91, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl)
-        }
+        fun clockIntent(ctx: Context): PendingIntent =
+            PendingIntent.getActivity(ctx, 90, Intent(ctx, OpenClockActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         /** Gắn lệnh mở Đồng hồ của máy cho các ô giờ (id nào không có trong layout thì bỏ qua). */
         fun bindClock(ctx: Context, v: android.widget.RemoteViews, vararg ids: Int) {
