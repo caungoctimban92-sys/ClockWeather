@@ -214,15 +214,9 @@ class MainActivity : AppCompatActivity() {
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
     private fun fitPreview(box: FrameLayout, refWdp: Int, refHdp: Int, retry: Int, again: (Int) -> Unit, make: () -> android.widget.RemoteViews) {
-        if (box.width <= 0) {
-            if (retry < 5) box.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, orr: Int, ob: Int) {
-                    if (r - l <= 0) return
-                    v.removeOnLayoutChangeListener(this); again(retry + 1)
-                }
-            })
-            return
-        }
+        // ô chưa được đo (thẻ vừa hiện): thử lại ở khung hình sau. Không gắn listener lúc bố trí vì
+        // gọi nhiều lần sẽ dồn listener, làm vẽ lại hàng loạt trong lúc bố trí (app khựng, ô xem trước trống).
+        if (box.width <= 0) { if (retry < 8) box.post { again(retry + 1) }; return }
         val d = resources.displayMetrics.density
         val rw = (refWdp * d).toInt(); val rh = (refHdp * d).toInt()
         val sc = box.width.toFloat() / rw
