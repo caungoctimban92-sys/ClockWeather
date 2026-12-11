@@ -49,15 +49,14 @@ class RongWidget : AppWidgetProvider() {
         const val K_TONE = "rp_tone"
 
         /** Tông kính: chỉ đổi phần kính xanh của ảnh nền (giữ rồng vàng, số La Mã, hoa sen…) + màu quầng sáng của chữ. */
-        data class Tone(val name: String, val hue: Int, val glow: Int, val top: Int, val bottom: Int)
+        data class Tone(val name: String, val hue: Int, val glow: Int, val top: Int, val bottom: Int, val label: Int)
         val TONES = listOf(
-            Tone("Xanh sapphire", -1, 0xB4508CFF.toInt(), 0xFF5AA0FF.toInt(), 0xFF1A3C9A.toInt()),
-            Tone("Tím thạch anh", 138, 0xB4AA6EFF.toInt(), 0xFFB98CFF.toInt(), 0xFF4A1E9A.toInt()),
-            Tone("Đỏ ruby", 176, 0xB4FF5A6E.toInt(), 0xFFFF6E8A.toInt(), 0xFF8A1030.toInt()),
-            Tone("Xanh ngọc lục bảo", 80, 0xB43CDCAA.toInt(), 0xFF5CF0B4.toInt(), 0xFF0E7A56.toInt()),
-            Tone("Bạc titan", -2, 0xB496A0B4.toInt(), 0xFFE6EAF0.toInt(), 0xFF6A7280.toInt()),
+            Tone("Xanh sapphire", -1, 0xB4508CFF.toInt(), 0xFF5AA0FF.toInt(), 0xFF1A3C9A.toInt(), 0xFF7FE0FF.toInt()),
+            Tone("Tím thạch anh", 138, 0xB4AA6EFF.toInt(), 0xFFB98CFF.toInt(), 0xFF4A1E9A.toInt(), 0xFFE6D2FF.toInt()),
+            Tone("Đỏ ruby", 176, 0xB4FF5A6E.toInt(), 0xFFFF6E8A.toInt(), 0xFF8A1030.toInt(), 0xFFFFDCE2.toInt()),
+            Tone("Xanh ngọc lục bảo", 80, 0xB43CDCAA.toInt(), 0xFF5CF0B4.toInt(), 0xFF0E7A56.toInt(), 0xFFD6FFEE.toInt()),
         )
-        fun tone(ctx: Context) = Prefs.i(ctx, K_TONE, 0).coerceIn(0, TONES.size - 1)
+        fun tone(ctx: Context) = Prefs.i(ctx, K_TONE, 0).let { if (it in TONES.indices) it else 0 }
 
         // ảnh nền đã pha màu, giữ trong bộ nhớ để lần vẽ sau không phải pha lại
         @Volatile private var bgCache: Pair<Int, Bitmap>? = null
@@ -240,6 +239,8 @@ class RongWidget : AppWidgetProvider() {
             text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 892f, 553f, 38f, fBold, WHITE, Paint.Align.CENTER, 190f)
             text(wc, "$dd", 882f, 640f, 112f, fBig, 0xFFECF4FF.toInt(), Paint.Align.CENTER, 290f)
             text(wc, "Tháng $mm", 882f, 722f, 36f, fBold, WHITE, Paint.Align.CENTER, 290f)
+            // nhãn "Dương Lịch": vẽ lúc chạy, màu sáng theo tông để luôn đọc rõ trên nền kính
+            text(wc, "Dương Lịch", 885f, 764f, 40f, fSemi, TONES[tn].label, Paint.Align.CENTER, 290f)
 
             // ===== âm lịch: số ngày vàng ánh kim
             try {
