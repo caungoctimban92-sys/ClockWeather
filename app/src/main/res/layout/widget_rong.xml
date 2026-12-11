@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng hồ Rồng Pha Lê: ảnh nền vẽ sẵn (khung 1418 x 936) + kim AnalogClock.
+     Giữ tỷ lệ: ảnh wrap_content + adjustViewBounds căn giữa, lớp kim bám đúng 4 cạnh ảnh (xem WidgetFit).
+     Hộp mặt đồng hồ: x 203→623, y 132→552 (tâm 413,342). Ảnh kim 640px để luôn được thu nhỏ, không bị phóng. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rpRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:id="@+id/rpBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:id="@+id/rpHandsBox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+            android:layout_alignLeft="@id/rpBg" android:layout_alignTop="@id/rpBg" android:layout_alignRight="@id/rpBg" android:layout_alignBottom="@id/rpBg">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="132" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="420" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="203" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="420">
+                    <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent" android:dial="@drawable/rp_dial" android:hand_hour="@drawable/rp_hand_h" android:hand_minute="@drawable/rp_hand_m" />
+                    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/rp_hub" android:importantForAccessibility="no" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="795" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="384" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>

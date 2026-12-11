@@ -137,6 +137,15 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddWxCal).setOnClickListener { addWidgetShortcut(WeatherCalWidget::class.java) }
         findViewById<Button>(R.id.btnAddMapVn).setOnClickListener { addWidgetShortcut(MapVnWidget::class.java) }
         findViewById<Button>(R.id.btnMapVnOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 5) 0 else 5) }
+        findViewById<Button>(R.id.btnAddRong).setOnClickListener { addWidgetShortcut(RongWidget::class.java) }
+        findViewById<Button>(R.id.btnRongOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 6) 0 else 6) }
+        findViewById<CompoundButton>(R.id.swRongCoord).apply {
+            isChecked = Prefs.b(this@MainActivity, RongWidget.K_COORD, true)
+            setOnCheckedChangeListener { _, v ->
+                Prefs.sp(this@MainActivity).edit().putBoolean(RongWidget.K_COORD, v).apply()
+                renderRongPreview(); bgWidgets { RongWidget.updateAll(it) }
+            }
+        }
         findViewById<CompoundButton>(R.id.swWcQuote).apply {
             isChecked = Prefs.b(this@MainActivity, WeatherCalWidget.K_QUOTE, true)
             setOnCheckedChangeListener { _, v ->
@@ -195,6 +204,7 @@ class MainActivity : AppCompatActivity() {
         renderComboPreview()
         renderWxCalPreview()
         renderMapVnPreview()
+        renderRongPreview()
     }
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
@@ -310,9 +320,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.llMapVnWrap).visibility = if (f == 5) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnMapVnOpts).text = if (f == 5) "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▴" else "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▾"
         if (f == 5) buildMapVnOpts()
+        findViewById<View>(R.id.llRongWrap).visibility = if (f == 6) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Đồng hồ Rồng Pha Lê  ▴" else "Tùy chỉnh • Đồng hồ Rồng Pha Lê  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
-        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; else -> R.id.hdrClock })
+        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
@@ -511,6 +523,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun renderRongPreview(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.rongPrev), 340, 224, retry, { renderRongPreview(it) }) { RongWidget.render(this) } } catch (e: Throwable) { }
+    }
+
     private fun renderMapVnPreview(retry: Int = 0) {
         try { fitPreview(findViewById(R.id.mapvnPrev), 340, 299, retry, { renderMapVnPreview(it) }) { MapVnWidget.render(this) } } catch (e: Throwable) { }
     }
@@ -626,6 +642,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 3)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
@@ -712,6 +729,7 @@ class MainActivity : AppCompatActivity() {
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
+        RongWidget::class.java -> "Đồng hồ Rồng Pha Lê (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
@@ -1068,10 +1086,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
