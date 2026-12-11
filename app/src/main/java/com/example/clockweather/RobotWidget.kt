@@ -21,6 +21,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import java.util.Calendar
 
@@ -66,7 +67,6 @@ class RobotWidget : AppWidgetProvider() {
             try { v.setImageViewBitmap(R.id.rfBg, WidgetFit.big(background(ctx))) } catch (e: Throwable) { }
             val led = Prefs.i(ctx, K_DIGIT, 0) == 0
             v.setViewVisibility(R.id.rfTimeLed, if (led) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.rfTimeLedO, if (led) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.rfTimeSys, if (led) View.GONE else View.VISIBLE)
             v.setOnClickPendingIntent(R.id.rfRoot, PendingIntent.getActivity(ctx, 86,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -159,11 +159,13 @@ class RobotWidget : AppWidgetProvider() {
             oc.drawBitmap(wl, 0f, 0f, null); oc.drawBitmap(gl, 0f, 0f, null)
             wl.recycle(); gl.recycle()
 
-            // bo 4 góc cho mềm (nền kín)
+            // bo góc theo viền kính dùng chung (24dp × density) rồi phủ viền kính lỏng cd_glass_rim
             try {
+                val rad = 24f * ctx.resources.displayMetrics.density + 2f
                 val mask = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
-                Canvas(mask).drawRoundRect(RectF(0f, 0f, W.toFloat(), H.toFloat()), 40f * S, 40f * S, Paint(Paint.ANTI_ALIAS_FLAG))
+                Canvas(mask).drawRoundRect(RectF(0f, 0f, W.toFloat(), H.toFloat()), rad, rad, Paint(Paint.ANTI_ALIAS_FLAG))
                 oc.drawBitmap(mask, 0f, 0f, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }); mask.recycle()
+                ContextCompat.getDrawable(ctx, R.drawable.cd_glass_rim)?.mutate()?.let { it.setBounds(0, 0, W, H); it.draw(oc) }
             } catch (e: Throwable) { }
             return out
         }

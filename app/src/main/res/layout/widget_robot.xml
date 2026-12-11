@@ -11,16 +11,11 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="132" android:orientation="horizontal">
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="300" />
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="944">
-                    <!-- kiểu số LED 2 lớp: lớp dưới là font nở (rf_seg_o) màu xanh làm viền + quầng sáng, lớp trên (rf_seg) màu trắng xanh.
-                         Hai font cùng thông số nên tự co cỡ ra bằng nhau và chồng khít. Launcher bỏ qua font nhúng thì hiện chữ hệ thống. -->
-                    <TextClock android:id="@+id/rfTimeLedO" android:layout_width="match_parent" android:layout_height="match_parent"
-                        android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/rf_seg_o" android:maxLines="1"
-                        android:textColor="#1E5AFF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
-                        android:shadowColor="#FF1E64FF" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="25"
-                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
+                    <!-- kiểu số LED: font 7 đoạn liền khối tự dựng (rf_seg); launcher bỏ qua font nhúng thì hiện chữ hệ thống -->
                     <TextClock android:id="@+id/rfTimeLed" android:layout_width="match_parent" android:layout_height="match_parent"
                         android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/rf_seg" android:maxLines="1"
-                        android:textColor="#ECF6FF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
+                        android:textColor="#E8F4FF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
+                        android:shadowColor="#FF2878FF" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="25"
                         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
                     <TextClock android:id="@+id/rfTimeSys" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"
                         android:gravity="center" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1"
