@@ -150,8 +150,9 @@ class RobotWidget : AppWidgetProvider() {
             } catch (e: Throwable) { }
 
             // ===== dương lịch
-            text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 312f, 858f, 38f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 330f, -0.2f)
-            text(wc, String.format("%02d/%02d/%04d", dd, mm, yy), 308f, 912f, 54f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 340f)
+            val fXb = font(ctx, R.font.cb_montserrat_xb)
+            text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 310f, 860f, 50f, fXb, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 330f)
+            text(wc, String.format("%02d/%02d/%04d", dd, mm, yy), 308f, 918f, 46f, fBold, 0xFFE1EEFF.toInt(), Paint.Align.CENTER, 340f)
 
             // ===== âm lịch: ngày/tháng vàng ánh kim + năm can chi
             try {
@@ -163,7 +164,7 @@ class RobotWidget : AppWidgetProvider() {
                 val fm = p.fontMetrics; val base = 864f - (fm.ascent + fm.descent) / 2f
                 p.shader = LinearGradient(0f, base + r.top, 0f, base + r.bottom, intArrayOf(0xFFFFF0A0.toInt(), 0xFFFFC850.toInt(), 0xFFE8962A.toInt()), null, Shader.TileMode.CLAMP)
                 gc.drawText(s, 1188f, base, p); p.shader = null
-                text(gc, LunarCalendar.canChi(l.year), 1192f, 922f, 33f, fBold, 0xFFFFE23C.toInt(), Paint.Align.CENTER, 280f, -0.2f)
+                text(gc, LunarCalendar.canChi(l.year), 1192f, 922f, 33f, fBold, 0xFFFFE23C.toInt(), Paint.Align.CENTER, 280f)
             } catch (e: Throwable) { }
 
             oc.restore()
