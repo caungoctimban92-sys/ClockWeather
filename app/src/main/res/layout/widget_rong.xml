@@ -26,7 +26,7 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="420" android:orientation="horizontal">
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="203" />
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="420">
-                    <AnalogClock android:layout_width="match_parent" android:layout_height="match_parent" android:dial="@drawable/rp_dial" android:hand_hour="@drawable/rp_hand_h" android:hand_minute="@drawable/rp_hand_m" />
+                    <AnalogClock android:id="@+id/rpAnalog" android:layout_width="match_parent" android:layout_height="match_parent" android:dial="@drawable/rp_dial" android:hand_hour="@drawable/rp_hand_h" android:hand_minute="@drawable/rp_hand_m" />
                     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/rp_hub" android:importantForAccessibility="no" />
                 </FrameLayout>
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="795" />

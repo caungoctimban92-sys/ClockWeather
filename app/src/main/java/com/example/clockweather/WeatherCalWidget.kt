@@ -142,6 +142,7 @@ class WeatherCalWidget : AppWidgetProvider() {
             val fl = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             v.setOnClickPendingIntent(R.id.wcRoot, PendingIntent.getActivity(ctx, 81,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl))
+            ClockWidget.bindClock(ctx, v, R.id.wcTime)   // bấm vào giờ: mở Đồng hồ của máy
             return v
         }
 

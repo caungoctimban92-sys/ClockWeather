@@ -214,6 +214,7 @@ class ArtWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.artRoot, PendingIntent.getActivity(ctx, 78,
                 Intent(ctx, MainActivity::class.java).putExtra("tab", 0)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl))
+            ClockWidget.bindClock(ctx, v, R.id.artAnalog, R.id.artDig)   // bấm vào giờ: mở Đồng hồ của máy
             return v
         }
     }

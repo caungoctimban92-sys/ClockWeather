@@ -176,6 +176,7 @@ class RongWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.rpRoot, PendingIntent.getActivity(ctx, 84,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            ClockWidget.bindClock(ctx, v, R.id.rpAnalog, R.id.rpDigital)   // bấm vào giờ: mở Đồng hồ của máy
             return v
         }
 

@@ -85,6 +85,7 @@ class MapVnWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.mvRoot, PendingIntent.getActivity(ctx, 83,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            ClockWidget.bindClock(ctx, v, R.id.mvTime)   // bấm vào giờ: mở Đồng hồ của máy
             return v
         }
 

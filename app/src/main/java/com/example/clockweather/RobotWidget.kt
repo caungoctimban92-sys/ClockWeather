@@ -62,6 +62,7 @@ class RobotWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.rfRoot, PendingIntent.getActivity(ctx, 86,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            ClockWidget.bindClock(ctx, v, R.id.rfTime)   // bấm vào giờ: mở Đồng hồ của máy
             return v
         }
 

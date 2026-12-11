@@ -7,7 +7,7 @@
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="207" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="312" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="147" />
-            <AnalogClock android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="312" android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_h" android:hand_minute="@drawable/art_hand_m" />
+            <AnalogClock android:id="@+id/artAnalog" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="312" android:dial="@drawable/art_dial" android:hand_hour="@drawable/art_hand_h" android:hand_minute="@drawable/art_hand_m" />
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="541" />
         </LinearLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="211" />
