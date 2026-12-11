@@ -134,21 +134,21 @@ class RobotWidget : AppWidgetProvider() {
             try {
                 val (rise, set) = sunTimes(ctx)
                 for (side in 0..1) {
-                    val cx = if (side == 0) 436f else 1108f
+                    val cx = if (side == 0) 380f else 1070f   // đối xứng quanh tâm màn hình giờ x = 725
                     val col = if (side == 0) 0xFFFFC85A.toInt() else 0xFFFF8C50.toInt()
                     val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE696CDFF.toInt(); strokeWidth = 2f; style = Paint.Style.STROKE }
-                    wc.drawLine(cx - 70f, 606f, cx + 70f, 606f, lp)
+                    wc.drawLine(cx - 70f, 608f, cx + 70f, 608f, lp)
                     val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col }
-                    oc.drawArc(RectF(cx - 20f, 586f, cx + 20f, 626f), 180f, 180f, true, sp)
+                    oc.drawArc(RectF(cx - 20f, 588f, cx + 20f, 628f), 180f, 180f, true, sp)
                     sp.strokeWidth = 3f; sp.strokeCap = Paint.Cap.ROUND
                     for (k in 0..4) {
                         val a = Math.toRadians(200.0 + k * 35.0)
-                        oc.drawLine(cx + 28f * Math.cos(a).toFloat(), 606f + 28f * Math.sin(a).toFloat(), cx + 38f * Math.cos(a).toFloat(), 606f + 38f * Math.sin(a).toFloat(), sp)
+                        oc.drawLine(cx + 28f * Math.cos(a).toFloat(), 608f + 28f * Math.sin(a).toFloat(), cx + 38f * Math.cos(a).toFloat(), 608f + 38f * Math.sin(a).toFloat(), sp)
                     }
                     val dir = if (side == 0) -1f else 1f   // mũi tên lên = mọc, xuống = lặn
-                    oc.drawPath(Path().apply { moveTo(cx + 52f, 594f + 6f * dir); lineTo(cx + 44f, 594f - 6f * dir); lineTo(cx + 60f, 594f - 6f * dir); close() }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
-                    text(wc, if (side == 0) rise else set, cx, 644f, 40f, fBold, 0xFFF0F8FF.toInt(), Paint.Align.CENTER, 200f)
-                    text(wc, if (side == 0) "Mặt trời mọc" else "Mặt trời lặn", cx, 680f, 25f, fSemi, 0xFFAAD2FF.toInt(), Paint.Align.CENTER, 200f)
+                    oc.drawPath(Path().apply { moveTo(cx + 52f, 596f + 6f * dir); lineTo(cx + 44f, 596f - 6f * dir); lineTo(cx + 60f, 596f - 6f * dir); close() }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+                    text(wc, if (side == 0) rise else set, cx, 646f, 40f, fBold, 0xFFF0F8FF.toInt(), Paint.Align.CENTER, 200f)
+                    text(wc, if (side == 0) "Mặt trời mọc" else "Mặt trời lặn", cx, 682f, 25f, fSemi, 0xFFAAD2FF.toInt(), Paint.Align.CENTER, 200f)
                 }
             } catch (e: Throwable) { }
 
