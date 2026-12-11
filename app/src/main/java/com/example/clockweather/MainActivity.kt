@@ -321,7 +321,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnMapVnOpts).text = if (f == 5) "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▴" else "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▾"
         if (f == 5) buildMapVnOpts()
         findViewById<View>(R.id.llRongWrap).visibility = if (f == 6) View.VISIBLE else View.GONE
-        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Đồng hồ Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Đồng hồ Kỷ Nguyên Vươn Mình  ▾"
+        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
         val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; else -> R.id.hdrClock })
