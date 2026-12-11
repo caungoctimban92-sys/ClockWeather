@@ -80,6 +80,8 @@ class MainActivity : AppCompatActivity() {
         Prefs.sp(this).edit().putInt("clock_style", 1).apply()   // luôn dùng đồng hồ nghệ thuật Sơn Thủy
         GlassStyle.load(this)
         setContentView(R.layout.activity_main)
+        // đọc sẵn số đo hệ thống ở luồng phụ để thẻ widget Hệ thống mở ra là có ngay
+        Thread { try { SystemWidget.read(applicationContext) } catch (e: Throwable) { } }.start()
 
         findViewById<TabLayout>(R.id.tabMain).addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
@@ -212,7 +214,15 @@ class MainActivity : AppCompatActivity() {
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
     private fun fitPreview(box: FrameLayout, refWdp: Int, refHdp: Int, retry: Int, again: (Int) -> Unit, make: () -> android.widget.RemoteViews) {
-        if (box.width <= 0) { if (retry < 5) box.post { again(retry + 1) }; return }
+        if (box.width <= 0) {
+            if (retry < 5) box.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, orr: Int, ob: Int) {
+                    if (r - l <= 0) return
+                    v.removeOnLayoutChangeListener(this); again(retry + 1)
+                }
+            })
+            return
+        }
         val d = resources.displayMetrics.density
         val rw = (refWdp * d).toInt(); val rh = (refHdp * d).toInt()
         val sc = box.width.toFloat() / rw
@@ -780,8 +790,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Thẻ "Hệ thống": xem trước số liệu thật. */
+    /**
+     * Xem trước widget Hệ thống: hiện ngay bằng số đo gần nhất (nếu có), còn việc đọc dung lượng bộ nhớ máy
+     * (gọi dịch vụ hệ thống, có máy mất vài trăm ms) chạy ở luồng phụ rồi vẽ lại, nên mở thẻ không bị khựng.
+     */
     private fun renderSystem(retry: Int = 0) {
-        fitPreview(findViewById(R.id.sysPrev), 340, 124, retry, { renderSystem(it) }) { SystemWidget.preview(this) }
+        val cached = SystemWidget.last
+        if (cached != null) fitPreview(findViewById(R.id.sysPrev), 340, 124, retry, { renderSystem(it) }) { SystemWidget.preview(this, cached) }
+        if (retry > 0) return
+        Thread {
+            val info = try { SystemWidget.read(applicationContext) } catch (e: Throwable) { null } ?: return@Thread
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                fitPreview(findViewById(R.id.sysPrev), 340, 124, 0, { r -> fitPreview(findViewById(R.id.sysPrev), 340, 124, r, { }) { SystemWidget.preview(this, info) } }) { SystemWidget.preview(this, info) }
+            }
+        }.start()
     }
 
     /** Thẻ "Pin thiết bị": xem trước, nút xin quyền Bluetooth. */

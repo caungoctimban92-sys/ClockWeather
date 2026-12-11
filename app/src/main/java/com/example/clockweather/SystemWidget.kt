@@ -108,7 +108,11 @@ class SystemWidget : AppWidgetProvider() {
         }
 
         /** Xem trước trong app: số liệu thật, xếp 1 hàng. */
-        fun preview(ctx: Context): RemoteViews = views(ctx, read(ctx), 1, false)
+        /** Số đo gần nhất (giữ trong bộ nhớ) để ô xem trước hiện ngay, không phải chờ đọc bộ nhớ máy. */
+        @Volatile var last: Info? = null
+
+        fun preview(ctx: Context): RemoteViews = views(ctx, last ?: read(ctx), 1, false)
+        fun preview(ctx: Context, info: Info): RemoteViews = views(ctx, info, 1, false)
 
         fun views(ctx: Context, info: Info, rows: Int, detail: Boolean): RemoteViews {
             val rv = RemoteViews(ctx.packageName, R.layout.widget_system)
@@ -182,7 +186,7 @@ class SystemWidget : AppWidgetProvider() {
                     st = fs.totalBytes; su = fs.totalBytes - fs.availableBytes
                 } catch (e2: Exception) { }
             }
-            return Info(b.first, b.second, b.third, ru, rt, su.coerceAtLeast(0), st)
+            return Info(b.first, b.second, b.third, ru, rt, su.coerceAtLeast(0), st).also { last = it }
         }
 
         // ---------- vẽ một vòng ----------
