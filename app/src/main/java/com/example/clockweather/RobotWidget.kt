@@ -119,8 +119,9 @@ class RobotWidget : AppWidgetProvider() {
             }
 
             // ===== vị trí: tên tỉnh/thành (nhỏ) + ảnh danh thắng to
-            val prov = try { WeatherRepo.cities[Prefs.i(ctx, "city", 0).coerceIn(WeatherRepo.cities.indices)].name } catch (e: Throwable) { "" }
-            try {
+            val prov = try { WeatherRepo.provinceName(ctx) } catch (e: Throwable) { "" }
+            // ở nước ngoài chưa có ảnh danh thắng: để trống thay vì hiện ảnh tỉnh VN
+            if (!WeatherRepo.abroad(ctx)) try {
                 val lm = BitmapFactory.decodeResource(ctx.resources, RongWidget.LANDMARKS[prov] ?: R.drawable.rp_lm_ha_noi, BitmapFactory.Options().apply { inScaled = false })
                 val k = minOf(290f / lm.width, 150f / lm.height); val lw = lm.width * k; val lh = lm.height * k
                 oc.drawBitmap(lm, null, RectF(1252f - lw / 2, 494f - lh, 1252f + lw / 2, 494f), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); lm.recycle()

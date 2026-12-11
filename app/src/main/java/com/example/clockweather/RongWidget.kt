@@ -240,8 +240,9 @@ class RongWidget : AppWidgetProvider() {
             }
 
             // ===== ảnh danh thắng của tỉnh đang ở: góc phải thanh nơi ở, nhô nhẹ lên trên như thiết kế
-            try {
-                val prov = WeatherRepo.cities[Prefs.i(ctx, "city", 0).coerceIn(WeatherRepo.cities.indices)].name
+            // ở nước ngoài chưa có ảnh danh thắng: để trống thay vì hiện ảnh tỉnh VN
+            if (!WeatherRepo.abroad(ctx)) try {
+                val prov = WeatherRepo.provinceName(ctx)
                 val lm = BitmapFactory.decodeResource(ctx.resources, LANDMARKS[prov] ?: R.drawable.rp_lm_ha_noi, BitmapFactory.Options().apply { inScaled = false })
                 val k = minOf(230f / lm.width, 124f / lm.height)
                 val lw = lm.width * k; val lh = lm.height * k
@@ -249,7 +250,7 @@ class RongWidget : AppWidgetProvider() {
             } catch (e: Throwable) { }
 
             // ===== nơi ở: chỉ tên tỉnh/thành (khớp ảnh danh thắng); dài thì thu nhỏ, vẫn dài thì cắt "…"
-            val prov = try { WeatherRepo.cities[Prefs.i(ctx, "city", 0).coerceIn(WeatherRepo.cities.indices)].name } catch (e: Throwable) { "" }
+            val prov = try { WeatherRepo.provinceName(ctx) } catch (e: Throwable) { "" }
             if (prov.isNotBlank()) {
                 val maxW = 228f
                 text(wc, ellipsize(p, prov, fBold, 38f, 28f, maxW), 862f, 445f, p.textSize, fBold, WHITE, Paint.Align.LEFT, maxW)

@@ -1041,32 +1041,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyLocation(loc: Location, showMsg: Boolean) {
-        var idx = 0; var bd = Double.MAX_VALUE
-        WeatherRepo.cities.forEachIndexed { i, c ->
-            val r = FloatArray(1)
-            Location.distanceBetween(loc.latitude, loc.longitude, c.lat, c.lon, r)
-            if (r[0] < bd) { bd = r[0].toDouble(); idx = i }
-        }
-        val ed = Prefs.sp(this).edit().putInt("city", idx).putBoolean("gps_coords", true)
-            .putString("loc_lat", String.format(java.util.Locale.US, "%.5f", loc.latitude))
-            .putString("loc_lon", String.format(java.util.Locale.US, "%.5f", loc.longitude))
-        if (Prefs.s(this, "loc_name", "").isEmpty()) ed.putString("loc_name", WeatherRepo.cities[idx].name)
-        ed.apply()
+        WeatherRepo.savePlace(this, loc.latitude, loc.longitude)
         if (showMsg) toast("Đã lấy vị trí chính xác (sai số khoảng " + loc.accuracy.toInt() + " m)")
         fetchWeather(false)
-        // tên phường / xã (nếu máy có dịch vụ địa chỉ)
+        // tên phường / xã, tỉnh / thành và nước (nếu máy có dịch vụ địa chỉ); ở nước ngoài thì không gán tỉnh VN
         thread {
-            try {
-                if (android.location.Geocoder.isPresent()) {
-                    @Suppress("DEPRECATION")
-                    val a = android.location.Geocoder(this, java.util.Locale("vi", "VN")).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()
-                    val n = listOf(a?.subLocality, a?.locality, a?.subAdminArea, a?.adminArea).firstOrNull { !it.isNullOrBlank() }
-                    if (n != null) {
-                        Prefs.sp(this).edit().putString("loc_name", n).apply()
-                        runOnUiThread { refreshAll() }
-                    }
-                }
-            } catch (e: Exception) { }
+            if (WeatherRepo.geocode(applicationContext, loc.latitude, loc.longitude)) runOnUiThread { refreshAll() }
         }
     }
 

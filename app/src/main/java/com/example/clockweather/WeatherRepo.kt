@@ -43,11 +43,62 @@ object WeatherRepo {
         }
         return cities[Prefs.i(c, "city", 0).coerceIn(cities.indices)]
     }
-    /** "Phường/Xã, Tỉnh" khi có vị trí GPS; không thì chỉ tên tỉnh/thành. */
+    /** Đang dùng GPS và vị trí ở ngoài Việt Nam (vd đi Nhật): không gán vào tỉnh gần nhất của VN. */
+    fun abroad(c: Context): Boolean = Prefs.b(c, "gps_coords", false) && Prefs.b(c, "loc_abroad", false)
+
+    /** Tên tỉnh/thành để hiện cạnh ảnh danh thắng; ở nước ngoài thì là tỉnh/thành phố nơi đó (vd "Tokyo"). */
+    fun provinceName(c: Context): String =
+        if (abroad(c)) Prefs.s(c, "loc_region", "").ifEmpty { Prefs.s(c, "loc_name", "") }
+        else cities[Prefs.i(c, "city", 0).coerceIn(cities.indices)].name
+
+    /** "Phường/Xã, Tỉnh" khi có vị trí GPS; ở nước ngoài là "Quận, Thành phố" của nơi đó; không thì chỉ tên tỉnh/thành. */
     fun cityName(c: Context): String {
         val n = city(c).name
-        val prov = cities[Prefs.i(c, "city", 0).coerceIn(cities.indices)].name
-        return if (Prefs.b(c, "gps_coords", false) && n != prov) "$n, $prov" else n
+        val prov = provinceName(c)
+        return if (Prefs.b(c, "gps_coords", false) && prov.isNotEmpty() && n != prov) "$n, $prov" else n
+    }
+
+    /** Chỉ số tỉnh/thành gần nhất và khoảng cách (m) tới trung tâm của nó. */
+    fun nearest(lat: Double, lon: Double): Pair<Int, Float> {
+        var idx = 0; var bd = Float.MAX_VALUE
+        cities.forEachIndexed { i, ct ->
+            val r = FloatArray(1); android.location.Location.distanceBetween(lat, lon, ct.lat, ct.lon, r)
+            if (r[0] < bd) { bd = r[0]; idx = i }
+        }
+        return Pair(idx, bd)
+    }
+
+    /** Lưu vị trí GPS mới: tỉnh gần nhất, và có phải nước ngoài không (tạm đoán theo khoảng cách, chờ dịch vụ địa chỉ xác nhận). */
+    fun savePlace(c: Context, lat: Double, lon: Double) {
+        val (idx, dist) = nearest(lat, lon)
+        val inBox = lat in 8.0..23.6 && lon in 102.0..117.5
+        Prefs.sp(c).edit().putInt("city", idx).putBoolean("gps_coords", true)
+            .putString("loc_lat", String.format(Locale.US, "%.5f", lat))
+            .putString("loc_lon", String.format(Locale.US, "%.5f", lon))
+            .putBoolean("loc_abroad", !inBox || dist > 250_000f)
+            .putString("loc_name", if (!inBox || dist > 250_000f) "Vị trí của tôi" else cities[idx].name)
+            .putString("loc_region", "").apply()
+    }
+
+    /**
+     * Gọi trong thread nền: hỏi dịch vụ địa chỉ của máy để có tên phường/quận, tỉnh/thành và nước.
+     * Mã nước khác "VN" thì đánh dấu ở nước ngoài. Trả về true nếu có tên mới.
+     */
+    @Suppress("DEPRECATION")
+    fun geocode(c: Context, lat: Double, lon: Double): Boolean {
+        return try {
+            if (!android.location.Geocoder.isPresent()) return false
+            val a = android.location.Geocoder(c, Locale("vi", "VN")).getFromLocation(lat, lon, 1)?.firstOrNull() ?: return false
+            val n = listOf(a.subLocality, a.locality, a.subAdminArea, a.adminArea).firstOrNull { !it.isNullOrBlank() } ?: return false
+            val ed = Prefs.sp(c).edit().putString("loc_name", n)
+            val cc = a.countryCode
+            if (!cc.isNullOrBlank()) {
+                val ab = !cc.equals("VN", true)
+                ed.putBoolean("loc_abroad", ab)
+                ed.putString("loc_region", if (ab) (listOf(a.adminArea, a.locality, a.countryName).firstOrNull { !it.isNullOrBlank() && it != n } ?: "") else "")
+            }
+            ed.apply(); true
+        } catch (e: Exception) { false }
     }
 
     private fun key(c: Context): String { val ct = city(c); return String.format(Locale.US, "%.3f,%.3f", ct.lat, ct.lon) }
@@ -258,9 +309,9 @@ object WeatherRepo {
                 val r = FloatArray(1); android.location.Location.distanceBetween(ola, olo, b.latitude, b.longitude, r)
                 if (r[0] < 300f) return
             }
-            Prefs.sp(c).edit().putBoolean("gps_coords", true)
-                .putString("loc_lat", String.format(Locale.US, "%.5f", b.latitude))
-                .putString("loc_lon", String.format(Locale.US, "%.5f", b.longitude)).apply()
+            // đi xa (vd sang nước khác): cập nhật cả tỉnh gần nhất, nước ngoài hay không và tên nơi ở
+            savePlace(c, b.latitude, b.longitude)
+            geocode(c, b.latitude, b.longitude)
         } catch (e: Exception) { }
     }
 
