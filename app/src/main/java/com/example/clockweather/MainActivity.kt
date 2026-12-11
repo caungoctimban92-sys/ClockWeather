@@ -638,14 +638,13 @@ class MainActivity : AppCompatActivity() {
         return c
     }
 
-    /** Tùy chỉnh Đồng hồ Robot Future: kiểu số giờ, bộ icon thời tiết. */
+    /** Tùy chỉnh Đồng hồ Robot Future: bộ icon thời tiết. */
     private fun buildRobotOpts() {
         val box = findViewById<LinearLayout>(R.id.llRobotOpts); box.removeAllViews()
         fun pick(key: String, v: Int) {
             Prefs.sp(this).edit().putInt(key, v).apply()
             buildRobotOpts(); renderRobotPreview(); bgWidgets { RobotWidget.updateAll(it) }
         }
-        box.addView(chipCard("Kiểu số giờ", RobotWidget.DIGITS, Prefs.i(this, RobotWidget.K_DIGIT, 0).coerceIn(0, 1)) { pick(RobotWidget.K_DIGIT, it) })
         box.addView(chipCard("Bộ icon thời tiết", RongWidget.ICON_SETS, Prefs.i(this, RobotWidget.K_ICON, 1).coerceIn(0, 1)) { pick(RobotWidget.K_ICON, it) })
     }
 

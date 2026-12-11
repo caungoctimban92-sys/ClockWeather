@@ -19,7 +19,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -28,7 +27,7 @@ import java.util.Calendar
 /**
  * Widget "Đồng hồ Robot Future" (4x3, nền kín, kéo giãn giữ tỷ lệ 1448:1086).
  * Nền vẽ sẵn rf_bg (1200 x 900) đã xoá chữ; app tự vẽ thời tiết, tên tỉnh + ảnh danh thắng, dương lịch, âm lịch.
- * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm): kiểu số LED (font 7 đoạn rf_seg) hoặc chữ hệ thống.
+ * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm), font hệ thống đậm hẹp; hai bên là giờ mặt trời mọc / lặn.
  * Mọi toạ độ tính theo khung thiết kế 1448 x 1086.
  */
 class RobotWidget : AppWidgetProvider() {
@@ -47,9 +46,7 @@ class RobotWidget : AppWidgetProvider() {
     companion object {
         private const val W = 1200; private const val H = 900
         private const val S = W / 1448f
-        const val K_DIGIT = "rf_digit"   // kiểu số giờ: 0 = LED, 1 = chữ hệ thống
         const val K_ICON = "rf_icon"     // bộ icon thời tiết: 0 = 3D, 1 = Chân thực (mặc định)
-        val DIGITS = listOf("Số LED", "Chữ hệ thống")
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
 
         fun ids(ctx: Context): IntArray = try {
@@ -65,9 +62,6 @@ class RobotWidget : AppWidgetProvider() {
         fun render(ctx: Context): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_robot)
             try { v.setImageViewBitmap(R.id.rfBg, WidgetFit.big(background(ctx))) } catch (e: Throwable) { }
-            val led = Prefs.i(ctx, K_DIGIT, 0) == 0
-            v.setViewVisibility(R.id.rfTimeLed, if (led) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.rfTimeSys, if (led) View.GONE else View.VISIBLE)
             v.setOnClickPendingIntent(R.id.rfRoot, PendingIntent.getActivity(ctx, 86,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -136,6 +130,28 @@ class RobotWidget : AppWidgetProvider() {
             } catch (e: Throwable) { }
             if (prov.isNotBlank()) text(wc, prov, 1250f, 345f, 32f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 280f)
 
+            // ===== hai bên giờ: mặt trời mọc (trái) / lặn (phải), lấy từ dữ liệu thời tiết, thiếu thì tự tính theo toạ độ
+            try {
+                val (rise, set) = sunTimes(ctx)
+                for (side in 0..1) {
+                    val cx = if (side == 0) 436f else 1108f
+                    val col = if (side == 0) 0xFFFFC85A.toInt() else 0xFFFF8C50.toInt()
+                    val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE696CDFF.toInt(); strokeWidth = 2f; style = Paint.Style.STROKE }
+                    wc.drawLine(cx - 70f, 606f, cx + 70f, 606f, lp)
+                    val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col }
+                    oc.drawArc(RectF(cx - 20f, 586f, cx + 20f, 626f), 180f, 180f, true, sp)
+                    sp.strokeWidth = 3f; sp.strokeCap = Paint.Cap.ROUND
+                    for (k in 0..4) {
+                        val a = Math.toRadians(200.0 + k * 35.0)
+                        oc.drawLine(cx + 28f * Math.cos(a).toFloat(), 606f + 28f * Math.sin(a).toFloat(), cx + 38f * Math.cos(a).toFloat(), 606f + 38f * Math.sin(a).toFloat(), sp)
+                    }
+                    val dir = if (side == 0) -1f else 1f   // mũi tên lên = mọc, xuống = lặn
+                    oc.drawPath(Path().apply { moveTo(cx + 52f, 594f + 6f * dir); lineTo(cx + 44f, 594f - 6f * dir); lineTo(cx + 60f, 594f - 6f * dir); close() }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+                    text(wc, if (side == 0) rise else set, cx, 644f, 40f, fBold, 0xFFF0F8FF.toInt(), Paint.Align.CENTER, 200f)
+                    text(wc, if (side == 0) "Mặt trời mọc" else "Mặt trời lặn", cx, 680f, 25f, fSemi, 0xFFAAD2FF.toInt(), Paint.Align.CENTER, 200f)
+                }
+            } catch (e: Throwable) { }
+
             // ===== dương lịch
             text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 312f, 858f, 38f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 330f, -0.2f)
             text(wc, String.format("%02d/%02d/%04d", dd, mm, yy), 308f, 912f, 54f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 340f)
@@ -168,6 +184,25 @@ class RobotWidget : AppWidgetProvider() {
                 ContextCompat.getDrawable(ctx, R.drawable.cd_glass_rim)?.mutate()?.let { it.setBounds(0, 0, W, H); it.draw(oc) }
             } catch (e: Throwable) { }
             return out
+        }
+
+        /** Giờ mặt trời mọc / lặn hôm nay ("HH:mm"): ưu tiên số của Open-Meteo, không có thì tính theo toạ độ (sai số ~1–2 phút). */
+        private fun sunTimes(ctx: Context): Pair<String, String> {
+            val r = try { WeatherRepo.sunrise(ctx) } catch (e: Throwable) { null }
+            val s = try { WeatherRepo.sunset(ctx) } catch (e: Throwable) { null }
+            if (r != null && s != null) return Pair(r, s)
+            val c = try { WeatherRepo.city(ctx) } catch (e: Throwable) { null } ?: return Pair(r ?: "--:--", s ?: "--:--")
+            val cal = Calendar.getInstance()
+            val n = cal.get(Calendar.DAY_OF_YEAR)
+            val tz = (cal.get(Calendar.ZONE_OFFSET) + cal.get(Calendar.DST_OFFSET)) / 3600000.0
+            val g = 2 * Math.PI / 365.0 * (n - 1)
+            val eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g))
+            val decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)
+            val lat = Math.toRadians(c.lat)
+            val ha = Math.toDegrees(Math.acos((Math.cos(Math.toRadians(90.833)) / (Math.cos(lat) * Math.cos(decl)) - Math.tan(lat) * Math.tan(decl)).coerceIn(-1.0, 1.0)))
+            fun fmt(m: Double): String { val t = ((m % 1440) + 1440) % 1440; return String.format("%02d:%02d", (t / 60).toInt(), (t % 60).toInt()) }
+            val noon = 720 - 4 * c.lon - eq + tz * 60
+            return Pair(r ?: fmt(noon - 4 * ha), s ?: fmt(noon + 4 * ha))
         }
 
         private fun glow(oc: Canvas, layer: Bitmap, col: Int) {
