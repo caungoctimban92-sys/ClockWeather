@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đồng hồ Robot Future: ảnh nền đã vẽ chữ (khung 1448 x 1000) + giờ TextClock trong màn hình giữa.
+<!-- Đồng hồ Robot Future: ảnh nền đã vẽ chữ (khung 1448 x 1050) + giờ TextClock trong màn hình giữa.
      Giữ tỷ lệ: ảnh wrap_content + adjustViewBounds căn giữa, lớp giờ bám đúng 4 cạnh ảnh.
      Ô giờ: x 519→931, y 571→703 (tâm màn hình 725,637, thẳng dưới chữ TIME); hai bên là mặt trời mọc / lặn vẽ trong ảnh nền. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rfRoot" android:layout_width="match_parent" android:layout_height="match_parent">
@@ -18,7 +18,7 @@
                     android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
                 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="517" />
             </LinearLayout>
-            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="297" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="347" />
         </LinearLayout>
     </RelativeLayout>
 </FrameLayout>

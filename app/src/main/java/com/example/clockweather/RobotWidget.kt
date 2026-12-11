@@ -22,10 +22,10 @@ import androidx.core.content.res.ResourcesCompat
 import java.util.Calendar
 
 /**
- * Widget "Đồng hồ Robot Future" (4x3, nền trời đã cắt trong suốt theo dáng robot/mặt trăng/các ô, kéo giãn giữ tỷ lệ 1448:1000).
- * Nền vẽ sẵn rf_bg (1200 x 829) đã xoá chữ; app tự vẽ thời tiết, tên tỉnh + ảnh danh thắng, dương lịch, âm lịch.
+ * Widget "Đồng hồ Robot Future" (4x3, nền trời đã cắt trong suốt theo dáng robot/mặt trăng/các ô, kéo giãn giữ tỷ lệ 1448:1050).
+ * Nền vẽ sẵn rf_bg (1200 x 870) đã xoá chữ; app tự vẽ thời tiết, tên tỉnh + ảnh danh thắng, dương lịch, âm lịch.
  * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm), font hệ thống đậm hẹp; hai bên là giờ mặt trời mọc / lặn.
- * Mọi toạ độ tính theo khung thiết kế 1448 x 1000.
+ * Mọi toạ độ tính theo khung thiết kế 1448 x 1050.
  */
 class RobotWidget : AppWidgetProvider() {
 
@@ -41,7 +41,7 @@ class RobotWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private const val W = 1200; private const val H = 829   // khung thiết kế 1448 x 1000
+        private const val W = 1200; private const val H = 870   // khung thiết kế 1448 x 1050
         private const val S = W / 1448f
         const val K_ICON = "rf_icon"     // bộ icon thời tiết: 0 = 3D, 1 = Chân thực (mặc định)
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
