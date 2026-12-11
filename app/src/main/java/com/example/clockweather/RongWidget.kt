@@ -170,20 +170,11 @@ class RongWidget : AppWidgetProvider() {
                 oc.drawBitmap(lm, null, RectF(1268f - lw / 2, 497f - lh, 1268f + lw / 2, 497f), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); lm.recycle()
             } catch (e: Throwable) { }
 
-            // ===== nơi ở (thanh giữa phải; chừa chỗ cho biểu tượng định vị và ảnh danh thắng)
-            val city = try { ClockWidget.shortCity(WeatherRepo.cityName(ctx)) } catch (e: Throwable) { "" }
-            if (city.isNotBlank()) {
+            // ===== nơi ở: chỉ tên tỉnh/thành (khớp ảnh danh thắng); dài thì thu nhỏ, vẫn dài thì cắt "…"
+            val prov = try { WeatherRepo.cities[Prefs.i(ctx, "city", 0).coerceIn(WeatherRepo.cities.indices)].name } catch (e: Throwable) { "" }
+            if (prov.isNotBlank()) {
                 val maxW = 228f
-                val parts = city.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                p.typeface = fBold; p.textSize = 38f
-                if (parts.size < 2 || p.measureText(city) <= maxW) {
-                    text(wc, ellipsize(p, city, fBold, 38f, 28f, maxW), 862f, 445f, p.textSize, fBold, WHITE, Paint.Align.LEFT, maxW)
-                } else {
-                    // phường/xã ở trên, tỉnh/thành ở dưới
-                    val top = parts.dropLast(1).joinToString(", "); val bot = parts.last()
-                    text(wc, ellipsize(p, top, fBold, 32f, 24f, maxW), 862f, 427f, p.textSize, fBold, WHITE, Paint.Align.LEFT, maxW)
-                    text(wc, ellipsize(p, bot, fMed, 27f, 22f, maxW), 862f, 467f, p.textSize, fMed, SOFT, Paint.Align.LEFT, maxW)
-                }
+                text(wc, ellipsize(p, prov, fBold, 38f, 28f, maxW), 862f, 445f, p.textSize, fBold, WHITE, Paint.Align.LEFT, maxW)
             }
 
             // ===== dương lịch
