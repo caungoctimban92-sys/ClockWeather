@@ -14,7 +14,7 @@
                     <!-- kiểu số LED: font 7 đoạn nét đậm tự dựng (rf_seg), giãn ngang nhẹ; launcher nào bỏ qua font nhúng thì tự hiện chữ hệ thống -->
                     <TextClock android:id="@+id/rfTimeLed" android:layout_width="match_parent" android:layout_height="match_parent"
                         android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/rf_seg" android:maxLines="1"
-                        android:textScaleX="1.15" android:textColor="#E8F4FF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
+                        android:textScaleX="1.0" android:textColor="#E8F4FF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
                         android:shadowColor="#FF2878FF" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="22"
                         android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
                     <TextClock android:id="@+id/rfTimeSys" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"
