@@ -44,7 +44,13 @@ object WeatherRepo {
         return cities[Prefs.i(c, "city", 0).coerceIn(cities.indices)]
     }
     /** Đang dùng GPS và vị trí ở ngoài Việt Nam (vd đi Nhật): không gán vào tỉnh gần nhất của VN. */
-    fun abroad(c: Context): Boolean = Prefs.b(c, "gps_coords", false) && Prefs.b(c, "loc_abroad", false)
+    fun abroad(c: Context): Boolean {
+        if (!Prefs.b(c, "gps_coords", false)) return false
+        if (Prefs.sp(c).contains("loc_abroad")) return Prefs.b(c, "loc_abroad", false)
+        // vị trí lưu từ bản cũ (chưa có cờ): tự đoán theo toạ độ
+        val la = Prefs.s(c, "loc_lat", "").toDoubleOrNull() ?: return false; val lo = Prefs.s(c, "loc_lon", "").toDoubleOrNull() ?: return false
+        return !(la in 8.0..23.6 && lo in 102.0..117.5) || nearest(la, lo).second > 250_000f
+    }
 
     /** Tên tỉnh/thành để hiện cạnh ảnh danh thắng; ở nước ngoài thì là tỉnh/thành phố nơi đó (vd "Tokyo"). */
     fun provinceName(c: Context): String =
