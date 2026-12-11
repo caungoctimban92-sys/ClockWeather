@@ -649,7 +649,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderRobotPreview(retry: Int = 0) {
-        try { fitPreview(findViewById(R.id.robotPrev), 340, 255, retry, { renderRobotPreview(it) }) { RobotWidget.render(this) } } catch (e: Throwable) { }
+        try { fitPreview(findViewById(R.id.robotPrev), 340, 235, retry, { renderRobotPreview(it) }) { RobotWidget.render(this) } } catch (e: Throwable) { }
     }
 
     private fun renderRongPreview(retry: Int = 0) {
@@ -860,7 +860,7 @@ class MainActivity : AppCompatActivity() {
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         RongWidget::class.java -> "Đồng hồ Future Luxury (4x3)"
-        RobotWidget::class.java -> "Đồng hồ Robot Future (4x4)"
+        RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
