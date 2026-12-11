@@ -207,7 +207,7 @@ class RongWidget : AppWidgetProvider() {
             if (Prefs.b(ctx, K_COORD, true)) try {
                 val ct = WeatherRepo.city(ctx)
                 fun deg(v: Double, pos: String, neg: String) = String.format(Locale.US, "%.1f°%s", kotlin.math.abs(v), if (v >= 0) pos else neg)
-                text(wc, "Kinh độ: ${deg(ct.lon, "E", "W")}  |  Vĩ độ: ${deg(ct.lat, "N", "S")}", 234f, 940f, 22f, fMed, SOFT, Paint.Align.LEFT, 300f)
+                text(wc, "Kinh độ: ${deg(ct.lon, "E", "W")}  ·  Vĩ độ: ${deg(ct.lat, "N", "S")}", 234f, 940f, 22f, fMed, SOFT, Paint.Align.LEFT, 300f)
             } catch (e: Throwable) { }
 
             oc.restore()
