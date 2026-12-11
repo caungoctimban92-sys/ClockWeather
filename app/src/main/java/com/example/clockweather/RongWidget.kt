@@ -47,6 +47,25 @@ class RongWidget : AppWidgetProvider() {
         private const val OX = 12f; private const val OY = 74f; private const val S = W / 1418f
         const val K_COORD = "rp_coord"
         const val K_TONE = "rp_tone"
+        const val K_ICON = "rp_icon"            // bộ icon thời tiết: 0 = 3D, 1 = Chân thực (mặc định)
+        val ICON_SETS = listOf("3D", "Chân thực")
+
+        /** Đổi icon 3D sang icon chân thực tương ứng; trạng thái chưa có icon chân thực (dông, giông bão, gió) giữ icon 3D. */
+        private fun realIcon(res: Int, code: Int, isDay: Boolean): Int = when (res) {
+            R.drawable.ic_w_sun -> R.drawable.rc_w_sun
+            R.drawable.ic_w_partly -> R.drawable.rc_w_partly
+            R.drawable.ic_w_cloud -> R.drawable.rc_w_cloud
+            R.drawable.ic_w_fog -> R.drawable.rc_w_fog
+            R.drawable.ic_w_rain -> if (isDay && code in 80..81) R.drawable.rc_w_shower else R.drawable.rc_w_rain
+            R.drawable.ic_w_rain_heavy -> R.drawable.rc_w_rain_heavy
+            R.drawable.ic_w_snow -> R.drawable.rc_w_snow
+            R.drawable.ic_w_sleet -> R.drawable.rc_w_sleet
+            R.drawable.ic_w_night_clear, R.drawable.ic_w_night_full -> R.drawable.rc_w_night_clear
+            R.drawable.ic_w_night_partly -> R.drawable.rc_w_night_partly
+            R.drawable.ic_w_night_rain -> R.drawable.rc_w_night_rain
+            R.drawable.ic_w_night_snow -> R.drawable.rc_w_night_snow
+            else -> res
+        }
 
         /** Tông kính: chỉ đổi phần kính xanh của ảnh nền (giữ rồng vàng, số La Mã, hoa sen…) + màu quầng sáng của chữ. */
         data class Tone(val name: String, val hue: Int, val glow: Int, val top: Int, val bottom: Int, val label: Int)
@@ -199,7 +218,8 @@ class RongWidget : AppWidgetProvider() {
             // ===== thời tiết (khung trên phải)
             val w = try { WeatherRepo.cached(ctx) } catch (e: Throwable) { null }
             if (w != null) {
-                val (desc, icon) = try { WeatherRepo.desc(w.code, w.isDay, w.wind) } catch (e: Throwable) { Pair("", R.drawable.ic_w_partly) }
+                val (desc, icon0) = try { WeatherRepo.desc(w.code, w.isDay, w.wind) } catch (e: Throwable) { Pair("", R.drawable.ic_w_partly) }
+                val icon = if (Prefs.i(ctx, K_ICON, 1) == 1) realIcon(icon0, w.code, w.isDay) else icon0
                 try {
                     val ib = BitmapFactory.decodeResource(ctx.resources, icon, BitmapFactory.Options().apply { inScaled = false })
                     val sz = 236f; val cx = 880f; val cy = 236f

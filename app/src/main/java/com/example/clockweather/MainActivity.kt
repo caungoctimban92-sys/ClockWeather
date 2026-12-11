@@ -562,6 +562,40 @@ class MainActivity : AppCompatActivity() {
         }
         c.addView(row)
         box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() })
+
+        // bộ icon thời tiết: 2 nút bằng nhau, 1 dòng
+        val ic = Prefs.i(this, RongWidget.K_ICON, 1).coerceIn(0, RongWidget.ICON_SETS.size - 1)
+        val c2 = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
+        c2.addView(TextView(this).apply {
+            text = android.text.SpannableStringBuilder("Bộ icon thời tiết").apply {
+                val st = length; append("  ·  ${RongWidget.ICON_SETS[ic]}")
+                setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+            }
+            setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (8 * d).toInt())
+        })
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        RongWidget.ICON_SETS.forEachIndexed { i, name ->
+            val chip = TextView(this).apply {
+                text = name; textSize = 14f; gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == ic) Color.WHITE else 0xFFB2EBF2.toInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 22 * d
+                    setColor(if (i == ic) 0x553C8CFF else 0x22FFFFFF)
+                    setStroke((1.5f * d).toInt(), if (i == ic) Color.WHITE else 0x55FFFFFF)
+                }
+                setOnClickListener {
+                    Prefs.sp(this@MainActivity).edit().putInt(RongWidget.K_ICON, i).apply()
+                    buildRongOpts(); renderRongPreview(); bgWidgets { RongWidget.updateAll(it) }
+                }
+            }
+            row2.addView(chip, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f).apply { if (i > 0) marginStart = (12 * d).toInt() })
+        }
+        c2.addView(row2)
+        box.addView(c2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
     }
 
     private fun renderRongPreview(retry: Int = 0) {
