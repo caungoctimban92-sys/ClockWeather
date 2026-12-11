@@ -138,10 +138,12 @@ class RongWidget : AppWidgetProvider() {
                 val fm = p.fontMetrics; c.drawText(s, x, cy - (fm.ascent + fm.descent) / 2f, p)
             }
 
-            // ===== ô kính cho giờ số trong mặt đồng hồ (chữ giờ là TextClock trong layout, khớp hộp x 347→503, y 490→548)
-            val gr = RectF(347f, 490f, 503f, 548f)
-            oc.drawRoundRect(gr, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xD8081432.toInt() })
-            oc.drawRoundRect(gr, 16f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f; color = 0xC878B4FF.toInt() })
+            // ===== khung vàng cổ điển cho giờ số trong mặt đồng hồ (ảnh vẽ sẵn x2; chữ giờ là TextClock trong layout,
+            //       ô chữ x 347→503, y 490→548; ảnh khung phủ 307→543, 450→588)
+            try {
+                val fr = BitmapFactory.decodeResource(ctx.resources, R.drawable.rp_digi_frame, BitmapFactory.Options().apply { inScaled = false })
+                oc.drawBitmap(fr, null, RectF(307f, 450f, 543f, 588f), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); fr.recycle()
+            } catch (e: Throwable) { }
 
             // ===== thời tiết (khung trên phải)
             val w = try { WeatherRepo.cached(ctx) } catch (e: Throwable) { null }
