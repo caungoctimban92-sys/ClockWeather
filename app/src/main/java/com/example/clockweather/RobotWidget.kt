@@ -150,9 +150,9 @@ class RobotWidget : AppWidgetProvider() {
             } catch (e: Throwable) { }
 
             // ===== dương lịch
-            val fXb = font(ctx, R.font.cb_montserrat_xb)
-            text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 310f, 860f, 50f, fXb, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 330f)
-            text(wc, String.format("%02d/%02d/%04d", dd, mm, yy), 308f, 918f, 46f, fBold, 0xFFE1EEFF.toInt(), Paint.Align.CENTER, 340f)
+            // cùng font, cỡ và hàng với ô Âm lịch cho cân đối
+            text(wc, THU[now.get(Calendar.DAY_OF_WEEK) - 1], 310f, 864f, 44f, fBold, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, 300f)
+            text(wc, String.format("%02d/%02d/%04d", dd, mm, yy), 310f, 922f, 33f, fBold, 0xFFE1EEFF.toInt(), Paint.Align.CENTER, 280f)
 
             // ===== âm lịch: ngày/tháng vàng ánh kim + năm can chi
             try {
