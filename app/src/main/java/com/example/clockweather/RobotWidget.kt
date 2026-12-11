@@ -13,19 +13,16 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import java.util.Calendar
 
 /**
- * Widget "Đồng hồ Robot Future" (4x3, nền kín, kéo giãn giữ tỷ lệ 1448:1086).
+ * Widget "Đồng hồ Robot Future" (4x3, nền trời đã cắt trong suốt theo dáng robot/mặt trăng/các ô, kéo giãn giữ tỷ lệ 1448:1086).
  * Nền vẽ sẵn rf_bg (1200 x 900) đã xoá chữ; app tự vẽ thời tiết, tên tỉnh + ảnh danh thắng, dương lịch, âm lịch.
  * Giờ là TextClock (hệ thống tự chạy, không chạy ngầm), font hệ thống đậm hẹp; hai bên là giờ mặt trời mọc / lặn.
  * Mọi toạ độ tính theo khung thiết kế 1448 x 1086.
@@ -175,14 +172,6 @@ class RobotWidget : AppWidgetProvider() {
             oc.drawBitmap(wl, 0f, 0f, null); oc.drawBitmap(gl, 0f, 0f, null)
             wl.recycle(); gl.recycle()
 
-            // bo góc theo viền kính dùng chung (24dp × density) rồi phủ viền kính lỏng cd_glass_rim
-            try {
-                val rad = 24f * ctx.resources.displayMetrics.density + 2f
-                val mask = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
-                Canvas(mask).drawRoundRect(RectF(0f, 0f, W.toFloat(), H.toFloat()), rad, rad, Paint(Paint.ANTI_ALIAS_FLAG))
-                oc.drawBitmap(mask, 0f, 0f, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }); mask.recycle()
-                ContextCompat.getDrawable(ctx, R.drawable.cd_glass_rim)?.mutate()?.let { it.setBounds(0, 0, W, H); it.draw(oc) }
-            } catch (e: Throwable) { }
             return out
         }
 
