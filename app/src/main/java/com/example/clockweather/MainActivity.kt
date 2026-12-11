@@ -321,6 +321,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnMapVnOpts).text = if (f == 5) "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▴" else "Tùy chỉnh • Đồng hồ Bản Đồ VN  ▾"
         if (f == 5) buildMapVnOpts()
         findViewById<View>(R.id.llRongWrap).visibility = if (f == 6) View.VISIBLE else View.GONE
+        if (f == 6) buildRongOpts()
         findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
@@ -521,6 +522,46 @@ class MainActivity : AppCompatActivity() {
             })
             box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * d).toInt() })
         }
+    }
+
+    /** Tùy chỉnh Đồng hồ Kỷ Nguyên Vươn Mình: chọn tông kính (5 màu). */
+    private fun buildRongOpts() {
+        val box = findViewById<LinearLayout>(R.id.llRongTone)
+        box.removeAllViews()
+        val d = resources.displayMetrics.density
+        val tones = RongWidget.TONES; val cur = RongWidget.tone(this)
+        val c = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
+        c.addView(TextView(this).apply {
+            text = android.text.SpannableStringBuilder("Tông kính").apply {
+                val st = length; append("  ·  ${tones[cur].name}")
+                setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+            }
+            setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tones.forEachIndexed { i, t ->
+            val cell = FrameLayout(this)
+            val dot = View(this).apply {
+                background = android.graphics.drawable.LayerDrawable(arrayOf(
+                    GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.TRANSPARENT); if (i == cur) setStroke((2.5f * d).toInt(), Color.WHITE) },
+                    GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(t.top, t.bottom)).apply {
+                        shape = GradientDrawable.OVAL; setStroke((1.5f * d).toInt(), 0xFFE6B450.toInt())
+                    })).apply { val ins = (4f * d).toInt(); setLayerInset(1, ins, ins, ins, ins) }
+                contentDescription = t.name
+                setOnClickListener {
+                    Prefs.sp(this@MainActivity).edit().putInt(RongWidget.K_TONE, i).apply()
+                    buildRongOpts(); renderRongPreview(); bgWidgets { RongWidget.updateAll(it) }
+                }
+            }
+            cell.addView(dot, FrameLayout.LayoutParams((38 * d).toInt(), (38 * d).toInt(), android.view.Gravity.CENTER))
+            row.addView(cell, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f))
+        }
+        c.addView(row)
+        box.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() })
     }
 
     private fun renderRongPreview(retry: Int = 0) {

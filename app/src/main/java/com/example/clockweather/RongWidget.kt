@@ -46,6 +46,60 @@ class RongWidget : AppWidgetProvider() {
         private const val W = 1200; private const val H = 792
         private const val OX = 12f; private const val OY = 74f; private const val S = W / 1418f
         const val K_COORD = "rp_coord"
+        const val K_TONE = "rp_tone"
+
+        /** Tông kính: chỉ đổi phần kính xanh của ảnh nền (giữ rồng vàng, số La Mã, hoa sen…) + màu quầng sáng của chữ. */
+        data class Tone(val name: String, val hue: Int, val glow: Int, val top: Int, val bottom: Int)
+        val TONES = listOf(
+            Tone("Xanh sapphire", -1, 0xB4508CFF.toInt(), 0xFF5AA0FF.toInt(), 0xFF1A3C9A.toInt()),
+            Tone("Tím thạch anh", 138, 0xB4AA6EFF.toInt(), 0xFFB98CFF.toInt(), 0xFF4A1E9A.toInt()),
+            Tone("Đỏ ruby", 176, 0xB4FF5A6E.toInt(), 0xFFFF6E8A.toInt(), 0xFF8A1030.toInt()),
+            Tone("Xanh ngọc lục bảo", 80, 0xB43CDCAA.toInt(), 0xFF5CF0B4.toInt(), 0xFF0E7A56.toInt()),
+            Tone("Bạc titan", -2, 0xB496A0B4.toInt(), 0xFFE6EAF0.toInt(), 0xFF6A7280.toInt()),
+        )
+        fun tone(ctx: Context) = Prefs.i(ctx, K_TONE, 0).coerceIn(0, TONES.size - 1)
+
+        // ảnh nền đã pha màu, giữ trong bộ nhớ để lần vẽ sau không phải pha lại
+        @Volatile private var bgCache: Pair<Int, Bitmap>? = null
+        private fun baseBg(ctx: Context, t: Int): Bitmap {
+            bgCache?.let { if (it.first == t && !it.second.isRecycled) return it.second }
+            val b = BitmapFactory.decodeResource(ctx.resources, R.drawable.rp_bg, BitmapFactory.Options().apply { inScaled = false; inMutable = true })
+            if (TONES[t].hue != -1) recolor(b, TONES[t].hue)
+            bgCache = Pair(t, b)
+            return b
+        }
+
+        /**
+         * Đổi màu riêng vùng kính xanh (hue ~224°, đủ đậm), các màu khác giữ nguyên.
+         * hue = hue đích theo thang 0..180 (như OpenCV); -2 = bạc titan (giảm độ đậm, tối nhẹ).
+         */
+        private fun recolor(b: Bitmap, hue: Int) {
+            val w = b.width; val h = b.height; val px = IntArray(w * h)
+            b.getPixels(px, 0, w, 0, 0, w, h)
+            for (i in px.indices) {
+                val c = px[i]; val a = c ushr 24; if (a == 0) continue
+                val r = (c shr 16) and 255; val g = (c shr 8) and 255; val bl = c and 255
+                val mx = maxOf(r, g, bl); val mn = minOf(r, g, bl); if (mx == 0 || mx == mn) continue
+                val dlt = (mx - mn).toFloat()
+                var hh = when (mx) { r -> 60f * (g - bl) / dlt; g -> 120f + 60f * (bl - r) / dlt; else -> 240f + 60f * (r - g) / dlt }
+                if (hh < 0) hh += 360f
+                var hc = hh / 2f; var sc = 255f * dlt / mx; var vc = mx.toFloat()
+                val wt = ((32f - kotlin.math.abs(hc - 112f)) / 12f).coerceIn(0f, 1f) * ((sc - 25f) / 40f).coerceIn(0f, 1f)
+                if (wt <= 0f) continue
+                if (hue == -2) { sc *= 1f - 0.85f * wt; vc *= 1f - 0.38f * wt }
+                else {
+                    val nh = ((hue + (hc - 112f)) % 180f + 180f) % 180f
+                    hc = ((hc * (1f - wt) + nh * wt) % 180f + 180f) % 180f
+                    if (hue == 176) sc = (sc * (1f + 0.05f * wt)).coerceAtMost(255f)
+                }
+                // HSV -> RGB
+                val hd = hc * 2f; val cc = vc * sc / 255f; val x = cc * (1f - kotlin.math.abs((hd / 60f) % 2f - 1f)); val m = vc - cc
+                var r1 = 0f; var g1 = 0f; var b1 = 0f
+                when ((hd / 60f).toInt()) { 0 -> { r1 = cc; g1 = x }; 1 -> { r1 = x; g1 = cc }; 2 -> { g1 = cc; b1 = x }; 3 -> { g1 = x; b1 = cc }; 4 -> { r1 = x; b1 = cc }; else -> { r1 = cc; b1 = x } }
+                px[i] = (a shl 24) or (((r1 + m).toInt().coerceIn(0, 255)) shl 16) or (((g1 + m).toInt().coerceIn(0, 255)) shl 8) or ((b1 + m).toInt().coerceIn(0, 255))
+            }
+            b.setPixels(px, 0, w, 0, 0, w, h)
+        }
 
         private const val WHITE = 0xFFFFFFFF.toInt(); private const val SOFT = 0xFFEAF2FF.toInt()
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
@@ -116,10 +170,8 @@ class RongWidget : AppWidgetProvider() {
         fun background(ctx: Context): Bitmap {
             val out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
             val oc = Canvas(out)
-            try {
-                val bg = BitmapFactory.decodeResource(ctx.resources, R.drawable.rp_bg, BitmapFactory.Options().apply { inScaled = false })
-                oc.drawBitmap(bg, null, Rect(0, 0, W, H), Paint(Paint.FILTER_BITMAP_FLAG)); bg.recycle()
-            } catch (e: Throwable) { }
+            val tn = tone(ctx)
+            try { oc.drawBitmap(baseBg(ctx, tn), null, Rect(0, 0, W, H), Paint(Paint.FILTER_BITMAP_FLAG)) } catch (e: Throwable) { }
             oc.save(); oc.design()
 
             val now = Calendar.getInstance()
@@ -210,7 +262,7 @@ class RongWidget : AppWidgetProvider() {
 
             oc.restore()
             // quầng sáng + bóng đổ, rồi dán chữ lên
-            glow(oc, wl, 0xB4508CFF.toInt())
+            glow(oc, wl, TONES[tn].glow)
             glow(oc, gl, 0x80FFBE3C.toInt())
             oc.drawBitmap(wl, 0f, 0f, null); oc.drawBitmap(gl, 0f, 0f, null)
             wl.recycle(); gl.recycle()
