@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/splash_rings">
+    <target android:name="r1" android:animation="@animator/splash_grow1" />
+    <target android:name="p1" android:animation="@animator/splash_fade1" />
+    <target android:name="r2" android:animation="@animator/splash_grow2" />
+    <target android:name="p2" android:animation="@animator/splash_fade2" />
+</animated-vector>

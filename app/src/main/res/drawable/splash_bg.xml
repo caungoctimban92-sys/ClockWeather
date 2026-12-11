@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền màn hình chào: xanh đêm chuyển tím (giống phác thảo) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#FF12203A" android:centerColor="#FF1E2A52" android:endColor="#FF3A2A6E" />
+</shape>

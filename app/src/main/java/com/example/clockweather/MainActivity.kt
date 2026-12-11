@@ -75,8 +75,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Giao diện chính đã dựng xong chưa (trước đó đang hiện màn hình chào). */
+    private var ready = false
+    private var splash: View? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 1) hiện ngay màn hình chào (nhẹ) cho khung hình đầu; vòng sáng chạy trên RenderThread nên vẫn mượt khi app bận
+        val sp = layoutInflater.inflate(R.layout.splash_view, null)
+        setContentView(sp); splash = sp
+        try { ((sp.findViewById<android.widget.ImageView>(R.id.splashRings)).drawable as? android.graphics.drawable.Animatable)?.start() } catch (e: Throwable) { }
+        // 2) sau khi khung hình đầu đã vẽ mới dựng giao diện chính, rồi cho màn hình chào mờ dần
+        android.view.Choreographer.getInstance().postFrameCallback {
+            handler.post {
+                if (isFinishing || isDestroyed) return@post
+                initMain()
+                ready = true
+                resumeWork(first = true)
+                showSplashOver()
+            }
+        }
+    }
+
+    /** Đặt màn hình chào đè lên giao diện chính vừa dựng rồi mờ dần (đủ lâu để người dùng đọc lời chào). */
+    private fun showSplashOver() {
+        val sp = splash ?: return
+        try {
+            (sp.parent as? android.view.ViewGroup)?.removeView(sp)
+            (window.decorView as android.view.ViewGroup).addView(sp, android.view.ViewGroup.LayoutParams(-1, -1))
+            sp.animate().alpha(0f).setStartDelay(350).setDuration(380).withEndAction {
+                (sp.parent as? android.view.ViewGroup)?.removeView(sp); splash = null
+            }.start()
+        } catch (e: Throwable) { splash = null }
+    }
+
+    private fun initMain() {
         Prefs.sp(this).edit().putInt("clock_style", 1).apply()   // luôn dùng đồng hồ nghệ thuật Sơn Thủy
         GlassStyle.load(this)
         setContentView(R.layout.activity_main)
@@ -950,7 +983,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIntent(intent)
+        if (ready) handleIntent(intent)   // chưa dựng xong thì initMain() sẽ tự xử lý intent
     }
 
     private fun handleIntent(i: Intent?) {
@@ -962,6 +995,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (ready) resumeWork(first = false)
+    }
+
+    /** Việc làm mỗi lần quay lại app. first = ngay sau khi dựng giao diện (initMain đã refreshAll rồi, không làm lại). */
+    private fun resumeWork(first: Boolean) {
         LiquidLight.start(this)
         try { renderQrPreview() } catch (e: Throwable) { }
         clearOldAlarms()
@@ -971,7 +1009,7 @@ class MainActivity : AppCompatActivity() {
         if (widgetSel == 5) try { renderSystem() } catch (e: Throwable) { }
         bgWidgets { BatteryWidget.updateAll(it); SystemWidget.updateAll(it) }
         try { updatePane.resume() } catch (e: Throwable) { }
-        refreshAll()
+        if (!first) refreshAll()
         if (System.currentTimeMillis() - Prefs.sp(this).getLong("w_time", 0L) > 30 * 60 * 1000L) fetchWeather(false)
         firstTick = true
         handler.post(tick)
@@ -979,6 +1017,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        if (!ready) { super.onPause(); return }
         try { QrWidget.updateAll(this) } catch (e: Throwable) { }
         super.onPause()
         LiquidLight.stop()

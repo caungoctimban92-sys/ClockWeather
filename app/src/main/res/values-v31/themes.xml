@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ClockWeather" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">#2E93AA</item>
+        <item name="colorSecondary">#4FC3F7</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">#0D2630</item>
+        <item name="android:navigationBarColor">#0D2630</item>
+        <!-- màn hình khởi động của hệ thống (Android 12+): cùng màu nền với màn hình chào của app để chuyển liền mạch -->
+        <item name="android:windowSplashScreenBackground">#12203A</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

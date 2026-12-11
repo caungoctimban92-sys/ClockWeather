@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hai vòng sáng quanh icon (hoạt ảnh chạy trên RenderThread nên vẫn mượt khi app đang bận khởi động) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="300dp" android:height="300dp" android:viewportWidth="300" android:viewportHeight="300">
+    <group android:name="r1" android:pivotX="150" android:pivotY="150" android:scaleX="0.6" android:scaleY="0.6">
+        <path android:name="p1" android:pathData="M150,4 a146,146 0 1,1 -0.1,0 z" android:strokeColor="#FF78C8FF" android:strokeWidth="3" android:strokeAlpha="0.8" android:fillColor="#00000000" />
+    </group>
+    <group android:name="r2" android:pivotX="150" android:pivotY="150" android:scaleX="0.6" android:scaleY="0.6">
+        <path android:name="p2" android:pathData="M150,4 a146,146 0 1,1 -0.1,0 z" android:strokeColor="#FF78C8FF" android:strokeWidth="3" android:strokeAlpha="0" android:fillColor="#00000000" />
+    </group>
+</vector>

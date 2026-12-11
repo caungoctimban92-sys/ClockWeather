@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn hình chào lúc mở app: hiện ngay khung hình đầu, che lúc app chuẩn bị giao diện chính rồi mờ dần -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/splashRoot"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/splash_bg" android:clickable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginBottom="40dp">
+        <FrameLayout android:layout_width="300dp" android:layout_height="300dp">
+            <ImageView android:id="@+id/splashRings" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/splash_rings_anim" android:importantForAccessibility="no" />
+            <ImageView android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:src="@mipmap/ic_launcher" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center"
+            android:text="Chào mừng bạn đến với\nĐồng Hồ Thời Tiết" android:textColor="#FFFFFF" android:textSize="24sp" android:fontFamily="@font/cb_inter_bold" android:lineSpacingExtra="4dp"
+            android:shadowColor="#AA000018" android:shadowDy="2" android:shadowRadius="6" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center"
+            android:text="Chúc bạn một ngày thật nhiều niềm vui" android:textColor="#B2EBF2" android:textSize="15sp" android:fontFamily="@font/cb_inter_semibold" />
+    </LinearLayout>
+</FrameLayout>
