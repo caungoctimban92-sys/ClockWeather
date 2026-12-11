@@ -66,6 +66,7 @@ class RobotWidget : AppWidgetProvider() {
             try { v.setImageViewBitmap(R.id.rfBg, WidgetFit.big(background(ctx))) } catch (e: Throwable) { }
             val led = Prefs.i(ctx, K_DIGIT, 0) == 0
             v.setViewVisibility(R.id.rfTimeLed, if (led) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.rfTimeLedO, if (led) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.rfTimeSys, if (led) View.GONE else View.VISIBLE)
             v.setOnClickPendingIntent(R.id.rfRoot, PendingIntent.getActivity(ctx, 86,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
