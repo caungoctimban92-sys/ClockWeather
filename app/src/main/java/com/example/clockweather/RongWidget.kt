@@ -23,7 +23,7 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * Widget "Đồng hồ Kỷ Nguyên Vươn Mình" (4x3, kéo giãn được, giữ tỷ lệ):
+ * Widget "Đồng hồ Future Luxury" (4x3, kéo giãn được, giữ tỷ lệ):
  * khung kính xanh có rồng vàng · đồng hồ kim số La Mã (AnalogClock, kim do hệ thống quay, không chạy ngầm) ·
  * thời tiết · nơi ở + ảnh danh thắng · dương lịch · âm lịch · kinh độ / vĩ độ · "Chào ngày mới".
  * Nền là ảnh vẽ sẵn rp_bg (1200 x 792, cắt từ khung thiết kế 1448 x 1086 tại 12,74 → 1430,1010).

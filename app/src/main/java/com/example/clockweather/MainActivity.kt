@@ -328,7 +328,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.llRobotWrap).visibility = if (f == 7) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnRobotOpts).text = if (f == 7) "Tùy chỉnh • Robot Future  ▴" else "Tùy chỉnh • Robot Future  ▾"
         if (f == 7) buildRobotOpts()
-        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▾"
+        findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Future Luxury  ▴" else "Tùy chỉnh • Future Luxury  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
         val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; 7 -> R.id.hdrRobot; else -> R.id.hdrClock })
@@ -530,7 +530,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Tùy chỉnh Đồng hồ Kỷ Nguyên Vươn Mình: chọn tông kính (5 màu). */
+    /** Tùy chỉnh Đồng hồ Future Luxury: chọn tông kính (5 màu). */
     private fun buildRongOpts() {
         val box = findViewById<LinearLayout>(R.id.llRongTone)
         box.removeAllViews()
@@ -772,8 +772,8 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 3)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
-        for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
-        for (id in intArrayOf(R.id.hdrRobot, R.id.secRobot)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 7)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrRobot, R.id.secRobot)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 7)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
@@ -810,7 +810,7 @@ class MainActivity : AppCompatActivity() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
         // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút một hàng, chia đều bề ngang
-        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược", "Hệ thống")
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược", "Hệ thống", "Robot")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
@@ -828,7 +828,7 @@ class MainActivity : AppCompatActivity() {
                     setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
                     // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown(); if (i == 5) renderSystem() }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown(); if (i == 5) renderSystem(); if (i == 6) { renderRongPreview(); renderRobotPreview() } }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -860,7 +860,7 @@ class MainActivity : AppCompatActivity() {
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
-        RongWidget::class.java -> "Đồng hồ Kỷ Nguyên Vươn Mình (4x3)"
+        RongWidget::class.java -> "Đồng hồ Future Luxury (4x3)"
         RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
@@ -940,7 +940,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: Intent?) {
         val t = i?.getIntExtra("tab", -1) ?: -1
         val ws = i?.getIntExtra("wsel", -1) ?: -1
-        if (ws in 0..5) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown(); if (ws == 5) renderSystem() } catch (e: Throwable) { } }
+        if (ws in 0..6) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown(); if (ws == 5) renderSystem() } catch (e: Throwable) { } }
         if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
     }
 
