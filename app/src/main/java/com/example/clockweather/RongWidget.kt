@@ -50,6 +50,44 @@ class RongWidget : AppWidgetProvider() {
         private const val WHITE = 0xFFFFFFFF.toInt(); private const val SOFT = 0xFFEAF2FF.toInt()
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
 
+        /** Ảnh danh thắng theo tỉnh/thành (34 tỉnh sau sắp xếp 2025); không khớp thì dùng Tháp Rùa. */
+        private val LANDMARKS = mapOf(
+            "Hà Nội" to R.drawable.rp_lm_ha_noi,
+            "Tuyên Quang" to R.drawable.rp_lm_tuyen_quang,
+            "Cao Bằng" to R.drawable.rp_lm_cao_bang,
+            "Lào Cai" to R.drawable.rp_lm_lao_cai,
+            "Lai Châu" to R.drawable.rp_lm_lai_chau,
+            "Điện Biên" to R.drawable.rp_lm_dien_bien,
+            "Sơn La" to R.drawable.rp_lm_son_la,
+            "Lạng Sơn" to R.drawable.rp_lm_lang_son,
+            "Thái Nguyên" to R.drawable.rp_lm_thai_nguyen,
+            "Phú Thọ" to R.drawable.rp_lm_phu_tho,
+            "Bắc Ninh" to R.drawable.rp_lm_bac_ninh,
+            "Quảng Ninh" to R.drawable.rp_lm_quang_ninh,
+            "Hải Phòng" to R.drawable.rp_lm_hai_phong,
+            "Hưng Yên" to R.drawable.rp_lm_hung_yen,
+            "Ninh Bình" to R.drawable.rp_lm_ninh_binh,
+            "Thanh Hóa" to R.drawable.rp_lm_thanh_hoa,
+            "Nghệ An" to R.drawable.rp_lm_nghe_an,
+            "Hà Tĩnh" to R.drawable.rp_lm_ha_tinh,
+            "Quảng Trị" to R.drawable.rp_lm_quang_tri,
+            "Huế" to R.drawable.rp_lm_hue,
+            "Đà Nẵng" to R.drawable.rp_lm_da_nang,
+            "Quảng Ngãi" to R.drawable.rp_lm_quang_ngai,
+            "Gia Lai" to R.drawable.rp_lm_gia_lai,
+            "Đắk Lắk" to R.drawable.rp_lm_dak_lak,
+            "Khánh Hòa" to R.drawable.rp_lm_khanh_hoa,
+            "Lâm Đồng" to R.drawable.rp_lm_lam_dong,
+            "TP. Hồ Chí Minh" to R.drawable.rp_lm_tp_ho_chi_minh,
+            "Đồng Nai" to R.drawable.rp_lm_dong_nai,
+            "Tây Ninh" to R.drawable.rp_lm_tay_ninh,
+            "Cần Thơ" to R.drawable.rp_lm_can_tho,
+            "Vĩnh Long" to R.drawable.rp_lm_vinh_long,
+            "Đồng Tháp" to R.drawable.rp_lm_dong_thap,
+            "An Giang" to R.drawable.rp_lm_an_giang,
+            "Cà Mau" to R.drawable.rp_lm_ca_mau
+        )
+
         fun ids(ctx: Context): IntArray = try {
             AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, RongWidget::class.java))
         } catch (e: Throwable) { IntArray(0) }
@@ -122,6 +160,15 @@ class RongWidget : AppWidgetProvider() {
             } else {
                 text(wc, "Đang tải thời tiết…", 1040f, 240f, 38f, fSemi, SOFT, Paint.Align.CENTER, 560f)
             }
+
+            // ===== ảnh danh thắng của tỉnh đang ở: góc phải thanh nơi ở, nhô nhẹ lên trên như thiết kế
+            try {
+                val prov = WeatherRepo.cities[Prefs.i(ctx, "city", 0).coerceIn(WeatherRepo.cities.indices)].name
+                val lm = BitmapFactory.decodeResource(ctx.resources, LANDMARKS[prov] ?: R.drawable.rp_lm_ha_noi, BitmapFactory.Options().apply { inScaled = false })
+                val k = minOf(230f / lm.width, 124f / lm.height)
+                val lw = lm.width * k; val lh = lm.height * k
+                oc.drawBitmap(lm, null, RectF(1268f - lw / 2, 497f - lh, 1268f + lw / 2, 497f), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); lm.recycle()
+            } catch (e: Throwable) { }
 
             // ===== nơi ở (thanh giữa phải; chừa chỗ cho biểu tượng định vị và ảnh danh thắng)
             val city = try { ClockWidget.shortCity(WeatherRepo.cityName(ctx)) } catch (e: Throwable) { "" }
