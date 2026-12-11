@@ -860,7 +860,7 @@ class MainActivity : AppCompatActivity() {
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         RongWidget::class.java -> "Đồng hồ Future Luxury (4x3)"
-        RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
+        RobotWidget::class.java -> "Đồng hồ Robot Future (4x4)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"

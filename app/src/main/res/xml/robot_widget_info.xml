@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đồng hồ Robot Future: mặc định 4x3, kéo to được (giữ tỷ lệ 1448:1086); tối thiểu 300dp để máy lưới 5 cột vẫn cấp đủ 4 ô ngang -->
+<!-- Đồng hồ Robot Future: mặc định 4x4: widget giữ tỷ lệ 1448:1086 nên ở 4x3 bị giới hạn bởi chiều cao (nhỏ, hở hai bên); 4x4 thì rộng kín 4 ô; tối thiểu 300dp để máy lưới 5 cột vẫn cấp đủ 4 ô ngang -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="300dp"
-    android:minHeight="225dp"
+    android:minHeight="290dp"
     android:minResizeWidth="300dp"
-    android:minResizeHeight="225dp"
+    android:minResizeHeight="290dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="3"
+    android:targetCellHeight="4"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_robot"
     android:previewImage="@drawable/robot_widget_preview"
