@@ -51,7 +51,7 @@ class RongWidget : AppWidgetProvider() {
         val ICON_SETS = listOf("3D", "Chân thực")
 
         /** Đổi icon 3D sang icon chân thực tương ứng; trạng thái chưa có icon chân thực (dông, giông bão, gió) giữ icon 3D. */
-        private fun realIcon(res: Int, code: Int, isDay: Boolean): Int = when (res) {
+        fun realIcon(res: Int, code: Int, isDay: Boolean): Int = when (res) {
             R.drawable.ic_w_sun -> R.drawable.rc_w_sun
             R.drawable.ic_w_partly -> R.drawable.rc_w_partly
             R.drawable.ic_w_cloud -> R.drawable.rc_w_cloud
@@ -123,7 +123,7 @@ class RongWidget : AppWidgetProvider() {
         private val THU = arrayOf("Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy")
 
         /** Ảnh danh thắng theo tỉnh/thành (34 tỉnh sau sắp xếp 2025); không khớp thì dùng Tháp Rùa. */
-        private val LANDMARKS = mapOf(
+        val LANDMARKS = mapOf(
             "Hà Nội" to R.drawable.rp_lm_ha_noi,
             "Tuyên Quang" to R.drawable.rp_lm_tuyen_quang,
             "Cao Bằng" to R.drawable.rp_lm_cao_bang,

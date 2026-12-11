@@ -139,6 +139,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnMapVnOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 5) 0 else 5) }
         findViewById<Button>(R.id.btnAddRong).setOnClickListener { addWidgetShortcut(RongWidget::class.java) }
         findViewById<Button>(R.id.btnRongOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 6) 0 else 6) }
+        findViewById<Button>(R.id.btnAddRobot).setOnClickListener { addWidgetShortcut(RobotWidget::class.java) }
+        findViewById<Button>(R.id.btnRobotOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 7) 0 else 7) }
         findViewById<CompoundButton>(R.id.swRongCoord).apply {
             isChecked = Prefs.b(this@MainActivity, RongWidget.K_COORD, true)
             setOnCheckedChangeListener { _, v ->
@@ -205,6 +207,7 @@ class MainActivity : AppCompatActivity() {
         renderWxCalPreview()
         renderMapVnPreview()
         renderRongPreview()
+        renderRobotPreview()
     }
 
     /** Dựng widget ở kích thước chuẩn (dp) rồi thu nhỏ đúng tỷ lệ cho vừa ô xem trước, để vị trí các phần không bị lệch. */
@@ -322,10 +325,13 @@ class MainActivity : AppCompatActivity() {
         if (f == 5) buildMapVnOpts()
         findViewById<View>(R.id.llRongWrap).visibility = if (f == 6) View.VISIBLE else View.GONE
         if (f == 6) buildRongOpts()
+        findViewById<View>(R.id.llRobotWrap).visibility = if (f == 7) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnRobotOpts).text = if (f == 7) "Tùy chỉnh • Robot Future  ▴" else "Tùy chỉnh • Robot Future  ▾"
+        if (f == 7) buildRobotOpts()
         findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▴" else "Tùy chỉnh • Kỷ Nguyên Vươn Mình  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
-        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; else -> R.id.hdrClock })
+        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; 7 -> R.id.hdrRobot; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
@@ -598,6 +604,55 @@ class MainActivity : AppCompatActivity() {
         box.addView(c2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * d).toInt() })
     }
 
+    /** Một thẻ tùy chọn gồm tiêu đề "Tên · lựa chọn" và các nút bằng nhau 1 dòng. */
+    private fun chipCard(title: String, names: List<String>, cur: Int, onPick: (Int) -> Unit): View {
+        val d = resources.displayMetrics.density
+        val c = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+        }
+        c.addView(TextView(this).apply {
+            text = android.text.SpannableStringBuilder(title).apply {
+                val st = length; append("  ·  ${names[cur]}")
+                setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+            }
+            setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (8 * d).toInt())
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        names.forEachIndexed { i, name ->
+            val chip = TextView(this).apply {
+                text = name; textSize = 14f; gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == cur) Color.WHITE else 0xFFB2EBF2.toInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 22 * d
+                    setColor(if (i == cur) 0x553C8CFF else 0x22FFFFFF)
+                    setStroke((1.5f * d).toInt(), if (i == cur) Color.WHITE else 0x55FFFFFF)
+                }
+                setOnClickListener { onPick(i) }
+            }
+            row.addView(chip, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f).apply { if (i > 0) marginStart = (12 * d).toInt() })
+        }
+        c.addView(row)
+        c.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() }
+        return c
+    }
+
+    /** Tùy chỉnh Đồng hồ Robot Future: kiểu số giờ, bộ icon thời tiết. */
+    private fun buildRobotOpts() {
+        val box = findViewById<LinearLayout>(R.id.llRobotOpts); box.removeAllViews()
+        fun pick(key: String, v: Int) {
+            Prefs.sp(this).edit().putInt(key, v).apply()
+            buildRobotOpts(); renderRobotPreview(); bgWidgets { RobotWidget.updateAll(it) }
+        }
+        box.addView(chipCard("Kiểu số giờ", RobotWidget.DIGITS, Prefs.i(this, RobotWidget.K_DIGIT, 0).coerceIn(0, 1)) { pick(RobotWidget.K_DIGIT, it) })
+        box.addView(chipCard("Bộ icon thời tiết", RongWidget.ICON_SETS, Prefs.i(this, RobotWidget.K_ICON, 1).coerceIn(0, 1)) { pick(RobotWidget.K_ICON, it) })
+    }
+
+    private fun renderRobotPreview(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.robotPrev), 340, 255, retry, { renderRobotPreview(it) }) { RobotWidget.render(this) } } catch (e: Throwable) { }
+    }
+
     private fun renderRongPreview(retry: Int = 0) {
         try { fitPreview(findViewById(R.id.rongPrev), 340, 224, retry, { renderRongPreview(it) }) { RongWidget.render(this) } } catch (e: Throwable) { }
     }
@@ -718,6 +773,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrRobot, R.id.secRobot)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 7)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
@@ -805,6 +861,7 @@ class MainActivity : AppCompatActivity() {
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         RongWidget::class.java -> "Đồng hồ Kỷ Nguyên Vươn Mình (4x3)"
+        RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
@@ -1161,10 +1218,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secRobot, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnAddRobot, R.id.btnRobotOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

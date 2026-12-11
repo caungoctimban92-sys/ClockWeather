@@ -83,6 +83,7 @@ class ClockWidget : AppWidgetProvider() {
             try { WeatherCalWidget.updateAll(ctx) } catch (e: Throwable) { }
             try { MapVnWidget.updateAll(ctx) } catch (e: Throwable) { }
             try { RongWidget.updateAll(ctx) } catch (e: Throwable) { }
+            try { RobotWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
         /** Hệ số thu chữ khi font hệ thống (font chủ đề) to hơn font chuẩn Roboto; 1 nếu gần bằng. */

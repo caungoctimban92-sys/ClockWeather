@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng hồ Robot Future: ảnh nền đã vẽ chữ (khung 1448 x 1086) + giờ TextClock trong màn hình giữa.
+     Giữ tỷ lệ: ảnh wrap_content + adjustViewBounds căn giữa, lớp giờ bám đúng 4 cạnh ảnh.
+     Ô giờ: x 300→1244, y 556→708. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rfRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:id="@+id/rfBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+            android:layout_alignLeft="@id/rfBg" android:layout_alignTop="@id/rfBg" android:layout_alignRight="@id/rfBg" android:layout_alignBottom="@id/rfBg">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="556" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="152" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="300" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="944">
+                    <!-- kiểu số LED: font DSEG7 giãn ngang; launcher nào bỏ qua font nhúng thì tự hiện chữ hệ thống -->
+                    <TextClock android:id="@+id/rfTimeLed" android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/rf_dseg7" android:maxLines="1"
+                        android:textScaleX="1.35" android:textColor="#E8F4FF" android:format24Hour="HH:mm" android:format12Hour="hh:mm"
+                        android:shadowColor="#FF2878FF" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="22"
+                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
+                    <TextClock android:id="@+id/rfTimeSys" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"
+                        android:gravity="center" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1"
+                        android:textColor="#E8F4FF" android:format24Hour="HH:mm" android:format12Hour="h:mm"
+                        android:shadowColor="#FF2878FF" android:shadowDx="0" android:shadowDy="0" android:shadowRadius="22"
+                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="200sp" android:autoSizeStepGranularity="1sp" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="204" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="378" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>
