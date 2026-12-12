@@ -686,7 +686,7 @@ class MainActivity : AppCompatActivity() {
             }
             val chip = TextView(this).apply {
                 text = name; textSize = 14f;
-                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP) gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP); gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
                 setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == cur) Color.WHITE else 0xFFB2EBF2.toInt())
                 background = GradientDrawable().apply {
                     cornerRadius = 22 * d
