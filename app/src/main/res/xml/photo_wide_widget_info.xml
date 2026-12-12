@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh cá nhân 4x2: kéo to được, giữ tỷ lệ ảnh; không cho nhỏ hơn cỡ mặc định -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="300dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="300dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_photo_s_bot"
+    android:previewImage="@drawable/photo_preview_w"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

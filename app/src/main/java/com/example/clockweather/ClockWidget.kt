@@ -84,6 +84,7 @@ class ClockWidget : AppWidgetProvider() {
             try { MapVnWidget.updateAll(ctx) } catch (e: Throwable) { }
             try { RongWidget.updateAll(ctx) } catch (e: Throwable) { }
             try { RobotWidget.updateAll(ctx) } catch (e: Throwable) { }
+            try { PhotoWidget.updateAll(ctx) } catch (e: Throwable) { }
         }
 
         /**

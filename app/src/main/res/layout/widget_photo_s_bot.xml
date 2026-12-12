@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh cá nhân (sinh tự động): ảnh nền giữ tỷ lệ, trình chiếu phủ đúng ảnh nền, giờ TextClock ở ô x 0.11→0.77, y 0.58→0.78 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/phRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <ImageView android:id="@+id/phBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <AdapterViewFlipper android:id="@+id/phFlip" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"
+            android:autoStart="true" android:flipInterval="6000" android:loopViews="true" android:animateFirstView="false"
+            android:inAnimation="@android:animator/fade_in" android:outAnimation="@android:animator/fade_out"
+            android:layout_alignLeft="@id/phBg" android:layout_alignTop="@id/phBg" android:layout_alignRight="@id/phBg" android:layout_alignBottom="@id/phBg" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+            android:layout_alignLeft="@id/phBg" android:layout_alignTop="@id/phBg" android:layout_alignRight="@id/phBg" android:layout_alignBottom="@id/phBg">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="580" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="200" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="110" />
+                <TextClock android:id="@+id/phTime" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="660"
+                    android:gravity="left|center_vertical" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1"
+                    android:textColor="#FFFFFF" android:format24Hour="HH:mm" android:format12Hour="h:mm"
+                    android:shadowColor="#CC000000" android:shadowDx="0" android:shadowDy="2" android:shadowRadius="8"
+                    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="160sp" android:autoSizeStepGranularity="1sp" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="230" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="220" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>

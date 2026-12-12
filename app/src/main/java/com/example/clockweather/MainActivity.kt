@@ -51,6 +51,21 @@ class MainActivity : AppCompatActivity() {
         if (r.values.any { it }) locateNow(true)
         else toast("Chưa được cấp quyền vị trí.")
     }
+    /** Chọn ảnh cho widget Ảnh Cá Nhân (trình chọn ảnh của Android, không cần quyền). */
+    private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(PhotoWidget.MAX_PHOTOS)) { uris ->
+        if (uris.isNullOrEmpty()) return@registerForActivityResult
+        toast("Đang thêm ${uris.size} ảnh…")
+        thread {
+            val n = try { PhotoWidget.addPhotos(applicationContext, uris) } catch (e: Throwable) { 0 }
+            try { PhotoWidget.updateAll(applicationContext) } catch (e: Throwable) { }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                toast(if (n > 0) "Đã thêm $n ảnh" else "Không thêm được ảnh (tối đa ${PhotoWidget.MAX_PHOTOS} ảnh)")
+                if (widgetFocus == 8) buildPhotoOpts(); renderPhotoPreview()
+            }
+        }
+    }
+
     val pickQr = registerForActivityResult(ActivityResultContracts.GetContent()) { uri -> if (uri != null) clockTools.onPicked(uri) }
 
     /** Báo thức đã bỏ khỏi app: hủy các báo thức cũ còn hẹn trong hệ thống (một lần). */
@@ -176,6 +191,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnRongOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 6) 0 else 6) }
         findViewById<Button>(R.id.btnAddRobot).setOnClickListener { addWidgetShortcut(RobotWidget::class.java) }
         findViewById<Button>(R.id.btnRobotOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 7) 0 else 7) }
+        findViewById<Button>(R.id.btnPhotoOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 8) 0 else 8) }
+        findViewById<Button>(R.id.btnAddPhotoS).setOnClickListener { addWidgetShortcut(PhotoSquare::class.java) }
+        findViewById<Button>(R.id.btnAddPhotoW).setOnClickListener { addWidgetShortcut(PhotoWide::class.java) }
+        findViewById<Button>(R.id.btnAddPhotoB).setOnClickListener { addWidgetShortcut(PhotoBig::class.java) }
         findViewById<CompoundButton>(R.id.swRongCoord).apply {
             isChecked = Prefs.b(this@MainActivity, RongWidget.K_COORD, true)
             setOnCheckedChangeListener { _, v ->
@@ -365,10 +384,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.llRobotWrap).visibility = if (f == 7) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnRobotOpts).text = if (f == 7) "Tùy chỉnh • Robot Future  ▴" else "Tùy chỉnh • Robot Future  ▾"
         if (f == 7) buildRobotOpts()
+        findViewById<View>(R.id.llPhotoWrap).visibility = if (f == 8) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnPhotoOpts).text = if (f == 8) "Tùy chỉnh • Ảnh Cá Nhân  ▴" else "Tùy chỉnh • Ảnh Cá Nhân  ▾"
+        if (f == 8) buildPhotoOpts()
         findViewById<Button>(R.id.btnRongOpts).text = if (f == 6) "Tùy chỉnh • Future Luxury  ▴" else "Tùy chỉnh • Future Luxury  ▾"
         applyWidgetVisibility()
         val pane = findViewById<ScrollView>(R.id.paneWidget)
-        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; 7 -> R.id.hdrRobot; else -> R.id.hdrClock })
+        val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; 7 -> R.id.hdrRobot; 8 -> R.id.hdrPhoto; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
     }
 
@@ -642,7 +664,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Một thẻ tùy chọn gồm tiêu đề "Tên · lựa chọn" và các nút bằng nhau 1 dòng. */
-    private fun chipCard(title: String, names: List<String>, cur: Int, onPick: (Int) -> Unit): View {
+    private fun chipCard(title: String, names: List<String>, cur: Int, perRow: Int = names.size, onPick: (Int) -> Unit): View {
         val d = resources.displayMetrics.density
         val c = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
@@ -650,16 +672,21 @@ class MainActivity : AppCompatActivity() {
         }
         c.addView(TextView(this).apply {
             text = android.text.SpannableStringBuilder(title).apply {
-                val st = length; append("  ·  ${names[cur]}")
+                val st = length; if (cur in names.indices) append("  ·  ${names[cur]}")
                 setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0)
                 setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
             }
             setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (8 * d).toInt())
         })
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        var row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         names.forEachIndexed { i, name ->
+            if (i > 0 && i % perRow == 0) {
+                c.addView(row); row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                (row.layoutParams as? LinearLayout.LayoutParams)?.topMargin = (8 * d).toInt()
+            }
             val chip = TextView(this).apply {
-                text = name; textSize = 14f; gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                text = name; textSize = 14f;
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP) gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
                 setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == cur) Color.WHITE else 0xFFB2EBF2.toInt())
                 background = GradientDrawable().apply {
                     cornerRadius = 22 * d
@@ -668,11 +695,101 @@ class MainActivity : AppCompatActivity() {
                 }
                 setOnClickListener { onPick(i) }
             }
-            row.addView(chip, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f).apply { if (i > 0) marginStart = (12 * d).toInt() })
+            row.addView(chip, LinearLayout.LayoutParams(0, (44 * d).toInt(), 1f).apply { if (i % perRow > 0) marginStart = (10 * d).toInt(); if (i >= perRow) topMargin = (8 * d).toInt() })
         }
+        // hàng cuối thiếu nút: thêm ô trống để nút giữ cùng cỡ
+        if (names.size > perRow) for (k in 0 until (perRow - names.size % perRow) % perRow) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (10 * d).toInt() })
         c.addView(row)
         c.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() }
         return c
+    }
+
+    private fun renderPhotoPreview(retry: Int = 0) {
+        try { fitPreview(findViewById(R.id.photoPrev), 340, 170, retry, { renderPhotoPreview(it) }) { PhotoWidget.render(this, PhotoWidget.WIDE, preview = true) } } catch (e: Throwable) { }
+    }
+
+    /** Tùy chỉnh Ảnh Cá Nhân: ảnh, kiểu đổi ảnh, khung, chữ trên ảnh, vị trí chữ. */
+    private fun buildPhotoOpts() {
+        val box = findViewById<LinearLayout>(R.id.llPhotoOpts); box.removeAllViews()
+        val d = resources.displayMetrics.density
+        fun changed() { buildPhotoOpts(); renderPhotoPreview(); bgWidgets { PhotoWidget.updateAll(it) } }
+        fun pick(k: String, v: Int) { Prefs.sp(this).edit().putInt(k, v).apply(); changed() }
+        fun card(): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.card_opt)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (12 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() }
+        }
+        fun label(t: String) = TextView(this).apply { text = t; setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (8 * d).toInt()) }
+
+        // 1) ảnh của bạn
+        val list = PhotoWidget.photos(this)
+        val c1 = card(); c1.addView(label("Ảnh của bạn  ·  ${list.size}/${PhotoWidget.MAX_PHOTOS} ảnh   (chạm ảnh để đổi thứ tự / xóa)"))
+        val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val sz = (72 * d).toInt()
+        list.forEachIndexed { i, f ->
+            val iv = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
+                background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(0x22FFFFFF) }
+                outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                try { setImageBitmap(BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 8 })) } catch (e: Throwable) { }
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity).setTitle("Ảnh thứ ${i + 1}")
+                        .setItems(arrayOf("Đưa lên trước", "Đưa ra sau", "Xóa ảnh này")) { _, w ->
+                            when (w) { 0 -> PhotoWidget.movePhoto(this@MainActivity, f, -1); 1 -> PhotoWidget.movePhoto(this@MainActivity, f, 1); else -> PhotoWidget.removePhoto(this@MainActivity, f) }
+                            changed()
+                        }.setNegativeButton("Đóng", null).show()
+                }
+            }
+            strip.addView(iv, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = (8 * d).toInt() })
+        }
+        if (list.size < PhotoWidget.MAX_PHOTOS) strip.addView(TextView(this).apply {
+            text = "+"; textSize = 30f; gravity = android.view.Gravity.CENTER; setTextColor(Color.WHITE)
+            background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(0x1AFFFFFF); setStroke((1.5f * d).toInt(), 0x99FFFFFF.toInt()) }
+            contentDescription = "Thêm ảnh"
+            setOnClickListener { try { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (e: Throwable) { toast("Máy không mở được trình chọn ảnh") } }
+        }, LinearLayout.LayoutParams(sz, sz))
+        c1.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
+        box.addView(c1)
+
+        // 2) đổi ảnh, khung, vị trí chữ
+        box.addView(chipCard("Đổi ảnh", PhotoWidget.MODES, PhotoWidget.mode(this)) { pick(PhotoWidget.K_MODE, it) })
+        val fr = Prefs.i(this, PhotoWidget.K_FRAME, 0).coerceIn(0, 9)
+        box.addView(chipCard("Khung sang trọng", PhotoWidget.FRAMES_LUX, if (fr < 4) fr else -1) { pick(PhotoWidget.K_FRAME, it) })
+        box.addView(chipCard("Khung cute", PhotoWidget.FRAMES_CUTE, if (fr >= 4) fr - 4 else -1, 3) { pick(PhotoWidget.K_FRAME, it + 4) })
+
+        // 3) chữ trên ảnh
+        val c3 = card(); c3.addView(label("Chữ trên ảnh"))
+        fun sw(t: String, k: String, def: Boolean) = c3.addView(com.google.android.material.switchmaterial.SwitchMaterial(this).apply {
+            text = t; setTextColor(Color.WHITE); textSize = 15f; isChecked = Prefs.b(this@MainActivity, k, def)
+            setOnCheckedChangeListener { _, v -> Prefs.sp(this@MainActivity).edit().putBoolean(k, v).apply(); renderPhotoPreview(); bgWidgets { PhotoWidget.updateAll(it) } }
+        })
+        sw("Giờ", PhotoWidget.K_TIME, true)
+        sw("Ngày dương · âm lịch", PhotoWidget.K_DATE, true)
+        sw("Thời tiết", PhotoWidget.K_WX, false)
+        sw("Câu riêng", PhotoWidget.K_CAP_ON, false)
+        c3.addView(EditText(this).apply {
+            setText(Prefs.s(this@MainActivity, PhotoWidget.K_CAP, "")); hint = "Ví dụ: Gia đình mình ❤"; setSingleLine(); filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+            setTextColor(Color.WHITE); setHintTextColor(0x88FFFFFF.toInt()); textSize = 15f
+            setOnEditorActionListener { v, _, _ -> v.clearFocus(); false }
+            onFocusChangeListener = View.OnFocusChangeListener { v, has ->
+                if (!has) { Prefs.sp(this@MainActivity).edit().putString(PhotoWidget.K_CAP, (v as EditText).text.toString().trim()).putBoolean(PhotoWidget.K_CAP_ON, v.text.isNotBlank()).apply(); changed() }
+            }
+        })
+        sw("Đếm ngày", PhotoWidget.K_CNT_ON, false)
+        val t0 = Prefs.sp(this).getLong(PhotoWidget.K_CNT, 0L)
+        c3.addView(Button(this).apply {
+            isAllCaps = false; textSize = 14f
+            text = if (t0 > 0) "Từ ngày: " + java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(java.util.Date(t0)) + "   (" + (PhotoWidget.countText(this@MainActivity) ?: "") + ")" else "Chọn ngày bắt đầu đếm…"
+            setOnClickListener {
+                val cal = java.util.Calendar.getInstance().apply { if (t0 > 0) timeInMillis = t0 }
+                android.app.DatePickerDialog(this@MainActivity, { _, y, m, dd ->
+                    val ms = java.util.Calendar.getInstance().apply { set(y, m, dd, 12, 0, 0) }.timeInMillis
+                    Prefs.sp(this@MainActivity).edit().putLong(PhotoWidget.K_CNT, ms).putBoolean(PhotoWidget.K_CNT_ON, true).apply(); changed()
+                }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+            }
+        })
+        box.addView(c3)
+        box.addView(chipCard("Vị trí chữ", PhotoWidget.POS, PhotoWidget.pos(this)) { pick(PhotoWidget.K_POS, it) })
     }
 
     /** Tùy chỉnh Đồng hồ Robot Future: bộ icon thời tiết. */
@@ -810,6 +927,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrRobot, R.id.secRobot)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 7)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrPhoto, R.id.secPhoto)) findViewById<View>(id).visibility = if (widgetSel == 7) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMonthW, R.id.secMonthW)) findViewById<View>(id).visibility = if (widgetSel == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secBattery).visibility = if (widgetSel == 3) View.VISIBLE else View.GONE
         findViewById<View>(R.id.secCountdown).visibility = if (widgetSel == 4) View.VISIBLE else View.GONE
@@ -859,7 +977,7 @@ class MainActivity : AppCompatActivity() {
         val row = findViewById<LinearLayout>(R.id.llWidgetChips)
         val d = resources.displayMetrics.density
         // đang ở tab Widget nên bỏ chữ "Widget" cho gọn; 4 nút một hàng, chia đều bề ngang
-        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược", "Hệ thống", "Robot")
+        val names = listOf("Đồng Hồ", "Mã QR", "Lịch Tháng", "Pin", "Đếm ngược", "Hệ thống", "Robot", "Ảnh Cá Nhân")
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
@@ -877,7 +995,7 @@ class MainActivity : AppCompatActivity() {
                     setPadding((8 * d).toInt(), (10 * d).toInt(), (8 * d).toInt(), (10 * d).toInt())
                     // chữ dài thì tự thu nhỏ cho vừa nút (máy màn hình hẹp hoặc cỡ chữ hệ thống lớn)
                     androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown(); if (i == 5) renderSystem(); if (i == 6) { renderRongPreview(); renderRobotPreview() } }
+                    setOnClickListener { widgetSel = i; if (widgetFocus != 0) setWidgetFocus(0); show(); if (i == 1) renderQrPreview(); if (i == 2) renderMonthPreviews(); if (i == 3) renderBattery(); if (i == 4) renderCountdown(); if (i == 5) renderSystem(); if (i == 6) { renderRongPreview(); renderRobotPreview() }; if (i == 7) renderPhotoPreview() }
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
@@ -911,6 +1029,9 @@ class MainActivity : AppCompatActivity() {
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         RongWidget::class.java -> "Đồng hồ Future Luxury (4x3)"
         RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
+        PhotoSquare::class.java -> "Ảnh Cá Nhân (2x2)"
+        PhotoWide::class.java -> "Ảnh Cá Nhân (4x2)"
+        PhotoBig::class.java -> "Ảnh Cá Nhân (4x4)"
         CountdownWidget::class.java -> "Đếm ngược (2x2)"
         CountdownListWidget::class.java -> "Đếm ngược · danh sách (4x2)"
         QrWidget::class.java -> "Mã QR (4x2)"
@@ -989,7 +1110,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: Intent?) {
         val t = i?.getIntExtra("tab", -1) ?: -1
         val ws = i?.getIntExtra("wsel", -1) ?: -1
-        if (ws in 0..6) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown(); if (ws == 5) renderSystem() } catch (e: Throwable) { } }
+        if (ws in 0..7) { widgetSel = ws; try { setupWidgetChips(); if (ws == 4) renderCountdown(); if (ws == 5) renderSystem(); if (ws == 7) renderPhotoPreview() } catch (e: Throwable) { } }
         if (t in 0..4) findViewById<TabLayout>(R.id.tabMain).getTabAt(t)?.select()
     }
 
@@ -1253,10 +1374,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secRobot, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secRobot, R.id.secPhoto, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnAddRobot, R.id.btnRobotOpts, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnAddRobot, R.id.btnRobotOpts, R.id.btnPhotoOpts, R.id.btnAddPhotoS, R.id.btnAddPhotoW, R.id.btnAddPhotoB, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)

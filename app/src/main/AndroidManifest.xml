@@ -142,6 +142,34 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/robot_widget_info" />
         </receiver>
+        <receiver android:name=".PhotoSquare" android:exported="true" android:label="Ảnh Cá Nhân (2x2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_square_widget_info" />
+        </receiver>
+        <receiver android:name=".PhotoWide" android:exported="true" android:label="Ảnh Cá Nhân (4x2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_wide_widget_info" />
+        </receiver>
+        <receiver android:name=".PhotoBig" android:exported="true" android:label="Ảnh Cá Nhân (4x4)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_big_widget_info" />
+        </receiver>
+        <service android:name=".PhotoSlideService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <receiver android:name=".QrWidget" android:exported="true" android:label="Mã QR nhận tiền">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
