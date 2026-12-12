@@ -70,31 +70,56 @@ object MyEvents {
 /** Nhắc sự kiện: đặt báo thức (không chính xác tuyệt đối) vào 8:00 sáng của ngày cần nhắc. */
 object Reminders {
     private const val CH = "events"
+    const val K_HOL = "nt_hol"; const val K_LUNAR = "nt_lunar"; const val K_BEFORE = "nt_before"
+    private val THANG = arrayOf("", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Mười một", "Chạp")
 
+    /** Những dịp cần báo trong một ngày: ngày lễ / Tết và mùng 1 / rằm (theo cài đặt). */
+    private fun occasions(ctx: Context, d: Int, m: Int, y: Int, l: LunarCalendar.Lunar): List<String> {
+        val out = ArrayList<String>()
+        if (Prefs.b(ctx, K_HOL, true)) out.addAll(Holidays.list(d, m, y, l))
+        if (Prefs.b(ctx, K_LUNAR, true) && out.none { it.startsWith("Tết Nguyên") || it.startsWith("Rằm") || it.contains("Trung Thu") || it.contains("Vu Lan") || it.contains("Phật Đản") }) {
+            val nh = if (l.leap) " nhuận" else ""
+            if (l.day == 1) out.add("Mùng 1 tháng ${THANG[l.month]}$nh")
+            if (l.day == 15) out.add("Rằm tháng ${THANG[l.month]}$nh")
+        }
+        return out
+    }
+
+    /**
+     * Đặt báo thức (không chính xác tuyệt đối, không chạy ngầm) cho lần nhắc gần nhất:
+     * sự kiện của bạn 8:00, ngày lễ / mùng 1 / rằm 7:00 sáng hôm đó và (tùy chọn) 20:00 tối hôm trước.
+     */
     fun scheduleNext(ctx: Context) {
         val events = MyEvents.all(ctx).filter { it.remind >= 0 }
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pi = pending(ctx, "", 0)
-        am.cancel(pi)
-        if (events.isEmpty()) return
-
+        am.cancel(pending(ctx, "", 0))
+        val occ = Prefs.b(ctx, K_HOL, true) || Prefs.b(ctx, K_LUNAR, true)
+        if (events.isEmpty() && !occ) return
+        val before = Prefs.b(ctx, K_BEFORE, true)
         val now = System.currentTimeMillis()
-        var bestTime = Long.MAX_VALUE; var bestText = ""; var bestDays = 0
-        val day = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0) }
+        var bestTime = Long.MAX_VALUE; val bestTexts = ArrayList<String>(); var bestDays = 0
+        fun offer(t: Long, text: String, days: Int) {
+            if (t <= now + 30_000L) return
+            if (t < bestTime) { bestTime = t; bestTexts.clear(); bestTexts.add(text); bestDays = days }
+            else if (t == bestTime && text !in bestTexts) bestTexts.add(text)
+        }
+        val day = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
         for (i in 0..400) {
             val d = day.get(Calendar.DAY_OF_MONTH); val m = day.get(Calendar.MONTH) + 1; val y = day.get(Calendar.YEAR)
             val l = LunarCalendar.convert(d, m, y)
             for (e in events) {
                 if (!MyEvents.matches(e, d, m, y, l)) continue
-                val t = (day.clone() as Calendar).apply {
-                    add(Calendar.DAY_OF_MONTH, -e.remind); set(Calendar.HOUR_OF_DAY, 8); set(Calendar.MINUTE, 0)
-                }.timeInMillis
-                if (t > now && t < bestTime) { bestTime = t; bestText = e.title; bestDays = e.remind }
+                offer((day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, -e.remind); set(Calendar.HOUR_OF_DAY, 8) }.timeInMillis, e.title, e.remind)
             }
+            if (occ) for (o in occasions(ctx, d, m, y, l)) {
+                offer((day.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, 7) }.timeInMillis, o, 0)
+                if (before) offer((day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, -1); set(Calendar.HOUR_OF_DAY, 20) }.timeInMillis, o, 1)
+            }
+            if (bestTime != Long.MAX_VALUE && day.timeInMillis > bestTime + 86_400_000L * 2) break
             day.add(Calendar.DAY_OF_MONTH, 1)
         }
         if (bestTime == Long.MAX_VALUE) return
-        try { am.set(AlarmManager.RTC_WAKEUP, bestTime, pending(ctx, bestText, bestDays)) } catch (e: Exception) { }
+        try { am.set(AlarmManager.RTC_WAKEUP, bestTime, pending(ctx, bestTexts.joinToString(" • "), bestDays)) } catch (e: Exception) { }
     }
 
     private fun pending(ctx: Context, title: String, days: Int): PendingIntent {
@@ -110,9 +135,15 @@ object Reminders {
         val open = PendingIntent.getActivity(ctx, 78,
             Intent(ctx, MainActivity::class.java).putExtra("tab", 1).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val text = if (days <= 0) "Hôm nay: $title" else "Còn $days ngày nữa: $title"
+        val text = if (days <= 0) "Hôm nay là $title" else if (days == 1) "Ngày mai là $title" else "Còn $days ngày nữa: $title"
+        val lunar = title.startsWith("Mùng 1") || title.startsWith("Rằm")
+        val sub = when {
+            lunar -> "Nhớ chuẩn bị hương hoa, chúc bạn và gia đình bình an."
+            Holidays.isOff(title.split(" • ").first()) -> "Chúc bạn có một kỳ nghỉ vui vẻ."
+            else -> "Chúc bạn một ngày thật nhiều niềm vui."
+        }
         val n = NotificationCompat.Builder(ctx, CH).setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle("Sự kiện").setContentText(text).setAutoCancel(true).setContentIntent(open).build()
+            .setContentTitle(text).setContentText(sub).setStyle(NotificationCompat.BigTextStyle().bigText(sub)).setAutoCancel(true).setContentIntent(open).build()
         try { nm.notify((System.currentTimeMillis() % 100000).toInt(), n) } catch (e: SecurityException) { }
     }
 }

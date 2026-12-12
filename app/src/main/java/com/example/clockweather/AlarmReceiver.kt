@@ -11,6 +11,7 @@ class AlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> AlarmStore.scheduleAll(ctx)
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 AlarmStore.scheduleAll(ctx)
+                try { Reminders.scheduleNext(ctx) } catch (e: Throwable) { }   // thông báo ngày lễ / mùng 1 / rằm
                 // Vừa cập nhật app: vẽ lại mọi widget đang đặt theo giao diện mới (không cần xoá thêm lại hay khởi động lại máy)
                 refreshAllWidgets(ctx)
             }

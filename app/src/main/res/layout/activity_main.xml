@@ -96,6 +96,10 @@
                     <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swWkMon" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tuần bắt đầu từ Thứ Hai" />
                     <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swHol" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hiện ngày lễ Việt Nam" />
                     <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swEvents" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hiện sự kiện từ lịch điện thoại" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Thông báo" android:textColor="#B2EBF2" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.12" />
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swNtHol" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thông báo ngày lễ, Tết (7:00 sáng)" />
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swNtLunar" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Thông báo mùng 1 và ngày rằm" />
+                    <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swNtBefore" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhắc trước 1 ngày (20:00 tối hôm trước)" />
                 </LinearLayout>
             </LinearLayout>
 

@@ -158,6 +158,16 @@ class MainActivity : AppCompatActivity() {
         styleFontSpinner()
         setupHeaderText(); setupHeaderIcons()
 
+        // thông báo ngày lễ / mùng 1 / rằm
+        for ((id, k) in listOf(R.id.swNtHol to Reminders.K_HOL, R.id.swNtLunar to Reminders.K_LUNAR, R.id.swNtBefore to Reminders.K_BEFORE))
+            findViewById<CompoundButton>(id).apply {
+                isChecked = Prefs.b(this@MainActivity, k, true)
+                setOnCheckedChangeListener { _, v ->
+                    Prefs.sp(this@MainActivity).edit().putBoolean(k, v).apply()
+                    if (v) askNotifications()
+                    Reminders.scheduleNext(this@MainActivity)
+                }
+            }
         findViewById<CompoundButton>(R.id.swEvents).apply {
             isChecked = Prefs.b(this@MainActivity, "ev_on", false) && Events.hasPerm(this@MainActivity)
             setOnCheckedChangeListener { _, v ->
