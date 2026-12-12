@@ -735,6 +735,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Tùy chỉnh Ảnh Cá Nhân: ảnh, kiểu đổi ảnh, khung, chữ trên ảnh, vị trí chữ. */
+    private var photoPerOpen = false
+
+    /** Ảnh nhỏ nét: giảm vừa đủ cho cạnh px (không giảm quá tay làm vỡ hạt). */
+    private fun thumb(f: java.io.File, px: Int): Bitmap? = try {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f.absolutePath, o)
+        var ss = 1; while (minOf(o.outWidth, o.outHeight) / (ss * 2) >= px) ss *= 2
+        BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = ss })
+    } catch (e: Throwable) { null }
+
+    /** Bảng chọn ảnh cố định cho một widget: ô "Tự động" + lưới ảnh 4 cột. */
+    private fun pickPhotoFor(id: Int, list: List<java.io.File>, done: () -> Unit) {
+        val d = resources.displayMetrics.density
+        val own = PhotoWidget.pickFor(this, id)
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((18 * d).toInt(), (8 * d).toInt(), (18 * d).toInt(), (8 * d).toInt()) }
+        var dlg: AlertDialog? = null
+        val cells = ArrayList<View>()
+        cells.add(TextView(this).apply {
+            text = "Tự động"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(Color.WHITE)
+            background = GradientDrawable().apply { cornerRadius = 10 * d; setColor(0x33FFFFFF); setStroke(((if (own.isEmpty()) 3f else 1f) * d).toInt(), if (own.isEmpty()) 0xFF00BCD4.toInt() else 0x55FFFFFF) }
+            setOnClickListener { PhotoWidget.setPick(this@MainActivity, id, ""); dlg?.dismiss(); done() }
+        })
+        for (f in list) cells.add(ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            val on = own == f.name; val pad = ((if (on) 3f else 0f) * d).toInt(); setPadding(pad, pad, pad, pad)
+            background = GradientDrawable().apply { cornerRadius = 10 * d; setColor(if (on) 0xFF00BCD4.toInt() else 0x22FFFFFF) }
+            setImageBitmap(thumb(f, (72 * d).toInt()))
+            setOnClickListener { PhotoWidget.setPick(this@MainActivity, id, f.name); dlg?.dismiss(); done() }
+        })
+        var r: LinearLayout? = null
+        cells.forEachIndexed { i, v ->
+            if (i % 4 == 0) { r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; grid.addView(r, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = (8 * d).toInt() }) }
+            r!!.addView(SquareFrame(this).apply { addView(v, android.widget.FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i % 4 > 0) marginStart = (8 * d).toInt() })
+        }
+        r?.let { row -> for (k in 0 until (4 - cells.size % 4) % 4) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (8 * d).toInt() }) }
+        dlg = AlertDialog.Builder(this).setTitle("Chọn ảnh cho widget này").setView(ScrollView(this).apply { addView(grid) }).setNegativeButton("Đóng", null).show()
+    }
+
     /** Màn "Căn ảnh": kéo khung chọn phần ảnh hiện trên widget, xem theo từng cỡ. */
     private fun showCropDialog(f: java.io.File, done: () -> Unit) {
         val bmp = try {
@@ -819,7 +856,7 @@ class MainActivity : AppCompatActivity() {
                 scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                 background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(0x22FFFFFF) }
                 outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-                try { setImageBitmap(BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 8 })) } catch (e: Throwable) { }
+                setImageBitmap(thumb(f, (80 * d).toInt()))
                 setOnClickListener {
                     AlertDialog.Builder(this@MainActivity).setTitle("Ảnh thứ ${i + 1}")
                         .setItems(arrayOf("Căn ảnh", "Đưa lên trước", "Đưa ra sau", "Xóa ảnh này")) { _, w ->
@@ -846,31 +883,38 @@ class MainActivity : AppCompatActivity() {
         c1.addView(TextView(this).apply { text = "Chạm vào ảnh để căn ảnh, đổi thứ tự hoặc xóa"; setTextColor(0x99B2EBF2.toInt()); textSize = 12f; setPadding(0, (8 * d).toInt(), 0, 0) })
         box.addView(c1)
 
-        // 1b) ảnh riêng cho từng widget đang đặt ngoài màn hình
+        // 1b) ảnh riêng cho từng widget đang đặt ngoài màn hình — thu gọn, chỉ hiện khi có từ 2 widget
         val placed = PhotoWidget.placed(this)
-        if (list.isNotEmpty()) {
-            val cw = card(); cw.addView(label("Ảnh cho từng widget"))
-            if (placed.isEmpty()) cw.addView(TextView(this).apply { text = "Chưa có widget Ảnh Cá Nhân nào ngoài màn hình. Thêm widget rồi quay lại đây để chọn ảnh riêng cho từng cái."; setTextColor(0x99B2EBF2.toInt()); textSize = 12f })
-            val cnt = IntArray(3)
-            for ((sh, id) in placed) {
-                cnt[sh]++
-                val name = arrayOf("2x2", "4x2", "4x4")[sh] + "  ·  cái thứ " + cnt[sh]
-                val own = PhotoWidget.pickFor(this, id)
-                cw.addView(TextView(this).apply { text = name; setTextColor(Color.WHITE); textSize = 13f; setTypeface(typeface, Typeface.BOLD); setPadding(0, (10 * d).toInt(), 0, (6 * d).toInt()) })
-                val rowv = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                val ts = (48 * d).toInt()
-                fun sel(on: Boolean) = GradientDrawable().apply { cornerRadius = 10 * d; setColor(0x22FFFFFF); setStroke(((if (on) 3f else 1f) * d).toInt(), if (on) Color.WHITE else 0x55FFFFFF) }
-                rowv.addView(TextView(this).apply {
-                    text = "Tự động"; textSize = 11f; gravity = android.view.Gravity.CENTER; setTextColor(Color.WHITE); background = sel(own.isEmpty())
-                    setOnClickListener { PhotoWidget.setPick(this@MainActivity, id, ""); changed() }
-                }, LinearLayout.LayoutParams((64 * d).toInt(), ts).apply { marginEnd = (8 * d).toInt() })
-                for (f in list) rowv.addView(ImageView(this).apply {
-                    scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-                    background = sel(own == f.name); val pad = ((if (own == f.name) 3f else 1f) * d).toInt(); setPadding(pad, pad, pad, pad)
-                    try { setImageBitmap(BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 16 })) } catch (e: Throwable) { }
-                    setOnClickListener { PhotoWidget.setPick(this@MainActivity, id, f.name); changed() }
-                }, LinearLayout.LayoutParams(ts, ts).apply { marginEnd = (8 * d).toInt() })
-                cw.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(rowv) })
+        if (list.isNotEmpty() && placed.size >= 2) {
+            val cw = card()
+            val head = TextView(this).apply {
+                text = "Ảnh cho từng widget  (${placed.size})  " + if (photoPerOpen) "▴" else "▾"
+                setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
+                setOnClickListener { photoPerOpen = !photoPerOpen; buildPhotoOpts() }
+            }
+            cw.addView(head)
+            if (photoPerOpen) {
+                cw.addView(TextView(this).apply { text = "Tự động: mỗi widget tự hiện một ảnh khác nhau. Chạm để chọn cố định một ảnh."; setTextColor(0x99B2EBF2.toInt()); textSize = 12f; setPadding(0, 0, 0, (4 * d).toInt()) })
+                val cnt = IntArray(3)
+                for ((sh, id) in placed) {
+                    cnt[sh]++
+                    val own = PhotoWidget.pickFor(this, id)
+                    val ownF = list.firstOrNull { it.name == own }
+                    val rowv = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; isBaselineAligned = false
+                        setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
+                        setOnClickListener { pickPhotoFor(id, list) { changed() } }
+                    }
+                    rowv.addView(TextView(this).apply { text = arrayOf("2x2", "4x2", "4x4")[sh] + "  ·  cái thứ " + cnt[sh]; setTextColor(Color.WHITE); textSize = 14f; setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
+                    if (ownF != null) rowv.addView(ImageView(this).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                        background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(0x22FFFFFF) }
+                        setImageBitmap(thumb(ownF, (40 * d).toInt()))
+                    }, LinearLayout.LayoutParams((40 * d).toInt(), (40 * d).toInt()))
+                    else rowv.addView(TextView(this).apply { text = "Tự động"; setTextColor(0xFFB2EBF2.toInt()); textSize = 13f })
+                    rowv.addView(TextView(this).apply { text = "  ›"; setTextColor(Color.WHITE); textSize = 18f })
+                    cw.addView(rowv)
+                }
             }
             box.addView(cw)
         }
