@@ -333,16 +333,20 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                 lines.add(Pair("$thu, $dd/$mm", 0))
                 try { val l = LunarCalendar.convert(dd, mm, yy); lines.add(Pair("ÂL ${l.day}/${l.month}" + (if (l.leap) " nhuận" else "") + " · ${LunarCalendar.canChi(l.year)}", 1)) } catch (e: Throwable) { }
             }
+            var wxText: String? = null
             if (Prefs.b(ctx, K_WX, false)) try {
                 WeatherRepo.cached(ctx)?.let { wx ->
                     val unit = if (Prefs.b(ctx, "unitF", false)) "F" else "C"
-                    lines.add(Pair(WeatherRepo.fmt(ctx, wx.temp) + unit + " · " + WeatherRepo.desc(wx.code, wx.isDay, wx.wind).first, 1))
+                    wxText = WeatherRepo.fmt(ctx, wx.temp) + unit + " · " + WeatherRepo.desc(wx.code, wx.isDay, wx.wind).first
                 }
             } catch (e: Throwable) { }
+            // widget ngang: thời tiết nằm riêng ở góc phải (đủ chỗ, không chen với ngày tháng); cỡ khác: thêm dòng dưới ngày
+            val wxRight = shape == WIDE && pos != 2 && wxText != null
+            if (wxText != null && !wxRight) lines.add(Pair(wxText!!, 1))
             val cap = Prefs.s(ctx, K_CAP, "").trim()
             if (Prefs.b(ctx, K_CAP_ON, false) && cap.isNotEmpty()) lines.add(Pair(cap, 2))
             if (Prefs.b(ctx, K_CNT_ON, false)) countText(ctx)?.let { lines.add(Pair(it, 3)) }
-            if (lines.isEmpty() && !showTime) return
+            if (lines.isEmpty() && !showTime && !wxRight) return
 
             val right = pos == 2
             val x = if (right) tb[2] * w else tb[0] * w + 4f * u
@@ -379,6 +383,21 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                 y += p.textSize * 1.12f
                 if (y > limit) break
                 c.drawText(s, x, y, p); y += p.textSize * 0.2f
+            }
+            if (wxRight) {
+                val q = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+                    textAlign = Paint.Align.RIGHT; typeface = fb; color = Color.WHITE; textSize = sz * 1.05f
+                    setShadowLayer(6f * u, 0f, 2f * u, 0xD0000000.toInt())
+                }
+                val xr = pr.right - 26f * u; val mw = pr.width() * 0.42f
+                val tw = q.measureText(wxText!!); if (tw > mw) q.textSize *= mw / tw
+                // lớp tối nhẹ sau chữ ở góc trên (khi chữ chính ở dưới thì nền dưới đã có lớp tối rồi)
+                val yy = if (pos == 1) pr.bottom - 22f * u else pr.top + 22f * u + q.textSize
+                if (pos != 1 || (frame == 2 || frame == 7)) {
+                    val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.RadialGradient(xr - mw / 3, yy - q.textSize / 3, mw * 0.8f, 0x66000000, 0x00000000, Shader.TileMode.CLAMP) }
+                    c.save(); c.clipPath(Path().apply { addRoundRect(pr, photoRadius(frame, u), photoRadius(frame, u), Path.Direction.CW) }); c.drawCircle(xr - mw / 3, yy - q.textSize / 3, mw * 0.8f, g); c.restore()
+                }
+                c.drawText(wxText!!, xr, yy, q)
             }
         }
 
