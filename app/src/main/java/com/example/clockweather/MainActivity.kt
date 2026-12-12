@@ -138,6 +138,7 @@ class MainActivity : AppCompatActivity() {
                     findViewById<View>(id).visibility = if (i == tab.position) View.VISIBLE else View.GONE
                 }
                 curTab = tab.position
+                try { updateWidgetPin() } catch (e: Throwable) { }
                 boldSelectedTab()
                 renderTab()
             }
@@ -202,6 +203,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddRobot).setOnClickListener { addWidgetShortcut(RobotWidget::class.java) }
         findViewById<Button>(R.id.btnRobotOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 7) 0 else 7) }
         findViewById<Button>(R.id.btnPhotoOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 8) 0 else 8) }
+        setupWidgetPin()
         // chạm vào bản xem trước: chưa có ảnh thì mở chọn ảnh, có rồi thì mở Tùy chỉnh
         findViewById<View>(R.id.photoPrev).setOnClickListener {
             if (PhotoWidget.photos(this).isEmpty()) {
@@ -377,6 +379,87 @@ class MainActivity : AppCompatActivity() {
     /** Đang mở tùy chỉnh của widget nào trong tab "Widget Đồng Hồ": 0 = không, 1 = Đồng hồ 3D Glass, 2 = Sơn Thủy. */
     private var widgetFocus = 0
 
+    // ---------- Xem trước ghim trên cùng khi cuộn trong phần Tùy chỉnh dài ----------
+    private var pinBar: LinearLayout? = null
+    private var pinMirror: PreviewMirror? = null
+    private var pinLabel: TextView? = null
+    private var pinCur = -1
+    /** (ô xem trước, khối tùy chỉnh, nút Tùy chỉnh, tên) */
+    private val pinSecs by lazy { listOf(
+        arrayOf(R.id.previewBox, R.id.llWidgetOpts, R.id.btnWidgetOpts), arrayOf(R.id.qrPreviewBox, R.id.llQrOpts, R.id.btnQrOpts),
+        arrayOf(R.id.artPreviewBox, R.id.llArtOpts, R.id.btnArtOpts), arrayOf(R.id.comboPrev, R.id.llComboWrap, R.id.btnComboOpts),
+        arrayOf(R.id.wxcalPrev, R.id.llWxCalWrap, R.id.btnWxCalOpts), arrayOf(R.id.mapvnPrev, R.id.llMapVnWrap, R.id.btnMapVnOpts),
+        arrayOf(R.id.rongPrev, R.id.llRongWrap, R.id.btnRongOpts), arrayOf(R.id.robotPrev, R.id.llRobotWrap, R.id.btnRobotOpts),
+        arrayOf(R.id.photoPrev, R.id.llPhotoWrap, R.id.btnPhotoOpts), arrayOf(R.id.cdPrev, R.id.llCdWrap, R.id.btnCdOpts)) }
+
+    private fun setupWidgetPin() {
+        val pane = findViewById<ScrollView>(R.id.paneWidget)
+        val host = pane.parent as? FrameLayout ?: return
+        val d = resources.displayMetrics.density
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; visibility = View.GONE
+            setPadding((12 * d).toInt(), (10 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
+            background = GradientDrawable().apply { cornerRadius = 24 * d; setColor(0xEB101C34.toInt()); setStroke((1 * d).toInt(), 0x55FFFFFF) }
+            elevation = 8 * d; isClickable = true   // chặn chạm xuyên xuống nội dung bên dưới
+        }
+        val mirror = PreviewMirror(this)
+        bar.addView(mirror, LinearLayout.LayoutParams(-1, (120 * d).toInt()))
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; isBaselineAligned = false; setPadding(0, (8 * d).toInt(), 0, 0) }
+        val label = TextView(this).apply { setTextColor(0xFFB2EBF2.toInt()); textSize = 14f; setTypeface(typeface, Typeface.BOLD); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        row.addView(label, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(TextView(this).apply {
+            text = "Thu gọn ▴"; gravity = android.view.Gravity.CENTER; setTextColor(Color.WHITE); includeFontPadding = false
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f); setTypeface(typeface, Typeface.BOLD)
+            background = GradientDrawable().apply { cornerRadius = 16 * d; setColor(0); setStroke((1.5f * d).toInt(), 0xAAFFFFFF.toInt()) }
+            setPadding((14 * d).toInt(), 0, (14 * d).toInt(), 0)
+            setOnClickListener {
+                val sec = pinSecs.getOrNull(pinCur) ?: return@setOnClickListener
+                val btn = findViewById<View>(sec[2]); val prev = findViewById<View>(sec[0])
+                btn.performClick()
+                // đưa về ô xem trước của widget vừa thu gọn
+                pane.post { val y = IntArray(2); val py = IntArray(2); prev.getLocationInWindow(y); pane.getLocationInWindow(py); pane.smoothScrollTo(0, maxOf(0, pane.scrollY + y[1] - py[1] - (60 * d).toInt())) }
+            }
+        }, LinearLayout.LayoutParams(-2, (34 * d).toInt()))
+        bar.addView(row)
+        host.addView(bar, FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP).apply {
+            leftMargin = (12 * d).toInt(); rightMargin = (12 * d).toInt(); topMargin = (6 * d).toInt()
+        })
+        pinBar = bar; pinMirror = mirror; pinLabel = label
+        pane.setOnScrollChangeListener { _, _, _, _, _ -> updateWidgetPin() }
+        pane.viewTreeObserver.addOnGlobalLayoutListener { if (bar.visibility == View.VISIBLE) mirror.invalidate() }
+    }
+
+    private fun updateWidgetPin() {
+        val bar = pinBar ?: return
+        val pane = findViewById<ScrollView>(R.id.paneWidget)
+        if (!pane.isShown) { bar.visibility = View.GONE; return }
+        val d = resources.displayMetrics.density
+        val pl = IntArray(2); pane.getLocationInWindow(pl)
+        var found = -1
+        for ((i, sec) in pinSecs.withIndex()) {
+            val wrap = findViewById<View>(sec[1]) ?: continue
+            if (!wrap.isShown) continue
+            // chỉ ghim với phần tùy chỉnh dài (cao hơn nửa màn hình)
+            if (wrap.height < pane.height * 0.5f) continue
+            val prev = findViewById<View>(sec[0]) ?: continue
+            val a = IntArray(2); prev.getLocationInWindow(a)
+            val w = IntArray(2); wrap.getLocationInWindow(w)
+            val prevBottom = a[1] + prev.height - pl[1]
+            val wrapBottom = w[1] + wrap.height - pl[1]
+            if (prevBottom < 0 && wrapBottom > 200 * d) { found = i; break }
+        }
+        if (found < 0) { if (bar.visibility != View.GONE) bar.visibility = View.GONE; pinCur = -1; return }
+        if (found != pinCur) {
+            pinCur = found
+            val sec = pinSecs[found]
+            pinMirror?.src = findViewById(sec[0])
+            pinLabel?.text = (findViewById<Button>(sec[2]).text?.toString() ?: "")
+                .replace("Tùy chỉnh • ", "").replace("Tùy chỉnh ", "").replace("▴", "").replace("▾", "").trim().let { if (it.equals("widget", true)) "Đồng hồ 3D Glass" else it }
+        }
+        if (bar.visibility != View.VISIBLE) bar.visibility = View.VISIBLE
+        pinMirror?.invalidate()
+    }
+
     /**
      * Mở tùy chỉnh của một widget thì ẩn widget còn lại, để cuộn xuống chỉ chạm hết phần của widget đó.
      * Đóng tùy chỉnh thì hiện lại cả hai.
@@ -408,6 +491,7 @@ class MainActivity : AppCompatActivity() {
         val pane = findViewById<ScrollView>(R.id.paneWidget)
         val target = findViewById<View>(when (f) { 2 -> R.id.hdrArt; 3 -> R.id.hdrCombo; 4 -> R.id.hdrWxCal; 5 -> R.id.hdrMapVn; 6 -> R.id.hdrRong; 7 -> R.id.hdrRobot; 8 -> R.id.hdrPhoto; else -> R.id.hdrClock })
         if (f != 0) pane.post { pane.smoothScrollTo(0, maxOf(0, target.top - (8 * resources.displayMetrics.density).toInt())) }
+        pane.post { try { updateWidgetPin() } catch (e: Throwable) { } }
     }
 
     /**

@@ -25,6 +25,11 @@ class WeatherPane(private val act: MainActivity) {
         pinReady = true
         val pin = v<LinearLayout>(R.id.pinWeather)
         try { Themes.applyGlass(pin) } catch (e: Throwable) { }
+        // nền tối mờ dưới lớp kính: nội dung cuộn bên dưới không còn lộ xuyên qua, chữ không đè nhau
+        try {
+            val dark = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 24f * act.resources.displayMetrics.density; setColor(0xE6101C34.toInt()) }
+            pin.background = android.graphics.drawable.LayerDrawable(arrayOf(dark, pin.background ?: android.graphics.drawable.ColorDrawable(0)))
+        } catch (e: Throwable) { }
         val sv = v<android.widget.ScrollView>(R.id.scrollWeather)
         val hdr = v<android.view.View>(R.id.hdrWeather)
         sv.setOnScrollChangeListener { _, _, y, _, _ ->
@@ -34,7 +39,7 @@ class WeatherPane(private val act: MainActivity) {
             pin.alpha = p
             pin.translationY = (p - 1f) * dp(28)
             pin.visibility = if (p > 0.01f) android.view.View.VISIBLE else android.view.View.GONE
-            hdr.alpha = 1f - 0.85f * p
+            hdr.alpha = 1f - p
         }
     }
 
