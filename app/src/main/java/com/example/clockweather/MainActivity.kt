@@ -688,17 +688,16 @@ class MainActivity : AppCompatActivity() {
             }
             setTextColor(0xFFB2EBF2.toInt()); textSize = 13f; setPadding(0, (6 * d).toInt(), 0, (8 * d).toInt())
         })
-        var row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        var row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
         names.forEachIndexed { i, name ->
             if (i > 0 && i % perRow == 0) {
-                c.addView(row); row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                c.addView(row); row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false }
                 (row.layoutParams as? LinearLayout.LayoutParams)?.topMargin = (8 * d).toInt()
             }
             val chip = TextView(this).apply {
-                text = name; gravity = android.view.Gravity.CENTER; maxLines = 1
+                text = name; gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true; includeFontPadding = false
                 setPadding((4 * d).toInt(), 0, (4 * d).toInt(), 0)
-                // tự co chữ cho vừa nút (máy cỡ chữ lớn); không dùng singleLine vì nó làm hỏng tự co
-                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 14f)
                 setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == cur) Color.WHITE else 0xFFB2EBF2.toInt())
                 background = GradientDrawable().apply {
                     cornerRadius = 22 * d
@@ -713,6 +712,21 @@ class MainActivity : AppCompatActivity() {
         if (names.size > perRow) for (k in 0 until (perRow - names.size % perRow) % perRow) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (10 * d).toInt() })
         c.addView(row)
         c.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * d).toInt() }
+        // mọi nút trong thẻ dùng CÙNG một cỡ chữ: lấy cỡ lớn nhất mà chữ dài nhất vẫn vừa nút (font máy vivo to hơn cũng không tràn)
+        c.post {
+            val chips = ArrayList<TextView>()
+            for (k in 1 until c.childCount) (c.getChildAt(k) as? LinearLayout)?.let { rw -> for (j in 0 until rw.childCount) (rw.getChildAt(j) as? TextView)?.let { chips.add(it) } }
+            val w = chips.firstOrNull()?.width ?: 0
+            if (w <= 0) return@post
+            var size = 14f
+            val p = android.graphics.Paint(chips[0].paint)
+            while (size > 9f) {
+                p.textSize = size * d
+                if (chips.all { p.measureText(it.text.toString()) <= it.width - 12 * d }) break
+                size -= 0.5f
+            }
+            for (t in chips) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, size)
+        }
         return c
     }
 
@@ -1173,6 +1187,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (ready) resumeWork(first = false)
+        // vừa đặt / gỡ widget ảnh ngoài màn hình: cập nhật mục "Ảnh cho từng widget"
+        if (ready && widgetFocus == 8) try { buildPhotoOpts() } catch (e: Throwable) { }
     }
 
     /** Việc làm mỗi lần quay lại app. first = ngay sau khi dựng giao diện (initMain đã refreshAll rồi, không làm lại). */
