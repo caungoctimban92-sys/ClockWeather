@@ -44,8 +44,12 @@ import kotlin.math.sin
 open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        for (id in ids) try { mgr.updateAppWidget(id, render(ctx, shape)) } catch (e: Throwable) { }
+        for (id in ids) try { mgr.updateAppWidget(id, render(ctx, shape, id)) } catch (e: Throwable) { }
         if (mode(ctx) == MODE_SLIDE) try { mgr.notifyAppWidgetViewDataChanged(ids, R.id.phFlip) } catch (e: Throwable) { }
+    }
+
+    override fun onDeleted(ctx: Context, ids: IntArray) {
+        val ed = Prefs.sp(ctx).edit(); for (id in ids) ed.remove(K_PICK + id); ed.apply()
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {
@@ -67,6 +71,8 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
         // khoá cài đặt
         const val K_LIST = "ph_list"; const val K_MODE = "ph_mode"; const val K_FRAME = "ph_frame"; const val K_POS = "ph_pos"
         const val K_TIME = "ph_time"; const val K_DATE = "ph_date"; const val K_WX = "ph_wx"
+        /** Ảnh riêng cho từng widget: "ph_w_<id>" = tên tệp ảnh; không có thì tự chia ảnh khác nhau cho mỗi widget. */
+        const val K_PICK = "ph_w_"
         const val K_CAP_ON = "ph_cap_on"; const val K_CAP = "ph_cap"; const val K_CNT_ON = "ph_cnt_on"; const val K_CNT = "ph_cnt"
 
         /** Kích thước bitmap theo cỡ widget. */
@@ -94,11 +100,18 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             val mgr = try { AppWidgetManager.getInstance(ctx) } catch (e: Throwable) { return }
             for (sh in 0..2) {
                 val ids = ids(ctx, sh); if (ids.isEmpty()) continue
-                val v = try { render(ctx, sh) } catch (e: Throwable) { continue }
-                for (id in ids) try { mgr.updateAppWidget(id, v) } catch (e: Throwable) { }
+                for (id in ids) try { mgr.updateAppWidget(id, render(ctx, sh, id)) } catch (e: Throwable) { }
                 if (mode(ctx) == MODE_SLIDE) try { mgr.notifyAppWidgetViewDataChanged(ids, R.id.phFlip) } catch (e: Throwable) { }
             }
         }
+
+        /** Mọi widget ảnh đang đặt ngoài màn hình (cỡ, id), theo thứ tự thêm vào. */
+        fun placed(ctx: Context): List<Pair<Int, Int>> =
+            (0..2).flatMap { sh -> ids(ctx, sh).map { Pair(sh, it) } }.sortedBy { it.second }
+
+        fun pickFor(ctx: Context, id: Int): String = Prefs.s(ctx, K_PICK + id, "")
+        fun setPick(ctx: Context, id: Int, name: String) =
+            Prefs.sp(ctx).edit().apply { if (name.isEmpty()) remove(K_PICK + id) else putString(K_PICK + id, name) }.apply()
 
         fun mode(ctx: Context) = Prefs.i(ctx, K_MODE, MODE_SLIDE).coerceIn(0, 3)
         fun pos(ctx: Context) = Prefs.i(ctx, K_POS, 1).coerceIn(0, 2)
@@ -145,16 +158,21 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             l[i] = l[j].also { l[j] = l[i] }; saveList(ctx, l)
         }
 
-        /** Ảnh đang hiện (chế độ Cố định / Mỗi giờ / Mỗi ngày); Trình chiếu thì ảnh đầu làm nền neo. */
-        fun current(ctx: Context): File? {
+        /**
+         * Ảnh đang hiện của một widget: ảnh bạn chọn riêng cho nó, không thì mỗi widget tự lấy một ảnh khác nhau
+         * (widget thứ 1 ảnh 1, widget thứ 2 ảnh 2…), rồi xoay theo Mỗi giờ / Mỗi ngày. Trình chiếu: ảnh bắt đầu.
+         */
+        fun current(ctx: Context, id: Int = -1): File? {
             val l = photos(ctx); if (l.isEmpty()) return null
+            val own = if (id >= 0) pickFor(ctx, id) else ""
+            val base = l.indexOfFirst { it.name == own }.let { if (it >= 0) it else if (id >= 0) placed(ctx).indexOfFirst { p -> p.second == id }.coerceAtLeast(0) else 0 }
             val now = System.currentTimeMillis() + java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis())
             val i = when (mode(ctx)) {
                 MODE_HOUR -> (now / 3_600_000L % l.size).toInt()
                 MODE_DAY -> (now / 86_400_000L % l.size).toInt()
                 else -> 0
             }
-            return l[i]
+            return l[(base + i) % l.size]
         }
 
         // ---------- dựng RemoteViews ----------
@@ -164,10 +182,11 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             else -> when (pos) { 1 -> R.layout.widget_photo_s_bot; 2 -> R.layout.widget_photo_s_right; else -> R.layout.widget_photo_s_top }
         }
 
-        fun render(ctx: Context, shape: Int, preview: Boolean = false): RemoteViews {
+        fun render(ctx: Context, shape: Int, id: Int = -1, preview: Boolean = false): RemoteViews {
             val v = RemoteViews(ctx.packageName, layoutFor(shape, pos(ctx)))
             val slide = !preview && mode(ctx) == MODE_SLIDE && photos(ctx).size > 1
-            try { v.setImageViewBitmap(R.id.phBg, WidgetFit.big(compose(ctx, shape, current(ctx), 1f))) } catch (e: Throwable) { }
+            val cur = current(ctx, id)
+            try { v.setImageViewBitmap(R.id.phBg, WidgetFit.big(compose(ctx, shape, cur, 1f))) } catch (e: Throwable) { }
             v.setViewVisibility(R.id.phFlip, if (slide) View.VISIBLE else View.GONE)
             if (slide) {
                 val si = Intent(ctx, PhotoSlideService::class.java).putExtra("shape", shape)
@@ -175,6 +194,8 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                 si.data = Uri.parse(si.toUri(Intent.URI_INTENT_SCHEME))
                 v.setRemoteAdapter(R.id.phFlip, si)
                 v.setPendingIntentTemplate(R.id.phFlip, openApp(ctx))
+                // mỗi widget bắt đầu trình chiếu ở ảnh riêng của nó nên các widget không trùng ảnh
+                cur?.let { f -> val k = photos(ctx).indexOfFirst { it.name == f.name }; if (k > 0) v.setDisplayedChild(R.id.phFlip, k) }
             }
             val showTime = Prefs.b(ctx, K_TIME, true)
             v.setViewVisibility(R.id.phTime, if (showTime) View.VISIBLE else View.INVISIBLE)
