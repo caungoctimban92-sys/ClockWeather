@@ -685,8 +685,10 @@ class MainActivity : AppCompatActivity() {
                 (row.layoutParams as? LinearLayout.LayoutParams)?.topMargin = (8 * d).toInt()
             }
             val chip = TextView(this).apply {
-                text = name; textSize = 14f;
-                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP); gravity = android.view.Gravity.CENTER; maxLines = 1; isSingleLine = true
+                text = name; gravity = android.view.Gravity.CENTER; maxLines = 1
+                setPadding((4 * d).toInt(), 0, (4 * d).toInt(), 0)
+                // tự co chữ cho vừa nút (máy cỡ chữ lớn); không dùng singleLine vì nó làm hỏng tự co
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
                 setTypeface(typeface, Typeface.BOLD); setTextColor(if (i == cur) Color.WHITE else 0xFFB2EBF2.toInt())
                 background = GradientDrawable().apply {
                     cornerRadius = 22 * d
@@ -723,11 +725,10 @@ class MainActivity : AppCompatActivity() {
 
         // 1) ảnh của bạn
         val list = PhotoWidget.photos(this)
-        val c1 = card(); c1.addView(label("Ảnh của bạn  ·  ${list.size}/${PhotoWidget.MAX_PHOTOS} ảnh   (chạm ảnh để đổi thứ tự / xóa)"))
-        val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val sz = (72 * d).toInt()
+        val c1 = card(); c1.addView(label("Ảnh của bạn  ·  ${list.size}/${PhotoWidget.MAX_PHOTOS}"))
+        val tiles = ArrayList<View>()
         list.forEachIndexed { i, f ->
-            val iv = ImageView(this).apply {
+            tiles.add(ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                 background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(0x22FFFFFF) }
                 outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
@@ -739,23 +740,39 @@ class MainActivity : AppCompatActivity() {
                             changed()
                         }.setNegativeButton("Đóng", null).show()
                 }
-            }
-            strip.addView(iv, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = (8 * d).toInt() })
+            })
         }
-        if (list.size < PhotoWidget.MAX_PHOTOS) strip.addView(TextView(this).apply {
-            text = "+"; textSize = 30f; gravity = android.view.Gravity.CENTER; setTextColor(Color.WHITE)
+        if (list.size < PhotoWidget.MAX_PHOTOS) tiles.add(TextView(this).apply {
+            text = "+"; textSize = 28f; gravity = android.view.Gravity.CENTER; setTextColor(Color.WHITE)
             background = GradientDrawable().apply { cornerRadius = 12 * d; setColor(0x1AFFFFFF); setStroke((1.5f * d).toInt(), 0x99FFFFFF.toInt()) }
             contentDescription = "Thêm ảnh"
             setOnClickListener { try { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (e: Throwable) { toast("Máy không mở được trình chọn ảnh") } }
-        }, LinearLayout.LayoutParams(sz, sz))
-        c1.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
+        })
+        // lưới 4 ô một hàng, ô vuông bằng nhau
+        var r: LinearLayout? = null
+        tiles.forEachIndexed { i, t ->
+            if (i % 4 == 0) { r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; c1.addView(r, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = (8 * d).toInt() }) }
+            r!!.addView(SquareFrame(this).apply { addView(t, android.widget.FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i % 4 > 0) marginStart = (8 * d).toInt() })
+        }
+        r?.let { row -> for (k in 0 until (4 - tiles.size % 4) % 4) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = (8 * d).toInt() }) }
+        c1.addView(TextView(this).apply { text = "Chạm vào ảnh để đổi thứ tự hoặc xóa"; setTextColor(0x99B2EBF2.toInt()); textSize = 12f; setPadding(0, (8 * d).toInt(), 0, 0) })
         box.addView(c1)
 
         // 2) đổi ảnh, khung, vị trí chữ
         box.addView(chipCard("Đổi ảnh", PhotoWidget.MODES, PhotoWidget.mode(this)) { pick(PhotoWidget.K_MODE, it) })
         val fr = Prefs.i(this, PhotoWidget.K_FRAME, 0).coerceIn(0, 9)
-        box.addView(chipCard("Khung sang trọng", PhotoWidget.FRAMES_LUX, if (fr < 4) fr else -1) { pick(PhotoWidget.K_FRAME, it) })
-        box.addView(chipCard("Khung cute", PhotoWidget.FRAMES_CUTE, if (fr >= 4) fr - 4 else -1, 3) { pick(PhotoWidget.K_FRAME, it + 4) })
+        // một thẻ "Khung" gồm 2 nhóm: sang trọng (4 nút) và cute (2 hàng × 3 nút)
+        val all = PhotoWidget.FRAMES_LUX + PhotoWidget.FRAMES_CUTE
+        val fc = chipCard("Khung", PhotoWidget.FRAMES_LUX, if (fr < 4) fr else -1) { pick(PhotoWidget.K_FRAME, it) } as LinearLayout
+        ((fc.getChildAt(0)) as? TextView)?.text = android.text.SpannableStringBuilder("Khung").apply {
+            val st = length; append("  ·  ${all[fr]}")
+            setSpan(android.text.style.ForegroundColorSpan(Color.WHITE), st, length, 0); setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, length, 0)
+        }
+        fc.addView(TextView(this).apply { text = "Sang trọng"; setTextColor(0x99B2EBF2.toInt()); textSize = 12f; setPadding(0, 0, 0, (4 * d).toInt()) }, 1)
+        fc.addView(TextView(this).apply { text = "Cute"; setTextColor(0x99B2EBF2.toInt()); textSize = 12f; setPadding(0, (12 * d).toInt(), 0, (4 * d).toInt()) })
+        val cute = chipCard("", PhotoWidget.FRAMES_CUTE, if (fr >= 4) fr - 4 else -1, 3) { pick(PhotoWidget.K_FRAME, it + 4) } as LinearLayout
+        while (cute.childCount > 1) { val ch = cute.getChildAt(1); cute.removeViewAt(1); fc.addView(ch) }
+        box.addView(fc)
 
         // 3) chữ trên ảnh
         val c3 = card(); c3.addView(label("Chữ trên ảnh"))

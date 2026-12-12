@@ -234,9 +234,12 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                 bp.shader = LinearGradient(0f, pr.top, 0f, pr.bottom, intArrayOf(0xFF4A6FD8.toInt(), 0xFF8A5CC8.toInt()), null, Shader.TileMode.CLAMP)
                 ic.drawRect(pr, bp); bp.shader = null
                 val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = 34f * u; typeface = font(ctx, R.font.cb_inter_bold) }
-                ic.drawText("Chạm để chọn ảnh", pr.centerX(), pr.centerY() + (if (shape == WIDE) 60f else 40f) * u, tp)
+                // đặt về phía không có chữ: ngang thì nửa phải, vuông thì nửa trên / dưới đối diện ô giờ
+                val pz = pos(ctx)
+                val cx = if (shape == WIDE) (if (pz == 2) pr.left + pr.width() * 0.30f else pr.left + pr.width() * 0.72f) else pr.centerX()
+                val cy = if (shape == WIDE) pr.centerY() - 20f * u else if (pz == 1) pr.top + pr.height() * 0.28f else pr.top + pr.height() * 0.66f
+                ic.drawText("Chạm để chọn ảnh", cx, cy + 74f * u, tp)
                 val pp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCFFFFFF.toInt(); style = Paint.Style.STROKE; strokeWidth = 6f * u }
-                val cx = pr.centerX(); val cy = pr.centerY() - 20f * u
                 ic.drawRoundRect(RectF(cx - 46 * u, cy - 34 * u, cx + 46 * u, cy + 34 * u), 10 * u, 10 * u, pp)
                 ic.drawCircle(cx, cy, 14 * u, pp)
             }
@@ -272,7 +275,7 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             val right = pos == 2
             val x = if (right) tb[2] * w else tb[0] * w + 4f * u
             var y = (if (showTime) tb[3] else tb[1]) * h + 6f * u
-            val sz = (if (shape == WIDE) 30f else 30f) * u * (if (shape == BIG) 1.15f else 1f)
+            val sz = (if (shape == WIDE) 38f else 30f) * u * (if (shape == BIG) 1.15f else 1f)
             // màn tối mờ sau chữ để đọc được trên mọi ảnh
             val est = lines.sumOf { (if (it.second == 2) 1.35 else 1.0) * sz * 1.32 }.toFloat()
             val top = (if (showTime) tb[1] * h else y) - 20f * u
@@ -374,9 +377,20 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
         private fun drawFrameFront(ctx: Context, c: Canvas, f: Int, w: Int, h: Int, u: Float, pr: RectF) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             when (f) {
-                0 -> try {   // viền kính lỏng dùng chung (bo 24dp × density)
-                    androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.cd_glass_rim)?.mutate()?.let { it.setBounds(0, 0, w, h); it.draw(c) }
-                } catch (e: Throwable) { }
+                0 -> {   // viền kính lỏng: vẽ theo đúng góc bo của ảnh (không dùng 9-patch vì góc 9-patch lệch với ảnh)
+                    val r = 44f * u
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = 6f * u; p.color = 0x55FFFFFF
+                    c.drawRoundRect(RectF(3f * u, 3f * u, w - 3f * u, h - 3f * u), r - 3f * u, r - 3f * u, p)
+                    p.strokeWidth = 2.2f * u
+                    p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xF0FFFFFF.toInt(), 0x66FFFFFF, 0x33FFFFFF, 0xAAD2E6FF.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(RectF(1.2f * u, 1.2f * u, w - 1.2f * u, h - 1.2f * u), r - 1f * u, r - 1f * u, p); p.shader = null
+                    p.strokeWidth = 1.4f * u; p.color = 0x40000000
+                    c.drawRoundRect(RectF(7f * u, 7f * u, w - 7f * u, h - 7f * u), r - 7f * u, r - 7f * u, p)
+                    // vệt bóng loáng ở góc trên trái
+                    p.strokeWidth = 4f * u; p.color = 0xE6FFFFFF.toInt(); p.strokeCap = Paint.Cap.ROUND
+                    c.drawArc(RectF(6f * u, 6f * u, 6f * u + 2 * (r - 2f * u), 6f * u + 2 * (r - 2f * u)), 190f, 70f, false, p)
+                }
                 1 -> {
                     p.style = Paint.Style.STROKE
                     p.color = 0xFF96641E.toInt(); p.strokeWidth = 3f * u; c.drawRoundRect(RectF(pr.left - 2 * u, pr.top - 2 * u, pr.right + 2 * u, pr.bottom + 2 * u), 30f * u, 30f * u, p)
