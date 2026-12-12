@@ -157,13 +157,15 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             saveList(ctx, cur); return n
         }
 
-        private fun kFocus(f: File) = "ph_fc_" + f.name
+        private fun kFocus(f: File) = "ph_fm_" + f.name      // căn tay
+        private fun kAuto(f: File) = "ph_fa2_" + f.name      // tự dò (bản 2: lấy giữa mặt)
 
         /** Điểm cần giữ trong ảnh (0..1). Lần đầu tự dò khuôn mặt; không thấy mặt thì ảnh dọc lấy phần trên (thường là đầu người). */
         fun focus(ctx: Context, f: File): Pair<Float, Float> {
             val v = Prefs.s(ctx, kFocus(f), "")
             v.split(",").takeIf { it.size == 2 }?.let { val x = it[0].toFloatOrNull(); val y = it[1].toFloatOrNull(); if (x != null && y != null) return x to y }
-            val r = detect(f); setFocus(ctx, f, r.first, r.second); return r
+            Prefs.s(ctx, kAuto(f), "").split(",").takeIf { it.size == 2 }?.let { val x = it[0].toFloatOrNull(); val y = it[1].toFloatOrNull(); if (x != null && y != null) return x to y }
+            val r = detect(f); Prefs.sp(ctx).edit().putString(kAuto(f), "${r.first},${r.second}").apply(); return r
         }
 
         fun setFocus(ctx: Context, f: File, x: Float, y: Float) =
@@ -181,10 +183,10 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                 val faces = arrayOfNulls<android.media.FaceDetector.Face>(5)
                 val n = android.media.FaceDetector(ew, eh, 5).findFaces(b, faces)
                 if (n > 0) {
-                    var sx = 0f; var sy = 0f; var top = Float.MAX_VALUE; val pt = android.graphics.PointF()
-                    for (i in 0 until n) { val fc = faces[i]!!; fc.getMidPoint(pt); sx += pt.x; sy += pt.y; top = min(top, pt.y - fc.eyesDistance() * 1.6f) }
-                    // giữa các khuôn mặt, kéo nhẹ lên để không cụt đầu
-                    val cy = (sy / n + max(0f, top)) / 2f
+                    var sx = 0f; var sy = 0f; val pt = android.graphics.PointF()
+                    // giữa khuôn mặt (ngang mũi): khung ngang thấp vẫn đủ mắt + miệng, khung vuông vẫn đủ đầu
+                    for (i in 0 until n) { val fc = faces[i]!!; fc.getMidPoint(pt); sx += pt.x; sy += pt.y + fc.eyesDistance() * 0.4f }
+                    val cy = sy / n
                     return (sx / n / ew) to (cy / eh)
                 }
             } catch (e: Throwable) { }
@@ -193,7 +195,7 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
 
         fun removePhoto(ctx: Context, f: File) {
             val l = photos(ctx).filter { it.name != f.name }; saveList(ctx, l); try { f.delete() } catch (e: Throwable) { }
-            Prefs.sp(ctx).edit().remove(kFocus(f)).apply()
+            Prefs.sp(ctx).edit().remove(kFocus(f)).remove(kAuto(f)).apply()
         }
 
         fun movePhoto(ctx: Context, f: File, dir: Int) {
@@ -274,6 +276,8 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             }
         }
 
+        private fun photoRadius(frame: Int, u: Float) = when (frame) { 3, 0 -> 44f * u; 2, 7 -> 4f * u; 9 -> 8f * u; else -> max(10f * u, frameRadius(frame, u) - 20f * u) }
+
         private fun frameRadius(frame: Int, u: Float) = when (frame) { 2, 7 -> 12f * u; 5 -> 60f * u; 9 -> 20f * u; else -> 44f * u }
 
         /** Một khung hình hoàn chỉnh: nền khung + ảnh (cắt giữa cho vừa) + chữ. scale < 1 để nhẹ bớt cho trình chiếu. */
@@ -286,7 +290,7 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             drawFrameBack(c, frame, w, h, u)
             // ảnh
             val inner = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val ic = Canvas(inner)
-            val rr = when (frame) { 3, 0 -> 44f * u; 2, 7 -> 4f * u; 9 -> 8f * u; else -> max(10f * u, frameRadius(frame, u) - 20f * u) }
+            val rr = photoRadius(frame, u)
             ic.drawRoundRect(pr, rr, rr, Paint(Paint.ANTI_ALIAS_FLAG))
             val bp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) }
             val b = photo?.let { try { BitmapFactory.decodeFile(it.absolutePath, BitmapFactory.Options().apply { inSampleSize = if (max(w, h) < 700) 2 else 1 }) } catch (e: Throwable) { null } }
@@ -351,18 +355,29 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             val sp = Paint(Paint.ANTI_ALIAS_FLAG)
             if (pos == 1) sp.shader = LinearGradient(0f, top - 40f * u, 0f, pr.bottom, intArrayOf(0x00000000, 0x99000000.toInt()), null, Shader.TileMode.CLAMP)
             else sp.shader = LinearGradient(0f, pr.top, 0f, bot + 30f * u, intArrayOf(0x88000000.toInt(), 0x00000000), null, Shader.TileMode.CLAMP)
+            c.save(); c.clipPath(Path().apply { addRoundRect(pr, photoRadius(frame, u), photoRadius(frame, u), Path.Direction.CW) })
             c.drawRect(pr.left, if (pos == 1) top - 40f * u else pr.top, pr.right, if (pos == 1) pr.bottom else bot + 30f * u, sp)
+            c.restore()
 
             val fb = font(ctx, R.font.cb_inter_bold); val fs = font(ctx, R.font.cb_inter_semibold)
             val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { textAlign = if (right) Paint.Align.RIGHT else Paint.Align.LEFT; setShadowLayer(5f * u, 0f, 2f * u, 0xC8000000.toInt()) }
             val maxW = (if (right) tb[2] - 0.06f else 0.94f - tb[0]) * w
+            // Polaroid / băng keo, chữ ở dưới: ghi ngày tháng lên dải giấy trắng (chữ sẫm), như viết tay dưới ảnh
+            val paper = (frame == 2 || frame == 7) && pos == 1
+            var limit = pr.bottom - 6f * u
+            if (paper) { y = pr.bottom + 4f * u; limit = h - 10f * u; p.clearShadowLayer() }
+            fun baseSize(k: Int) = when (k) { 2 -> sz * 1.35f; 0 -> sz * 1.05f; else -> sz * 0.92f }
+            // thiếu chỗ thì thu nhỏ đều (tối đa 30%) trước khi phải bỏ bớt dòng
+            val need = lines.sumOf { (baseSize(it.second) * 1.32f).toDouble() }.toFloat()
+            val fit = if (need > limit - y) max(0.7f, (limit - y) / need) else 1f
             for ((s, k) in lines) {
                 p.typeface = if (k == 0 || k == 2) fb else fs
-                p.textSize = when (k) { 2 -> sz * 1.35f; 0 -> sz * 1.05f; else -> sz * 0.92f }
-                p.color = when (k) { 3 -> 0xFFFFE296.toInt(); 1 -> 0xFFE6F0FF.toInt(); else -> Color.WHITE }
+                p.textSize = baseSize(k) * fit
+                p.color = if (paper) (when (k) { 3 -> 0xFFB8862E.toInt(); 1 -> 0xFF6A6460.toInt(); else -> 0xFF3A3532.toInt() })
+                          else when (k) { 3 -> 0xFFFFE296.toInt(); 1 -> 0xFFE6F0FF.toInt(); else -> Color.WHITE }
                 val tw = p.measureText(s); if (tw > maxW) p.textSize *= maxW / tw
                 y += p.textSize * 1.12f
-                if (y > pr.bottom - 6f * u) break
+                if (y > limit) break
                 c.drawText(s, x, y, p); y += p.textSize * 0.2f
             }
         }
