@@ -959,19 +959,6 @@ class MainActivity : AppCompatActivity() {
                 if (!has) { Prefs.sp(this@MainActivity).edit().putString(PhotoWidget.K_CAP, (v as EditText).text.toString().trim()).putBoolean(PhotoWidget.K_CAP_ON, v.text.isNotBlank()).apply(); changed() }
             }
         })
-        sw("Đếm ngày", PhotoWidget.K_CNT_ON, false)
-        val t0 = Prefs.sp(this).getLong(PhotoWidget.K_CNT, 0L)
-        c3.addView(Button(this).apply {
-            isAllCaps = false; textSize = 14f
-            text = if (t0 > 0) "Từ ngày: " + java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).format(java.util.Date(t0)) + "   (" + (PhotoWidget.countText(this@MainActivity) ?: "") + ")" else "Chọn ngày bắt đầu đếm…"
-            setOnClickListener {
-                val cal = java.util.Calendar.getInstance().apply { if (t0 > 0) timeInMillis = t0 }
-                android.app.DatePickerDialog(this@MainActivity, { _, y, m, dd ->
-                    val ms = java.util.Calendar.getInstance().apply { set(y, m, dd, 12, 0, 0) }.timeInMillis
-                    Prefs.sp(this@MainActivity).edit().putLong(PhotoWidget.K_CNT, ms).putBoolean(PhotoWidget.K_CNT_ON, true).apply(); changed()
-                }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
-            }
-        })
         box.addView(c3)
         box.addView(chipCard("Vị trí chữ", PhotoWidget.POS, PhotoWidget.pos(this)) { pick(PhotoWidget.K_POS, it) })
     }

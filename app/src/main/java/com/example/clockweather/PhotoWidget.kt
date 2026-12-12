@@ -345,7 +345,6 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             if (wxText != null && !wxRight) lines.add(Pair(wxText!!, 1))
             val cap = Prefs.s(ctx, K_CAP, "").trim()
             if (Prefs.b(ctx, K_CAP_ON, false) && cap.isNotEmpty()) lines.add(Pair(cap, 2))
-            if (Prefs.b(ctx, K_CNT_ON, false)) countText(ctx)?.let { lines.add(Pair(it, 3)) }
             if (lines.isEmpty() && !showTime && !wxRight) return
 
             val right = pos == 2
