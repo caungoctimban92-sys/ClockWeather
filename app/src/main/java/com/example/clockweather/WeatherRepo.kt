@@ -197,9 +197,18 @@ object WeatherRepo {
             val pr = cur.optDouble("precipitation", 0.0)
             val cc = cur.optDouble("cloud_cover", 100.0)
             val rad = cur.optDouble("shortwave_radiation", 0.0)
+            val hum = cur.optDouble("relative_humidity_2m", 0.0)
             val sunny = isDay && (cc < 70 || rad > 250)          // đang có nắng / ít mây
+            // trời u ám + ẩm (đêm hoặc mây dày): mưa nhỏ là thật, tin luôn dù lượng mưa rất ít
+            val damp = !sunny && cc >= 85 && hum >= 88
             val tooLight = pr < (if (code in 51..57) 0.3 else 0.1) // lượng mưa quá nhỏ (mm/giờ)
-            if (tooLight || (sunny && pr < 1.5)) code = if (cc < 20) 0 else if (cc < 60) 2 else 3
+            if (!damp && (tooLight || (sunny && pr < 1.5))) code = if (cc < 20) 0 else if (cc < 60) 2 else 3
+        } else if (code in 1..3 || code == 45 || code == 48) {
+            // mô hình báo "nhiều mây" nhưng đang có mưa thật (lượng mưa đo được, mây kín, độ ẩm cao) → mưa nhỏ
+            val pr = cur.optDouble("precipitation", 0.0)
+            val cc = cur.optDouble("cloud_cover", 0.0)
+            val hum = cur.optDouble("relative_humidity_2m", 0.0)
+            if (pr >= 0.1 && cc >= 80 && hum >= 85) code = if (pr >= 0.5) 61 else 53
         }
         save(c, Weather(cur.getDouble("temperature_2m"), hi.getDouble(0), lo.getDouble(0),
             code, cur.optInt("is_day", 1) == 1, cur.optDouble("wind_speed_10m", 0.0)), arr)
