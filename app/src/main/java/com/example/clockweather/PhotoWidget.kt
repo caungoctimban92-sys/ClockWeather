@@ -243,8 +243,8 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             }
             val showTime = Prefs.b(ctx, K_TIME, true)
             v.setViewVisibility(R.id.phTime, if (showTime) View.VISIBLE else View.INVISIBLE)
-            v.setOnClickPendingIntent(R.id.phRoot, openApp(ctx))
-            if (showTime) ClockWidget.bindClock(ctx, v, R.id.phTime)
+            if (!preview) v.setOnClickPendingIntent(R.id.phRoot, openApp(ctx))
+            if (showTime && !preview) ClockWidget.bindClock(ctx, v, R.id.phTime)
             return v
         }
 

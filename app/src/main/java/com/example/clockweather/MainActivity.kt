@@ -202,6 +202,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddRobot).setOnClickListener { addWidgetShortcut(RobotWidget::class.java) }
         findViewById<Button>(R.id.btnRobotOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 7) 0 else 7) }
         findViewById<Button>(R.id.btnPhotoOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 8) 0 else 8) }
+        // chạm vào bản xem trước: chưa có ảnh thì mở chọn ảnh, có rồi thì mở Tùy chỉnh
+        findViewById<View>(R.id.photoPrev).setOnClickListener {
+            if (PhotoWidget.photos(this).isEmpty()) {
+                try { pickPhotos.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (e: Throwable) { toast("Máy không mở được trình chọn ảnh") }
+            } else if (findViewById<View>(R.id.llPhotoWrap).visibility != View.VISIBLE) findViewById<View>(R.id.btnPhotoOpts).performClick()
+        }
         findViewById<Button>(R.id.btnAddPhotoS).setOnClickListener { addWidgetShortcut(PhotoSquare::class.java) }
         findViewById<Button>(R.id.btnAddPhotoW).setOnClickListener { addWidgetShortcut(PhotoWide::class.java) }
         findViewById<Button>(R.id.btnAddPhotoB).setOnClickListener { addWidgetShortcut(PhotoBig::class.java) }
