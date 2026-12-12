@@ -76,6 +76,14 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
         const val K_CAP_ON = "ph_cap_on"; const val K_CAP = "ph_cap"; const val K_CNT_ON = "ph_cnt_on"; const val K_CNT = "ph_cnt"
 
         /** Kích thước bitmap theo cỡ widget. */
+        /** Tỷ lệ rộng/cao của vùng ảnh trong widget (theo cỡ và khung đang chọn) — dùng cho màn Căn ảnh. */
+        fun photoAspect(ctx: Context, shape: Int): Float {
+            val (w, h) = canvas(shape); val r = photoRect(Prefs.i(ctx, K_FRAME, 0).coerceIn(0, 9), w, h); return r.width() / r.height()
+        }
+
+        /** Bỏ căn tay, cho app tự dò lại. */
+        fun resetFocus(ctx: Context, f: File): Pair<Float, Float> { Prefs.sp(ctx).edit().remove(kFocus(f)).apply(); return focus(ctx, f) }
+
         fun canvas(shape: Int) = when (shape) { WIDE -> Pair(1000, 500); BIG -> Pair(800, 800); else -> Pair(600, 600) }
 
         /** Ô giờ (tỉ lệ 0..1): x0, y0, x1, y1 — dùng chung cho layout sinh sẵn và bitmap. */
