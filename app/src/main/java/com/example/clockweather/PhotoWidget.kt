@@ -143,13 +143,49 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
                     val f = File(dir(ctx), "p_" + System.currentTimeMillis() + "_" + n + ".jpg")
                     f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 88, it) }; b.recycle()
                     cur.add(f); n++
+                    focus(ctx, f)   // dò khuôn mặt ngay lúc thêm (đang ở luồng nền)
                 } catch (e: Throwable) { }
             }
             saveList(ctx, cur); return n
         }
 
+        private fun kFocus(f: File) = "ph_fc_" + f.name
+
+        /** Điểm cần giữ trong ảnh (0..1). Lần đầu tự dò khuôn mặt; không thấy mặt thì ảnh dọc lấy phần trên (thường là đầu người). */
+        fun focus(ctx: Context, f: File): Pair<Float, Float> {
+            val v = Prefs.s(ctx, kFocus(f), "")
+            v.split(",").takeIf { it.size == 2 }?.let { val x = it[0].toFloatOrNull(); val y = it[1].toFloatOrNull(); if (x != null && y != null) return x to y }
+            val r = detect(f); setFocus(ctx, f, r.first, r.second); return r
+        }
+
+        fun setFocus(ctx: Context, f: File, x: Float, y: Float) =
+            Prefs.sp(ctx).edit().putString(kFocus(f), "${x.coerceIn(0f, 1f)},${y.coerceIn(0f, 1f)}").apply()
+
+        private fun detect(f: File): Pair<Float, Float> {
+            var portrait = false
+            try {
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f.absolutePath, o)
+                portrait = o.outHeight > o.outWidth * 1.1f
+                var ss = 1; while (max(o.outWidth, o.outHeight) / (ss * 2) >= 480) ss *= 2
+                val raw = BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = ss; inPreferredConfig = Bitmap.Config.RGB_565 }) ?: return 0.5f to (if (portrait) 0.3f else 0.45f)
+                val ew = raw.width and 1.inv(); val eh = raw.height
+                val b = if (ew != raw.width || raw.config != Bitmap.Config.RGB_565) raw.copy(Bitmap.Config.RGB_565, false).let { c -> Bitmap.createBitmap(c, 0, 0, ew, eh) } else raw
+                val faces = arrayOfNulls<android.media.FaceDetector.Face>(5)
+                val n = android.media.FaceDetector(ew, eh, 5).findFaces(b, faces)
+                if (n > 0) {
+                    var sx = 0f; var sy = 0f; var top = Float.MAX_VALUE; val pt = android.graphics.PointF()
+                    for (i in 0 until n) { val fc = faces[i]!!; fc.getMidPoint(pt); sx += pt.x; sy += pt.y; top = min(top, pt.y - fc.eyesDistance() * 1.6f) }
+                    // giữa các khuôn mặt, kéo nhẹ lên để không cụt đầu
+                    val cy = (sy / n + max(0f, top)) / 2f
+                    return (sx / n / ew) to (cy / eh)
+                }
+            } catch (e: Throwable) { }
+            return 0.5f to (if (portrait) 0.3f else 0.45f)
+        }
+
         fun removePhoto(ctx: Context, f: File) {
             val l = photos(ctx).filter { it.name != f.name }; saveList(ctx, l); try { f.delete() } catch (e: Throwable) { }
+            Prefs.sp(ctx).edit().remove(kFocus(f)).apply()
         }
 
         fun movePhoto(ctx: Context, f: File, dir: Int) {
@@ -249,7 +285,10 @@ open class PhotoWidget(private val shape: Int) : AppWidgetProvider() {
             if (b != null) {
                 val k = max(pr.width() / b.width, pr.height() / b.height)
                 val sw = pr.width() / k; val sh = pr.height() / k
-                val src = Rect(((b.width - sw) / 2).toInt(), ((b.height - sh) / 2).toInt(), ((b.width + sw) / 2).toInt(), ((b.height + sh) / 2).toInt())
+                // cắt quanh điểm chính của ảnh (khuôn mặt / chỗ bạn căn tay), không cắt giữa máy móc
+                val (fx, fy) = focus(ctx, photo!!)
+                val l0 = (fx * b.width - sw / 2).coerceIn(0f, max(0f, b.width - sw)); val t0 = (fy * b.height - sh / 2).coerceIn(0f, max(0f, b.height - sh))
+                val src = Rect(l0.toInt(), t0.toInt(), (l0 + sw).toInt(), (t0 + sh).toInt())
                 ic.drawBitmap(b, src, pr, bp); b.recycle()
             } else {
                 bp.shader = LinearGradient(0f, pr.top, 0f, pr.bottom, intArrayOf(0xFF4A6FD8.toInt(), 0xFF8A5CC8.toInt()), null, Shader.TileMode.CLAMP)
