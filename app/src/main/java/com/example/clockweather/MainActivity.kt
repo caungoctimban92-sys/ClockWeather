@@ -951,14 +951,29 @@ class MainActivity : AppCompatActivity() {
         sw("Ngày dương · âm lịch", PhotoWidget.K_DATE, true)
         sw("Thời tiết", PhotoWidget.K_WX, false)
         sw("Câu riêng", PhotoWidget.K_CAP_ON, false)
-        c3.addView(EditText(this).apply {
+        val capRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; isBaselineAligned = false }
+        val capEd = EditText(this).apply {
             setText(Prefs.s(this@MainActivity, PhotoWidget.K_CAP, "")); hint = "Ví dụ: Gia đình mình ❤"; setSingleLine(); filters = arrayOf(android.text.InputFilter.LengthFilter(40))
             setTextColor(Color.WHITE); setHintTextColor(0x88FFFFFF.toInt()); textSize = 15f
-            setOnEditorActionListener { v, _, _ -> v.clearFocus(); false }
-            onFocusChangeListener = View.OnFocusChangeListener { v, has ->
-                if (!has) { Prefs.sp(this@MainActivity).edit().putString(PhotoWidget.K_CAP, (v as EditText).text.toString().trim()).putBoolean(PhotoWidget.K_CAP_ON, v.text.isNotBlank()).apply(); changed() }
-            }
-        })
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        }
+        fun saveCap() {
+            val t = capEd.text.toString().trim()
+            Prefs.sp(this).edit().putString(PhotoWidget.K_CAP, t).putBoolean(PhotoWidget.K_CAP_ON, t.isNotEmpty()).apply()
+            capEd.clearFocus()
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(capEd.windowToken, 0)
+            toast(if (t.isEmpty()) "Đã xóa câu riêng" else "Đã lưu câu riêng")
+            changed()
+        }
+        capEd.setOnEditorActionListener { _, _, _ -> saveCap(); true }
+        capRow.addView(capEd, LinearLayout.LayoutParams(0, -2, 1f))
+        capRow.addView(TextView(this).apply {
+            text = "Lưu"; gravity = android.view.Gravity.CENTER; includeFontPadding = false
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15f); setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+            background = GradientDrawable().apply { cornerRadius = 20 * d; setColor(0xFF00BCD4.toInt()) }
+            setOnClickListener { saveCap() }
+        }, LinearLayout.LayoutParams((68 * d).toInt(), (40 * d).toInt()).apply { marginStart = (10 * d).toInt() })
+        c3.addView(capRow)
         box.addView(c3)
         box.addView(chipCard("Vị trí chữ", PhotoWidget.POS, PhotoWidget.pos(this)) { pick(PhotoWidget.K_POS, it) })
     }
