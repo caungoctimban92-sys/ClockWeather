@@ -2,6 +2,9 @@
 <!-- Màn hình chào lúc mở app: hiện ngay khung hình đầu, che lúc app chuẩn bị giao diện chính rồi mờ dần -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/splashRoot"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/splash_bg" android:clickable="true">
+    <!-- Ảnh nền Tết 2027: phủ kín màn hình, cắt bớt mép cho vừa mọi tỉ lệ màn hình -->
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop"
+        android:src="@drawable/splash_tet_2027" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginBottom="40dp">
         <FrameLayout android:layout_width="300dp" android:layout_height="300dp">
             <ImageView android:id="@+id/splashRings" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/splash_rings_anim" android:importantForAccessibility="no" />
