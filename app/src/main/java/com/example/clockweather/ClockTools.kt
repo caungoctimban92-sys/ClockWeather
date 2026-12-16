@@ -360,7 +360,7 @@ class ClockTools(private val act: MainActivity) {
     private fun showFull() {
         val dlg = android.app.Dialog(act, android.R.style.Theme_Black_NoTitleBar)
         val root = FrameLayout(act)
-        root.addView(ImageView(act).apply { setImageResource(R.drawable.bg_theme2); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1))
+        root.addView(ImageView(act).apply { setImageResource(R.drawable.bg_tet_2027_app); scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(-1, -1))
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(20)) }
         val sv = android.widget.ScrollView(act).apply { overScrollMode = View.OVER_SCROLL_NEVER; addView(col) }
         root.addView(sv, FrameLayout.LayoutParams(-1, -1))
