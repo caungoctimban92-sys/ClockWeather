@@ -6,6 +6,8 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">#0D2630</item>
         <item name="android:navigationBarColor">#0D2630</item>
+        <!-- bóng mờ nhẹ sau chữ để chữ trắng đọc rõ trên nền sáng và lớp kính trong suốt -->
+        <item name="android:textViewStyle">@style/TextReadable</item>
         <!-- màn hình khởi động của hệ thống (Android 12+): cùng màu nền với màn hình chào của app để chuyển liền mạch -->
         <item name="android:windowSplashScreenBackground">#7E0C0B</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>

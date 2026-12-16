@@ -1673,9 +1673,9 @@ class MainActivity : AppCompatActivity() {
         bg.setImageResource(R.drawable.bg_theme2)
         findViewById<View>(R.id.scrim).setBackgroundColor(Color.TRANSPARENT)   // bỏ lớp tối cho nền sáng hơn
         bg.addOnLayoutChangeListener { _, l, t2, r, b, ol, ot, orr, ob ->
-            if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll(true) }
+            if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 25); GlassBackdrop.invalidateAll(true) }
         }
-        if (bg.width > 0) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll(true) }
+        if (bg.width > 0) { GlassBackdrop.build(bg, 25); GlassBackdrop.invalidateAll(true) }
         window.decorView.viewTreeObserver.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
 
         updateClockStyle()
