@@ -100,6 +100,12 @@ class MainActivity : AppCompatActivity() {
         val sp = layoutInflater.inflate(R.layout.splash_view, null)
         setContentView(sp); splash = sp
         try { ((sp.findViewById<android.widget.ImageView>(R.id.splashRings)).drawable as? android.graphics.drawable.Animatable)?.start() } catch (e: Throwable) { }
+        // nền Tết: phóng ảnh sao cho tâm trống đồng nằm đúng sau icon, vẫn phủ kín màn hình (tính lại mỗi khi khung đổi cỡ)
+        try {
+            val bg = sp.findViewById<android.widget.ImageView>(R.id.splashBg)
+            val anchor = sp.findViewById<View>(R.id.splashRings)
+            sp.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitSplashBg(sp, bg, anchor) }
+        } catch (e: Throwable) { }
         // 2) sau khi khung hình đầu đã vẽ mới dựng giao diện chính, rồi cho màn hình chào mờ dần
         android.view.Choreographer.getInstance().postFrameCallback {
             handler.post {
@@ -110,6 +116,34 @@ class MainActivity : AppCompatActivity() {
                 showSplashOver()
             }
         }
+    }
+
+    /** Đặt ảnh nền màn hình chào: tâm trống đồng (tỉ lệ trong ảnh) trùng tâm icon, ảnh luôn phủ kín khung. */
+    private fun fitSplashBg(root: View, bg: android.widget.ImageView, anchor: View) {
+        try {
+            val d = bg.drawable ?: return
+            val iw = d.intrinsicWidth.toFloat(); val ih = d.intrinsicHeight.toFloat()
+            val w = bg.width.toFloat(); val h = bg.height.toFloat()
+            if (iw <= 0f || ih <= 0f || w <= 0f || h <= 0f) return
+            var ax = anchor.width / 2f; var ay = anchor.height / 2f; var v: View = anchor
+            while (v !== root) { ax += v.left; ay += v.top; v = v.parent as? View ?: return }
+            ax -= bg.left; ay -= bg.top
+            // đáy lời chào (khối icon + chữ) để chữ "Chúc Mừng Năm Mới" trong ảnh không đè lên lời chào
+            val block = (anchor.parent as? View)?.parent as? View
+            var textBottom = ay; var b: View? = block
+            if (block != null) { textBottom = block.height.toFloat(); while (b != null && b !== root) { textBottom += b.top; b = b.parent as? View } }
+            textBottom -= bg.top
+            val cx = iw * 0.5f; val cy = ih * 0.469f        // tâm trống đồng trong ảnh splash_tet_2027
+            val tTop = ih * 0.760f; val tBot = ih * 0.853f  // dòng chữ chúc Tết trong ảnh
+            val cover = maxOf(maxOf(w / iw, h / ih), maxOf(ay / cy, (h - ay) / (ih - cy)), maxOf(ax / cx, (w - ax) / (iw - cx)))
+            val clear = (textBottom + 12f * resources.displayMetrics.density - ay) / (tTop - cy)   // đẩy chữ trong ảnh xuống dưới lời chào
+            val keep = (h - ay) / (tBot - cy)                                                     // nhưng không đẩy ra khỏi màn hình
+            val s = maxOf(cover, minOf(clear, keep))
+            val m = android.graphics.Matrix()
+            m.setScale(s, s); m.postTranslate(ax - cx * s, ay - cy * s)
+            bg.scaleType = android.widget.ImageView.ScaleType.MATRIX
+            bg.imageMatrix = m
+        } catch (e: Throwable) { }
     }
 
     /** Đặt màn hình chào đè lên giao diện chính vừa dựng rồi mờ dần (đủ lâu để người dùng đọc lời chào). */
