@@ -1526,7 +1526,7 @@ class MainActivity : AppCompatActivity() {
         fun dp(v: Int) = (v * d).toInt()
         val dlg = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar)
         val root = android.widget.FrameLayout(this)
-        root.addView(ImageView(this).apply { setImageResource(R.drawable.bg_tet_2027_app); scaleType = ImageView.ScaleType.CENTER_CROP }, android.widget.FrameLayout.LayoutParams(-1, -1))
+        root.addView(ImageView(this).apply { setImageResource(R.drawable.bg_theme2); scaleType = ImageView.ScaleType.CENTER_CROP }, android.widget.FrameLayout.LayoutParams(-1, -1))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(24)) }
         root.addView(android.widget.ScrollView(this).apply { overScrollMode = View.OVER_SCROLL_NEVER; addView(col) }, android.widget.FrameLayout.LayoutParams(-1, -1))
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
@@ -1670,8 +1670,8 @@ class MainActivity : AppCompatActivity() {
         if (appliedKey == "grad") return
         appliedKey = "grad"
         val bg = findViewById<ImageView>(R.id.appBg)
-        bg.setImageResource(R.drawable.bg_tet_2027_app)   // nền Tết 2027
-        findViewById<View>(R.id.scrim).setBackgroundColor(Color.argb(10 * 255 / 100, 0, 0, 0))
+        bg.setImageResource(R.drawable.bg_theme2)
+        findViewById<View>(R.id.scrim).setBackgroundColor(Color.TRANSPARENT)   // bỏ lớp tối cho nền sáng hơn
         bg.addOnLayoutChangeListener { _, l, t2, r, b, ol, ot, orr, ob ->
             if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 10); GlassBackdrop.invalidateAll(true) }
         }
