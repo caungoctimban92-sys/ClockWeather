@@ -59,6 +59,11 @@ class ChupManHinhTest {
                 val sv = a.findViewById<View>(panes[i])
                 val scroll = (sv as? ScrollView) ?: (if (i == 1) a.findViewById<ScrollView>(R.id.scrollMonth) else if (i == 2) a.findViewById<ScrollView>(R.id.scrollWeather) else null)
                 if (scroll != null) { scroll.scrollTo(0, (scroll.height * 0.8).toInt()); idle(300); shot(root, "$prefix-${names[i]}-b") }
+                if (i == 1) {   // tháng Tết: bấm tháng sau 2 lần (12/2026 -> 2/2027)
+                    scroll?.scrollTo(0, 0)
+                    repeat(2) { a.findViewById<View>(R.id.btnNext).performClick(); idle(300) }
+                    shot(root, "$prefix-${names[i]}-tet")
+                }
             } catch (e: Throwable) { File(out, "$prefix-${names[i]}-loi.txt").writeText(e.stackTraceToString()) }
         }
         ctl.pause().stop().destroy()
