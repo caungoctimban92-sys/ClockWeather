@@ -55,6 +55,13 @@ class ChupWidgetTetTest {
                 val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val cv = Canvas(b); cv.drawColor(Color.rgb(246, 228, 205)); host.draw(cv)
                 save(b, "widget-${ten[l]}")
+                val tc = host.findViewById<android.widget.TextView>(R.id.tetTime)
+                val bg = host.findViewById<View>(R.id.tetBg)
+                File(out, "gio-${ten[l]}.txt").writeText("text='${tc.text}' size=${tc.textSize} box=${tc.left},${tc.top},${tc.width}x${tc.height} vis=${tc.visibility} bg=${bg.width}x${bg.height}")
+                tc.text = "21:17"; tc.measure(View.MeasureSpec.makeMeasureSpec(tc.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(tc.height, View.MeasureSpec.EXACTLY)); tc.layout(tc.left, tc.top, tc.right, tc.bottom)
+                val b2 = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                val cv2 = Canvas(b2); cv2.drawColor(Color.rgb(246, 228, 205)); host.draw(cv2)
+                save(b2, "widget-gio-${ten[l]}")
             } catch (e: Throwable) { File(out, "loi-widget-${ten[l]}.txt").writeText(e.stackTraceToString()) }
         }
         File(out, "chon-bo-cuc.txt").writeText((2..6).joinToString("\n") { r -> "4x$r (380x${r * 100}dp) -> ${ten[TetWidget.layoutFor(380, r * 100)]}" })
