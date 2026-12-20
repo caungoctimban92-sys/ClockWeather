@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T16:51:30" hostname="ip-10-0-132-144" time="9.209">
+  <properties/>
+  <testcase name="chup" classname="com.example.clockweather.ChupWidgetTetTest" time="9.209"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
