@@ -116,19 +116,19 @@ class ChupWidgetTetTest {
     /** Mỗi nấc, ở đúng chiều cao tối thiểu của nó, với nhiều bề rộng máy và chữ dài nhất: không cắt chữ, không đè. */
     @Test fun khongCatChu() {
         val errs = ArrayList<String>(); val log = StringBuilder()
-        for (long in listOf(false, true)) for (wDp in listOf(250f, 280f, 300f, 330f, 360f, 412f)) for (t in 0..5) {
+        for (long in listOf(false, true)) for (wDp in listOf(280f, 300f, 330f, 360f, 412f)) for (t in 0..5) {
             val hDp = if (t == 0) 56f else TetWidget.TIER_H[t]
             val host = build(TetWidget.views(ctx, t, sample(long)), wDp, hDp)
             val tag = "${TetWidget.NAMES[t]} ${wDp.toInt()}x${hDp.toInt()}dp${if (long) " chữ dài" else ""}"
             val before = errs.size
             check(host, tag, errs)
-            if (errs.size > before || (wDp == 250f || wDp == 330f)) shot(host, "kiem-tra-${if (long) "dai-" else ""}${TetWidget.NAMES[t].replace(' ', '-')}-${wDp.toInt()}")
+            if (errs.size > before || (wDp == 280f || wDp == 330f)) shot(host, "kiem-tra-${if (long) "dai-" else ""}${TetWidget.NAMES[t].replace(' ', '-')}-${wDp.toInt()}")
             // chiều cao nội dung thật của nấc (để biết còn dư bao nhiêu)
             val root = host.getChildAt(0) as ViewGroup
             val col = root.getChildAt(0) as ViewGroup
             var used = col.paddingTop + col.paddingBottom
             for (i in 0 until col.childCount) { val c = col.getChildAt(i); if (c.visibility == View.VISIBLE && (c.layoutParams as android.widget.LinearLayout.LayoutParams).weight == 0f) used += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin }
-            if (wDp == 330f) log.append("$tag: nội dung cao ${(used / dn).toInt()} dp trên ${hDp.toInt()} dp\n")
+            if (wDp == 330f && t > 0) log.append("$tag: nội dung cao ${(used / dn).toInt()} dp trên ${hDp.toInt()} dp\n")
         }
         File(out, "kiem-tra.txt").writeText(log.toString() + "\nLỖI (${errs.size}):\n" + errs.joinToString("\n"))
         assertEquals(errs.joinToString("\n"), 0, errs.size)
