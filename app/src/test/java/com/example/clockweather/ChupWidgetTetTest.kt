@@ -68,8 +68,7 @@ class ChupWidgetTetTest {
 
     private fun shot(host: FrameLayout, name: String, frame: Boolean = true) {
         val b = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
-        val cv = Canvas(b); cv.drawColor(Color.rgb(20, 60, 90)); host.draw(cv)
-        if (frame) cv.drawRect(1f, 1f, host.width - 2f, host.height - 2f, Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.WHITE })
+        val cv = Canvas(b); host.draw(cv) // nền trong suốt: góc bo tròn để lộ hình nền khi ghép
         save(b, name)
     }
 
@@ -166,7 +165,7 @@ class ChupWidgetTetTest {
         while (h <= 520f) {
             val host = build(hostPick(m, 330f, h).second, 330f, h)
             val b = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
-            Canvas(b).apply { drawColor(Color.rgb(20, 60, 90)); host.draw(this) }
+            Canvas(b).apply { host.draw(this) }
             frames.add(b); h += 40f
         }
         // ghép thành một tấm
