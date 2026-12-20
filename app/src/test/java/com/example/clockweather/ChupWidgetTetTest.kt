@@ -25,6 +25,10 @@ import java.io.File
 class ChupWidgetTetTest {
     private val out = File(System.getProperty("user.dir"), "build/shots").apply { mkdirs() }
     private val log = StringBuilder()
+    private val rvMap = HashMap<android.widget.RemoteViews, Map<SizeF, android.widget.RemoteViews>>()
+    private fun build(ctx: android.content.Context, o: Bundle, d: TetWidget.Data): android.widget.RemoteViews {
+        val m = TetWidget.viewMap(ctx, o, d); val rv = TetWidget.viewsFor(ctx, o, d); rvMap[rv] = m; return rv
+    }
     private fun save(b: Bitmap, name: String) = File(out, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     // Ô thật đo trên video máy vivo X Fold3 (màn ngoài, 4 cột): rộng ~330dp, cao 150/240/330/419/509 dp cho 2..6 hàng
@@ -47,7 +51,11 @@ class ChupWidgetTetTest {
         val dn = ctx.resources.displayMetrics.density
         val w = (wDp * dn).toInt(); val h = (hDp * dn).toInt()
         val host = FrameLayout(ctx)
-        val v = rv.apply(ctx, host, null, SizeF(wDp, hDp))
+        // launcher chọn bản theo ô thật: bản lớn nhất vừa ô; không bản nào vừa thì bản nhỏ nhất (giống RemoteViews của Android)
+        val m = mapOf<SizeF, android.widget.RemoteViews>() + (rvMap[rv] ?: emptyMap())
+        val pick = if (m.isEmpty()) rv else (m.filterKeys { it.width <= wDp && it.height <= hDp }.maxByOrNull { it.key.width * it.key.height }
+            ?: m.minByOrNull { it.key.width * it.key.height }!!).value
+        val v = pick.apply(ctx, host)
         host.addView(v, FrameLayout.LayoutParams(w, h))
         host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         host.layout(0, 0, w, h)
@@ -95,11 +103,11 @@ class ChupWidgetTetTest {
         val ctx = RuntimeEnvironment.getApplication()
         val d = TetWidget.data(ctx)
         for (rows in 2..6) {
-            val rv = TetWidget.viewsFor(ctx, opts(rows, true), d)
+            val rv = build(ctx, opts(rows, true), d)
             shotAt(ctx, rv, coverW, coverH[rows - 2], "ngoai-4x$rows")
             shotAt(ctx, rv, innerW, innerH[rows - 2], "trong-4x$rows")
             // không có danh sách kích thước (launcher cũ): vẫn phải chọn đúng nhờ 2 cách hiểu dọc / ngang
-            val rv2 = TetWidget.viewsFor(ctx, Bundle().apply {
+            val rv2 = build(ctx, Bundle().apply {
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, coverW.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, coverH[rows - 2].toInt())
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, (coverH[rows - 2] * 1.9f).toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (coverW * 0.5f).toInt())
             }, d)
