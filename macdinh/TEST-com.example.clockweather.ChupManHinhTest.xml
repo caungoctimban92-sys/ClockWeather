@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupManHinhTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T12:23:27" hostname="runnervmee2he" time="31.113">
+<testsuite name="com.example.clockweather.ChupManHinhTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T12:28:00" hostname="runnervmee2he" time="27.577">
   <properties/>
-  <testcase name="chup" classname="com.example.clockweather.ChupManHinhTest" time="31.113"/>
+  <testcase name="chup" classname="com.example.clockweather.ChupManHinhTest" time="27.577"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[Invalid ID 0x00000000.
 Invalid ID 0x00000000.
