@@ -1,0 +1,47 @@
+name: Xem truoc giao dien
+
+on:
+  push:
+    branches: ['xem-truoc-**']
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kieu: ['']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Chup man hinh
+        env:
+          KIEU_KINH: ${{ matrix.kieu }}
+        run: |
+          mkdir -p app/build/shots
+          gradle :app:testDebugUnitTest --tests '*ChupWidgetTetTest*' > app/build/shots/gradle.log 2>&1 || true
+          tail -60 app/build/shots/gradle.log
+      - name: Day anh len nhanh xem-truoc-anh
+        if: always()
+        run: |
+          K="widget-tet"
+          mkdir -p /tmp/anh/$K
+          cp -r app/build/shots/* /tmp/anh/$K/ 2>/dev/null || true
+          find app/build/test-results -name '*.xml' -exec cp {} /tmp/anh/$K/ \; 2>/dev/null || true
+          git config user.name ci; git config user.email ci@example.com
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/w; git clone -q --depth 1 --branch xem-truoc-anh "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/w 2>/dev/null || { rm -rf /tmp/w; mkdir /tmp/w; cd /tmp/w; git init -q; git checkout -q -b xem-truoc-anh; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; cd -; }
+            rm -rf /tmp/w/$K; cp -r /tmp/anh/$K /tmp/w/$K
+            cd /tmp/w; git add -A; git -c user.name=ci -c user.email=ci@example.com commit -qm "anh $K ${{ github.sha }}" || true
+            if git push -q origin xem-truoc-anh; then cd -; break; fi
+            cd -; sleep 5
+          done
