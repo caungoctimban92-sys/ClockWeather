@@ -1,32 +1,28 @@
-4x2: máy báo [(330.0, 150.0), (420.0, 190.0)] -> [4x2, 4x2]   | cách cũ 2.26: 4x2
-4x3: máy báo [(330.0, 240.0), (420.0, 300.0)] -> [4x3, 4x3]   | cách cũ 2.26: 4x4
-4x4: máy báo [(330.0, 330.0), (420.0, 410.0)] -> [4x4, 4x4]   | cách cũ 2.26: 4x5
-4x5: máy báo [(330.0, 419.0), (420.0, 520.0)] -> [4x5, 4x5]   | cách cũ 2.26: 4x6
-4x6: máy báo [(330.0, 509.0), (420.0, 630.0)] -> [4x6, 4x6]   | cách cũ 2.26: 4x6
-máy rộng 360dp: 170->4x2, 260->4x3, 350->4x4, 450->4x5, 540->4x6
-máy rộng 300dp: 120->4x2, 200->4x3, 280->4x4, 360->4x5, 440->4x6
-máy rộng 400dp: 190->4x2, 300->4x3, 400->4x4, 500->4x5, 600->4x6
-Samsung/Pixel ~360dp 360x170dp -> 4x2 (lệch hình 3%)
-Samsung/Pixel ~360dp 360x260dp -> 4x3 (lệch hình 0%)
-Samsung/Pixel ~360dp 360x350dp -> 4x4 (lệch hình 2%)
-Samsung/Pixel ~360dp 360x450dp -> 4x5 (lệch hình 2%)
-Samsung/Pixel ~360dp 360x540dp -> 4x6 (lệch hình 3%)
-Samsung/Pixel ~360dp: 5 cỡ đều đúng (máy cũ và Android 12+)
-máy nhỏ ~300dp 300x120dp -> 4x2 (lệch hình 22%)
-máy nhỏ ~300dp 300x200dp -> 4x3 (lệch hình 8%)
-máy nhỏ ~300dp 300x280dp -> 4x4 (lệch hình 6%)
-máy nhỏ ~300dp 300x360dp -> 4x5 (lệch hình 1%)
-máy nhỏ ~300dp 300x440dp -> 4x6 (lệch hình 0%)
-máy nhỏ ~300dp: 5 cỡ đều đúng (máy cũ và Android 12+)
-máy to ~400dp 400x190dp -> 4x2 (lệch hình 2%)
-máy to ~400dp 400x300dp -> 4x3 (lệch hình 4%)
-máy to ~400dp 400x400dp -> 4x4 (lệch hình 0%)
-máy to ~400dp 400x500dp -> 4x5 (lệch hình 2%)
-máy to ~400dp 400x600dp -> 4x6 (lệch hình 3%)
-máy to ~400dp: 5 cỡ đều đúng (máy cũ và Android 12+)
-Xiaomi/Oppo ô dẹt ~380dp 380x150dp -> 4x2 (lệch hình 23%)
-Xiaomi/Oppo ô dẹt ~380dp 380x235dp -> 4x3 (lệch hình 16%)
-Xiaomi/Oppo ô dẹt ~380dp 380x320dp -> 4x3 (lệch hình 16%)
-Xiaomi/Oppo ô dẹt ~380dp 380x405dp -> 4x4 (lệch hình 7%)
-Xiaomi/Oppo ô dẹt ~380dp 380x490dp -> 4x5 (lệch hình 5%)
-Xiaomi/Oppo ô dẹt ~380dp: 5 cỡ đều đúng (máy cũ và Android 12+)
+SAI: máy 300dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 300dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+SAI: máy 330dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 330dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+SAI: máy 360dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 360dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+SAI: máy 380dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 380dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+SAI: máy 400dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 400dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+SAI: máy 420dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+SAI: máy 420dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+Máy 1 màn hình: đúng 438/450 trường hợp
+Video vivo 4x2 (ô thật +0%): ra 4x2
+Video vivo 4x2 (ô thật +6%): ra 4x2
+Video vivo 4x2 (ô thật +12%): ra 4x2
+Video vivo 4x3 (ô thật +0%): ra 4x3
+Video vivo 4x3 (ô thật +6%): ra 4x3
+Video vivo 4x3 (ô thật +12%): ra 4x3
+Video vivo 4x4 (ô thật +0%): ra 4x4
+Video vivo 4x4 (ô thật +6%): ra 4x4
+Video vivo 4x4 (ô thật +12%): ra 4x4
+Video vivo 4x5 (ô thật +0%): ra 4x5
+Video vivo 4x5 (ô thật +6%): ra 4x5
+Video vivo 4x5 (ô thật +12%): ra 4x5
+Video vivo 4x6 (ô thật +0%): ra 4x6
+Video vivo 4x6 (ô thật +6%): ra 4x6
+Video vivo 4x6 (ô thật +12%): ra 4x6
