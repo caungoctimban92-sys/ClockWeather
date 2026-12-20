@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đồng Hồ Tết 4x2: ảnh nền vẽ sẵn (960 x 469) co vừa ô thật không méo; giờ:phút chạy bằng TextClock,
+     hộp giờ x=95 y=127 rộng 321 cao 122 (chân chữ ở đáy hộp trừ phần dưới chân chữ); nút làm mới x=802 y=90 cỡ 68.
+     File này sinh tự động theo toạ độ trong TetWidget.kt (HDR, FRAMES). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tetRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/tetBg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:adjustViewBounds="true" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/tetBg" android:layout_alignTop="@id/tetBg" android:layout_alignRight="@id/tetBg" android:layout_alignBottom="@id/tetBg" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="127" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="122" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="95" />
+            <TextClock android:id="@+id/tetTime" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="321"
+                android:gravity="start|bottom" android:includeFontPadding="false" android:fontFamily="sans-serif" android:textStyle="bold" android:maxLines="1"
+                android:textColor="#FCEEDA" android:format24Hour="HH:mm" android:format12Hour="HH:mm"
+                android:shadowColor="#96690A06" android:shadowDx="0.6" android:shadowDy="2.5" android:shadowRadius="4"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="300sp" android:autoSizeStepGranularity="1sp" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="544" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="220" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_alignLeft="@id/tetBg" android:layout_alignTop="@id/tetBg" android:layout_alignRight="@id/tetBg" android:layout_alignBottom="@id/tetBg" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="90" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="68" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="802" />
+            <FrameLayout android:id="@+id/tetRefresh" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="68" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="90" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="311" />
+    </LinearLayout>
+</RelativeLayout>
+</FrameLayout>

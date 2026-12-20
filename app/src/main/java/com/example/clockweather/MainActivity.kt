@@ -230,6 +230,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddArt).setOnClickListener { addWidgetShortcut(ArtWidget::class.java) }
         findViewById<Button>(R.id.btnAddCombo).setOnClickListener { addWidgetShortcut(ComboWidget::class.java) }
         findViewById<Button>(R.id.btnAddWxCal).setOnClickListener { addWidgetShortcut(WeatherCalWidget::class.java) }
+        findViewById<Button>(R.id.btnAddTet).setOnClickListener { addWidgetShortcut(TetWidget::class.java) }
         findViewById<Button>(R.id.btnAddMapVn).setOnClickListener { addWidgetShortcut(MapVnWidget::class.java) }
         findViewById<Button>(R.id.btnMapVnOpts).setOnClickListener { setWidgetFocus(if (widgetFocus == 5) 0 else 5) }
         findViewById<Button>(R.id.btnAddRong).setOnClickListener { addWidgetShortcut(RongWidget::class.java) }
@@ -313,6 +314,7 @@ class MainActivity : AppCompatActivity() {
         fitPreview(box, 340, 248, retry, { renderArtPreview(it) }) { ArtWidget.render(this) }
         renderComboPreview()
         renderWxCalPreview()
+        renderTetPreview()
         renderMapVnPreview()
         renderRongPreview()
         renderRobotPreview()
@@ -1213,6 +1215,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Xem trước Đồng Hồ Tết cỡ 4x4 (vẽ ở luồng phụ vì có hoa và bóng đổ). */
+    private fun renderTetPreview() {
+        val iv = findViewById<android.widget.ImageView>(R.id.tetPrev) ?: return
+        val app = applicationContext
+        kotlin.concurrent.thread {
+            val b = try { TetWidget.render(app, TetWidget.L44, TetWidget.data(app), withTime = true) } catch (e: Throwable) { null }
+            if (b != null) runOnUiThread { iv.setImageBitmap(b) }
+        }
+    }
+
     private fun renderWxCalPreview(retry: Int = 0) {
         try { fitPreview(findViewById(R.id.wxcalPrev), 340, 273, retry, { renderWxCalPreview(it) }) { WeatherCalWidget.render(this) } } catch (e: Throwable) { }
     }
@@ -1230,6 +1242,7 @@ class MainActivity : AppCompatActivity() {
         for (id in intArrayOf(R.id.hdrArt, R.id.secArt)) findViewById<View>(id).visibility = if (art) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrCombo, R.id.secCombo)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 3)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrWxCal, R.id.secWxCal)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 4)) View.VISIBLE else View.GONE
+        for (id in intArrayOf(R.id.hdrTet, R.id.secTet)) findViewById<View>(id).visibility = if (widgetSel == 0 && widgetFocus == 0) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrMapVn, R.id.secMapVn)) findViewById<View>(id).visibility = if (widgetSel == 0 && (widgetFocus == 0 || widgetFocus == 5)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrRong, R.id.secRong)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 6)) View.VISIBLE else View.GONE
         for (id in intArrayOf(R.id.hdrRobot, R.id.secRobot)) findViewById<View>(id).visibility = if (widgetSel == 6 && (widgetFocus == 0 || widgetFocus == 7)) View.VISIBLE else View.GONE
@@ -1335,6 +1348,7 @@ class MainActivity : AppCompatActivity() {
         SystemWidget::class.java -> "Hệ thống (2x2)"
         ComboWidget::class.java -> "Đồng hồ Lịch Tổng Hợp (4x4)"
         WeatherCalWidget::class.java -> "Đồng hồ Thời Tiết (4x3)"
+        TetWidget::class.java -> "Đồng Hồ Tết (4x4)"
         MapVnWidget::class.java -> "Đồng hồ Bản Đồ VN (4x4)"
         RongWidget::class.java -> "Đồng hồ Future Luxury (4x3)"
         RobotWidget::class.java -> "Đồng hồ Robot Future (4x3)"
@@ -1685,10 +1699,10 @@ class MainActivity : AppCompatActivity() {
 
         updateClockStyle()
         for (id in listOf(R.id.cardClock, R.id.cardTools, R.id.boxMonth, R.id.cardDay, R.id.cardTrend,
-            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secRobot, R.id.secPhoto, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
+            R.id.secCalendar, R.id.secPerms, R.id.secWidget, R.id.secQr, R.id.secArt, R.id.secCombo, R.id.secTet, R.id.secWxCal, R.id.secMapVn, R.id.secRong, R.id.secRobot, R.id.secPhoto, R.id.secMonthW, R.id.secBattery, R.id.secCountdown, R.id.secSystem)) {
             Themes.applyGlass(findViewById<View>(id))
         }
-        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnAddRobot, R.id.btnRobotOpts, R.id.btnPhotoOpts, R.id.btnAddPhotoS, R.id.btnAddPhotoW, R.id.btnAddPhotoB, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
+        for (id in listOf(R.id.btnRefresh2, R.id.barCal, R.id.btnToday, R.id.btnAddEvent, R.id.btnCalSettings, R.id.btnWidgetOpts, R.id.btnQrOpts, R.id.btnArtOpts, R.id.btnAddArt, R.id.btnAddMonth, R.id.btnAddMonthGrid, R.id.btnAddDayCard, R.id.btnAddBattery, R.id.btnBatPerm, R.id.btnAddCombo, R.id.btnAddWxCal, R.id.btnAddTet, R.id.btnWxCalOpts, R.id.btnAddMapVn, R.id.btnMapVnOpts, R.id.btnAddRong, R.id.btnRongOpts, R.id.btnAddRobot, R.id.btnRobotOpts, R.id.btnPhotoOpts, R.id.btnAddPhotoS, R.id.btnAddPhotoW, R.id.btnAddPhotoB, R.id.btnComboOpts, R.id.btnCdOpts, R.id.btnCdAdd, R.id.btnAddCd, R.id.btnAddCdList, R.id.btnAddSystem, R.id.btnHowAdd, R.id.btnAddWidget, R.id.tabMain)) {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
@@ -1707,7 +1721,7 @@ class MainActivity : AppCompatActivity() {
             val w = WeatherRepo.fetch(this)
             val err = WeatherRepo.lastError(this)
             runOnUiThread {
-                renderWeather(); renderTab()
+                renderWeather(); renderTab(); renderTetPreview()
                 if (showResult) {
                     if (err == null && w != null) toast("Đã cập nhật thời tiết")
                     else toast("Không tải được thời tiết. Kiểm tra mạng.\n" + (err ?: ""))

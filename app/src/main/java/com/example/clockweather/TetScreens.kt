@@ -129,7 +129,7 @@ object TetScreens {
                 v.clipToOutline = true
             }
         }
-        val heads = intArrayOf(R.id.hdrClock, R.id.hdrQr, R.id.hdrArt, R.id.hdrCombo, R.id.hdrWxCal, R.id.hdrMapVn, R.id.hdrRong, R.id.hdrRobot, R.id.hdrPhoto, R.id.hdrMonthW, R.id.hdrBattery)
+        val heads = intArrayOf(R.id.hdrClock, R.id.hdrQr, R.id.hdrArt, R.id.hdrCombo, R.id.hdrTet, R.id.hdrWxCal, R.id.hdrMapVn, R.id.hdrRong, R.id.hdrRobot, R.id.hdrPhoto, R.id.hdrMonthW, R.id.hdrBattery)
         for (id in heads) f<TextView>(id)?.let { Tet.bigHeader(it) }
         f<View>(R.id.hdrClock)?.let { Tet.deco(it, R.drawable.tet_de_ngo_nho, 40f, 1f, 0.45f, 26f, 0f) }
         f<View>(R.id.hdrArt)?.let { Tet.deco(it, R.drawable.tet_dao_nho, 32f, 1f, 0.5f, 22f, 0f) }

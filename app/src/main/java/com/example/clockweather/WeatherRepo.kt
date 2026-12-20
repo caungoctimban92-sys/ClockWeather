@@ -330,15 +330,27 @@ object WeatherRepo {
         } catch (e: Exception) { }
     }
 
+    /** Chỉ số chất lượng không khí (US AQI) hiện tại từ Open-Meteo, cho widget Đồng Hồ Tết. Lỗi mạng thì giữ số cũ. */
+    private fun fetchAqi(c: Context, ct: City) {
+        try {
+            val j = JSONObject(get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${ct.lat}&longitude=${ct.lon}&current=us_aqi&timezone=auto"))
+            val v = j.getJSONObject("current").optDouble("us_aqi", Double.NaN)
+            if (!v.isNaN()) Prefs.sp(c).edit().putInt("w_aqi", v.roundToInt()).putString("w_aqi_key", key(c)).apply()
+        } catch (e: Exception) { }
+    }
+
+    /** AQI đã lưu cho đúng vị trí đang dùng; null nếu chưa có. */
+    fun aqi(c: Context): Int? = if (Prefs.sp(c).contains("w_aqi") && Prefs.s(c, "w_aqi_key", "") == key(c)) Prefs.i(c, "w_aqi", 0) else null
+
     /** Gọi trong thread nền. Thử Open-Meteo 2 lần, rồi MET Norway. Lỗi -> trả về dữ liệu cache. */
     fun fetch(c: Context): Weather? {
         val ct = city(c)
         var err = ""
         for (attempt in 1..2) {
-            try { fetchOpenMeteo(c, ct); return cached(c) }
+            try { fetchOpenMeteo(c, ct); fetchAqi(c, ct); return cached(c) }
             catch (e: Exception) { err = e.javaClass.simpleName + ": " + (e.message ?: "").take(60) }
         }
-        try { fetchMet(c, ct); return cached(c) }
+        try { fetchMet(c, ct); fetchAqi(c, ct); return cached(c) }
         catch (e: Exception) { err += " | " + e.javaClass.simpleName + ": " + (e.message ?: "").take(60) }
         Prefs.sp(c).edit().putString("w_err", err).apply()
         return cached(c)
