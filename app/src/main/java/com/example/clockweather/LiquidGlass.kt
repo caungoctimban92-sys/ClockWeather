@@ -155,14 +155,21 @@ half4 main(float2 p) {
 
 /** Kiểu kính đang dùng: false = Liquid Glass 3D (mặc định, giao diện cũ), true = Liquid Glass WebGL. */
 object GlassStyle {
-    /** 0 = Liquid Glass 3D (mặc định), 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab, 3 = Liquid Glass Clear (trong suốt 100%). */
-    @Volatile var mode = 0
+    /** 0 = Liquid Glass 3D, 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab, 3 = Liquid Glass Clear (trong suốt 100%), 4 = Tết 2027 (mặc định). */
+    const val TET = 4
+    @Volatile var mode = 4
     /** true với mọi kiểu "kính trong" (WebGL và Slab). */
-    val webgl: Boolean get() = mode >= 1
+    val webgl: Boolean get() = mode in 1..3
     /** Kính trong suốt 100%: không đổ bóng (bóng sẽ lộ qua kính). */
     val clear: Boolean get() = mode == 3
-    fun load(c: Context) { mode = Prefs.i(c, "glass_style", 0).coerceIn(0, 3) }
-    fun save(c: Context, m: Int) { mode = m.coerceIn(0, 3); Prefs.sp(c).edit().putInt("glass_style", mode).apply() }
+    fun load(c: Context) {
+        // bản có giao diện Tết 2027: lần đầu mở sau khi cập nhật thì chuyển sang giao diện Tết (giao diện mặc định), sau đó theo lựa chọn của người dùng
+        if (!Prefs.b(c, "tet2027_macdinh", false)) {
+            Prefs.sp(c).edit().putInt("glass_style", TET).putBoolean("tet2027_macdinh", true).apply()
+        }
+        mode = Prefs.i(c, "glass_style", TET).coerceIn(0, TET)
+    }
+    fun save(c: Context, m: Int) { mode = m.coerceIn(0, TET); Prefs.sp(c).edit().putInt("glass_style", mode).apply() }
 }
 
 /** Kính "Liquid Glass Slab": tấm kính trong, góc squircle, viền sáng mảnh trên-dưới, hai cạnh bên đen cho nổi khối. Vẽ tay, không cần shader. */
@@ -322,10 +329,30 @@ class LiquidGlassDrawable(private val density: Float, private val radiusDp: Floa
     private fun lin(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray? = null) =
         LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
 
+    /** Giao diện Tết: -1 = tự chọn theo màu phủ (phủ đậm = nút đang chọn màu đỏ), hoặc một kiểu Tet.SURF_*. */
+    var tetOverride = -1
+    private val tetP = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tetS = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val tetR = RectF()
+
+    /** Kiểu nền Tết của thẻ này (null khi không ở giao diện Tết). */
+    fun tetKind(): Int? {
+        if (GlassStyle.mode != GlassStyle.TET) return null
+        if (tetOverride >= 0) return tetOverride
+        val a = tint ushr 24
+        if (tint == 0 || a < 0x60) return Tet.SURF_CREAM
+        val lum = (0.299 * ((tint shr 16) and 255) + 0.587 * ((tint shr 8) and 255) + 0.114 * (tint and 255)) / 255.0
+        return if (lum > 0.25) Tet.SURF_RED else Tet.SURF_CREAM
+    }
+
     override fun draw(c: Canvas) {
         val b = bounds
         if (b.width() < 4 || b.height() < 4) return
         val d = density
+        if (GlassStyle.mode == GlassStyle.TET) {
+            TetPainter.draw(c, b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), d, radiusDp, tetKind() ?: Tet.SURF_CREAM, tetP, tetS, tetR)
+            return
+        }
         val w = b.width().toFloat(); val h = b.height().toFloat()
         val r = minOf(radiusDp * d, minOf(w, h) / 2f)
         rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())

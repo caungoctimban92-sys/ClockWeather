@@ -265,7 +265,11 @@ class ClockTools(private val act: MainActivity) {
         act.findViewById<View>(R.id.llToolsSeg).visibility = View.GONE
         val body = act.findViewById<LinearLayout>(R.id.llToolsBody)
         body.removeAllViews()
-        body.addView(tv("Mã QR nhận tiền", 16f, Color.WHITE, true).apply { setPadding(dp(4), dp(0), 0, dp(0)) })
+        body.addView(tv("Mã QR nhận tiền", 16f, Color.WHITE, true).apply {
+            setPadding(dp(4), dp(0), 0, dp(0))
+            // giao diện Tết: tiêu đề to, ở giữa (theo ảnh mẫu)
+            if (Tet.on) { textSize = 24f; setTextColor(Tet.BROWN); gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(6)); layoutParams = LinearLayout.LayoutParams(-1, -2) }
+        })
         if (!hasQr()) empty(body) else filled(body)
     }
 
@@ -274,7 +278,7 @@ class ClockTools(private val act: MainActivity) {
         body.addView(LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(dp(210), dp(170)).apply { gravity = Gravity.CENTER_HORIZONTAL }
-            background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(0x14FFFFFF); setStroke(dp(2), 0x88FFFFFF.toInt(), dp(8).toFloat(), dp(6).toFloat()) }
+            background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(if (Tet.on) 0x22E8C9A0 else 0x14FFFFFF); setStroke(dp(2), if (Tet.on) 0xAAC8955A.toInt() else 0x88FFFFFF.toInt(), dp(8).toFloat(), dp(6).toFloat()) }
             addView(tv("▦", 46f, 0xCCFFFFFF.toInt()).apply { gravity = Gravity.CENTER })
             addView(tv("Chưa có ảnh QR", 13f, 0xCCFFFFFF.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
         })

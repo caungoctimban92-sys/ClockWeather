@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tet_watch" type="id" />
+    <item name="tet_keep" type="id" />
+    <item name="tet_deco" type="id" />
+</resources>
