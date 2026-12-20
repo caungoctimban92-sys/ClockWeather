@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kieu: ['', '3']
+        kieu: ['']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,7 +26,10 @@ jobs:
       - name: Chup man hinh
         env:
           KIEU_KINH: ${{ matrix.kieu }}
-        run: gradle :app:testDebugUnitTest --tests '*ChupManHinhTest*' --stacktrace || true
+        run: |
+          mkdir -p app/build/shots
+          gradle :app:testDebugUnitTest --tests '*ChupManHinhTest*' > app/build/shots/gradle.log 2>&1 || true
+          tail -60 app/build/shots/gradle.log
       - name: Day anh len nhanh xem-truoc-anh
         if: always()
         run: |

@@ -34,7 +34,7 @@ class ChupManHinhTest {
 
     private fun run(prefix: String, style: Int?) {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication()
-        if (style != null) Prefs.sp(ctx).edit().putInt("glass_style", style).commit()
+        if (style != null) Prefs.sp(ctx).edit().putInt("glass_style", style).putBoolean("tet2027_macdinh", true).commit()
         val ctl = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle(1500); Thread.sleep(2500); idle(1500)
         val a = ctl.get()
