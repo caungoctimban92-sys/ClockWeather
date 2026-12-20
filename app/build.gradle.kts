@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.clockweather"
         minSdk = 24
         targetSdk = 34
-        versionCode = 130
-        versionName = "2.29"
+        versionCode = 128
+        versionName = "2.27"
         // chỉ giữ chuỗi tiếng Việt + tiếng Anh của thư viện (bỏ ~80 ngôn ngữ không dùng)
         resourceConfigurations += listOf("vi", "en")
     }
