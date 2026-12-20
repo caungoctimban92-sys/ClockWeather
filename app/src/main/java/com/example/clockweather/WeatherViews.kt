@@ -18,12 +18,17 @@ class TrendView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99FFFFFF.toInt(); textSize = 10.5f * d; textAlign = Paint.Align.CENTER }
     private val fade = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
     private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x6629B6F6 }
+    private val axis = Paint(Paint.ANTI_ALIAS_FLAG)
 
     fun setData(t: List<Float>, p: List<Int>, l: List<String>) { temps = t; pops = p; labels = l; invalidate() }
 
     override fun onDraw(c: Canvas) {
         val n = temps.size
         if (n < 2) return
+        val tet = Tet.on
+        dot.color = if (tet) 0xFFFFF3D6.toInt() else Color.WHITE
+        txt.color = if (tet) Tet.BROWN2 else Color.WHITE
+        small.color = if (tet) Tet.BROWN2 else 0x99FFFFFF.toInt()
         val w = width.toFloat(); val h = height.toFloat()
         val padX = 20f * d; val top = 24f * d; val bottom = 36f * d
         val plotH = h - top - bottom - 6f * d
@@ -47,19 +52,30 @@ class TrendView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = n
             path.cubicTo(c1x, c1y, c2x, c2y, x(i + 1), y(i + 1))
         }
         val area = Path(path); area.lineTo(x(n - 1), h - bottom); area.lineTo(x(0), h - bottom); area.close()
-        fill.shader = LinearGradient(0f, top, 0f, h - bottom, 0x4D81D4FA, 0x00000000, Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(0f, top, 0f, h - bottom, if (tet) 0x66F2B783 else 0x4D81D4FA, 0x00000000, Shader.TileMode.CLAMP)
         val lyr = c.saveLayer(0f, 0f, w, h, null)
         c.drawPath(area, fill)
         fade.shader = LinearGradient(x(0), 0f, x(n - 1), 0f, intArrayOf(0x00000000, 0xFF000000.toInt(), 0xFF000000.toInt(), 0x00000000), floatArrayOf(0f, .1f, .9f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, fade)
         c.restoreToCount(lyr)
-        line.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(0xFFB3E5FC.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFE082.toInt()), null, Shader.TileMode.CLAMP)
-        c.drawPath(path, line)
+        if (tet) {
+            // đường cong kem viền nâu nhạt + trục kẻ (theo ảnh mẫu)
+            axis.color = 0x66B07A50; axis.strokeWidth = 1.2f * d
+            c.drawLine(padX - 6f * d, top - 6f * d, padX - 6f * d, h - bottom, axis); c.drawLine(padX - 6f * d, h - bottom, w - padX + 6f * d, h - bottom, axis)
+            line.shader = null; line.color = 0xFFE3C29A.toInt(); line.strokeWidth = 6f * d; c.drawPath(path, line)
+            line.color = 0xFFFDF3E1.toInt(); line.strokeWidth = 3f * d; c.drawPath(path, line)
+            line.strokeWidth = 2.5f * d
+        } else {
+            line.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(0xFFB3E5FC.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFE082.toInt()), null, Shader.TileMode.CLAMP)
+            c.drawPath(path, line)
+        }
 
         // điểm cao nhất / thấp nhất
         val iMax = temps.indexOf(mx); val iMin = temps.indexOf(mn)
-        c.drawCircle(x(iMax), y(iMax), 3.5f * d, dot); c.drawText("${Math.round(mx)}°", x(iMax), y(iMax) - 8f * d, txt)
-        if (iMin != iMax) { c.drawCircle(x(iMin), y(iMin), 3.5f * d, dot); c.drawText("${Math.round(mn)}°", x(iMin), y(iMin) + 18f * d, txt) }
+        val dr = if (tet) 5.5f * d else 3.5f * d
+        if (tet) { axis.color = 0xFFDDB98C.toInt(); c.drawCircle(x(iMax), y(iMax), dr + 1.5f * d, axis); if (iMin != iMax) c.drawCircle(x(iMin), y(iMin), dr + 1.5f * d, axis) }
+        c.drawCircle(x(iMax), y(iMax), dr, dot); c.drawText("${Math.round(mx)}°", x(iMax), y(iMax) - 8f * d - (dr - 3.5f * d), txt)
+        if (iMin != iMax) { c.drawCircle(x(iMin), y(iMin), dr, dot); c.drawText("${Math.round(mn)}°", x(iMin), y(iMin) + 18f * d + (dr - 3.5f * d), txt) }
         // mốc giờ
         for (k in 0..3) {
             val i = (n - 1) * k / 3
@@ -79,10 +95,14 @@ class RangeBarView(ctx: Context, private val a: Float, private val b: Float, pri
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = 6f * d; val cy = height / 2f; val r = h / 2
+        if (Tet.on) { track.color = 0x33A0522D; dot.color = 0xFFF2B640.toInt() }
         c.drawRoundRect(0f, cy - r, w, cy + r, r, r, track)
         val x0 = w * a.coerceIn(0f, 1f); val x1 = maxOf(x0 + h, w * b.coerceIn(0f, 1f))
         seg.shader = LinearGradient(x0, 0f, x1, 0f, 0xFF4FC3F7.toInt(), 0xFFFFB74D.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(x0, cy - r, x1, cy + r, r, r, seg)
-        if (now != null) c.drawCircle(w * now.coerceIn(0f, 1f), cy, r + 1.5f * d, dot)
+        if (now != null) {
+            if (Tet.on) { track.color = Color.WHITE; c.drawCircle(w * now.coerceIn(0f, 1f), cy, r + 3.5f * d, track); track.color = 0x33A0522D }
+            c.drawCircle(w * now.coerceIn(0f, 1f), cy, r + 1.5f * d, dot)
+        }
     }
 }

@@ -289,6 +289,8 @@ class MainActivity : AppCompatActivity() {
         fetchWeather(false)
         handleIntent(intent)
         findViewById<View>(R.id.tabMain).post { boldSelectedTab() }
+        // vừa đổi giao diện (dựng lại màn hình): mở lại đúng tab Cài đặt
+        Prefs.i(this, "open_tab", -1).let { t -> if (t >= 0) { Prefs.sp(this).edit().remove("open_tab").apply(); findViewById<TabLayout>(R.id.tabMain).let { tl -> tl.post { tl.getTabAt(t)?.select() } } } }
         Reminders.scheduleNext(this)
         updatePane.init()
         updatePane.autoCheck()
@@ -1285,6 +1287,7 @@ class MainActivity : AppCompatActivity() {
         fun show() {
             applyWidgetVisibility()
             row.removeAllViews()
+            if (Tet.on) Tet.clearDeco(row)
             // lưới nút: 4 nút một hàng, nút mới tự xuống hàng dưới (mỗi nút luôn rộng 1/4)
             var line: LinearLayout? = null
             names.forEachIndexed { i, n ->
@@ -1303,8 +1306,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 Themes.applyGlass(tv, true)
                 val bg = tv.background
-                if (i == widgetSel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv }
+                if (i == widgetSel) tv.background = LiquidGlassDrawable(d, 40f, 0x662E93AA, -1, 1f).also { it.hostView = tv; if (Tet.on) it.tetOverride = Tet.SURF_YELLOW }
+                if (Tet.on) tv.setTextColor(if (i == widgetSel) Tet.RED_TXT else Tet.BROWN)
                 line!!.addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i % 4 != 3) marginEnd = (8 * d).toInt() })
+                if (Tet.on && i == widgetSel) Tet.deco(tv, R.drawable.tet_no, 30f, 0.08f, 0.1f, key = "chip")
             }
             // hàng cuối chưa đủ 4 nút: thêm ô trống để các nút giữ đúng cỡ
             val rest = (4 - names.size % 4) % 4
@@ -1670,7 +1675,7 @@ class MainActivity : AppCompatActivity() {
         if (appliedKey == "grad") return
         appliedKey = "grad"
         val bg = findViewById<ImageView>(R.id.appBg)
-        bg.setImageResource(R.drawable.bg_theme2)
+        bg.setImageResource(if (Tet.on) R.drawable.tet_nen_ca_ro else R.drawable.bg_theme2)
         findViewById<View>(R.id.scrim).setBackgroundColor(Color.TRANSPARENT)   // bỏ lớp tối cho nền sáng hơn
         bg.addOnLayoutChangeListener { _, l, t2, r, b, ol, ot, orr, ob ->
             if (GlassBackdrop.bmp == null || r - l != orr - ol || b - t2 != ob - ot) { GlassBackdrop.build(bg, 25); GlassBackdrop.invalidateAll(true) }
@@ -1687,7 +1692,9 @@ class MainActivity : AppCompatActivity() {
             Themes.applyGlass(findViewById<View>(id), true)
         }
         val acc = Themes.accent(this)
-        findViewById<TabLayout>(R.id.tabMain).apply {
+        if (Tet.on) {
+            TetScreens.apply(this)
+        } else findViewById<TabLayout>(R.id.tabMain).apply {
             setTabTextColors(Color.parseColor("#CCFFFFFF"), Color.WHITE)
             setSelectedTabIndicator(LiquidGlassDrawable(resources.displayMetrics.density, 40f, 0x662E93AA, -1, 1f).also { it.hostView = this })
         }

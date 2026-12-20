@@ -75,6 +75,13 @@ class PermPane(private val act: MainActivity) {
             text = (if (ok) "✅ " else "⚠️ ") + (if (ok) okTxt else noTxt)
             textSize = 13f; setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(if (ok) 0xFF69F0AE.toInt() else 0xFFFFD54F.toInt()); setPadding(px(8), 0, 0, 0)
+            if (Tet.on) {
+                // giao diện Tết: trạng thái là nút kem chữ nâu (pin đã tắt giới hạn: nút vàng), theo ảnh mẫu
+                background = TetDrawable(act.resources.displayMetrics.density, 18f, if (ok && okTxt.contains("giới hạn")) Tet.SURF_YELLOW else Tet.SURF_CREAM)
+                setTextColor(if (ok) Tet.BROWN else Tet.RED_TXT); textSize = 14.5f
+                setPadding(px(14), px(8), px(14), px(10))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(8) }
+            }
         })
         box.addView(head)
         if (!ok) button(box, btnTxt, onClick)

@@ -185,16 +185,26 @@ class CalPane(private val a: MainActivity) {
                 hol.isNotEmpty() -> GOLD
                 else -> Color.WHITE
             }
-            val lunarTxt = if (!showL) "" else if (l.day == 1) "${l.day}/${l.month}" else "${l.day}"
+            var lunarTxt = if (!showL) "" else if (l.day == 1) "${l.day}/${l.month}" else "${l.day}"
+            // giao diện Tết: ô Tết đỏ, ô Giao thừa / Rằm vàng, ghi "Mùng 1 Tết", "29 Tết", "Rằm 15" (theo ảnh mẫu)
+            val tet = Tet.on
+            val tetDay = tet && !l.leap && l.month == 1 && l.day in 1..3
+            val eve = tet && run {
+                val nx = Calendar.getInstance().apply { clear(); set(vy, vm, d, 12, 0); add(Calendar.DAY_OF_MONTH, 1) }
+                val ln = LunarCalendar.convert(nx.get(Calendar.DAY_OF_MONTH), nx.get(Calendar.MONTH) + 1, nx.get(Calendar.YEAR))
+                ln.month == 1 && ln.day == 1 && !ln.leap
+            }
+            val full = tet && l.day == 15
+            if (tet && showL) lunarTxt = when { tetDay -> "Mùng ${l.day} Tết"; eve -> "${l.day} Tết"; full -> "Rằm 15"; else -> lunarTxt }
 
             val sb = SpannableStringBuilder()
             sb.append("$d")
-            sb.setSpan(ForegroundColorSpan(numColor), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (!Tet.on) sb.setSpan(ForegroundColorSpan(numColor), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.append("\n")
             val s1 = sb.length
             sb.append(if (lunarTxt.isEmpty()) " " else lunarTxt)
-            sb.setSpan(RelativeSizeSpan(0.6f), s1, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(Color.parseColor("#D9FFFFFF")), s1, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(RelativeSizeSpan(if (lunarTxt.length > 6) 0.5f else 0.6f), s1, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (!Tet.on) sb.setSpan(ForegroundColorSpan(Color.parseColor("#D9FFFFFF")), s1, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.append("\n")
             val s2 = sb.length
             sb.append("●")
@@ -203,11 +213,32 @@ class CalPane(private val a: MainActivity) {
 
             val isSel = (vy == sy && vm == sm && d == sd)
             val isToday = (vy == today.get(Calendar.YEAR) && vm == today.get(Calendar.MONTH) && d == today.get(Calendar.DAY_OF_MONTH))
+            val tetKind = when {
+                !tet -> -1
+                isSel || tetDay -> Tet.SURF_RED
+                eve || full -> Tet.SURF_YELLOW
+                else -> -1
+            }
+            if (tet) {
+                // chữ trên ô: trắng trên ô đỏ, đỏ trên ô Giao thừa, nâu ở các ô khác (Chủ nhật cũng nâu như ảnh mẫu)
+                val nc = when {
+                    tetKind == Tet.SURF_RED -> Color.WHITE
+                    eve -> Tet.RED_TXT
+                    hol.any { Holidays.isOff(it) } -> Tet.RED_TXT
+                    hol.isNotEmpty() -> Tet.GOLD_TXT
+                    else -> Tet.BROWN
+                }
+                sb.setSpan(ForegroundColorSpan(nc), 0, "$d".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(if (tetKind == Tet.SURF_RED) 0xFFFFE9D0.toInt() else if (eve) Tet.RED_TXT else Tet.BROWN2), s1, s1 + (if (lunarTxt.isEmpty()) 1 else lunarTxt.length), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             val cell = TextView(a).apply {
                 text = sb; gravity = Gravity.CENTER; textSize = 18f; typeface = medium
                 setLineSpacing(0f, 0.95f)
                 setPadding(0, dp(4), 0, dp(2))
-                if (GlassStyle.webgl && (isSel || isToday)) {
+                if (tet) {
+                    if (tetKind >= 0) background = TetDrawable(a.resources.displayMetrics.density, 14f, tetKind)
+                    else if (isToday) background = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(Color.TRANSPARENT); setStroke(dp(1), 0xAAB07A50.toInt()) }
+                } else if (GlassStyle.webgl && (isSel || isToday)) {
                     background = if (isSel) LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x885A7CFF.toInt(), -1, 1f) else LiquidGlassDrawable(a.resources.displayMetrics.density, 14f, 0x08FFFFFF, -1, 0f)
                 } else if (isSel) background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat(); setColor(Color.parseColor("#885A7CFF")); setStroke(dp(1), Color.parseColor("#F3D98B"))
@@ -215,7 +246,7 @@ class CalPane(private val a: MainActivity) {
                     cornerRadius = dp(14).toFloat(); setColor(Color.TRANSPARENT); setStroke(dp(1), Color.parseColor("#88FFFFFF"))
                 }
                 layoutParams = GridLayout.LayoutParams(GridLayout.spec(1 + idx / 7), GridLayout.spec(idx % 7, 1f)).apply {
-                    width = 0; setMargins(dp(1), dp(1), dp(1), dp(1))
+                    width = 0; if (tet) setMargins(dp(2), dp(2), dp(2), dp(2)) else setMargins(dp(1), dp(1), dp(1), dp(1))
                 }
                 setOnClickListener { sy = vy; sm = vm; sd = d; buildGrid(); buildCard() }
             }

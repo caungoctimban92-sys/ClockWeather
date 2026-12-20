@@ -84,7 +84,7 @@ object ThemedGlass {
                 o.setRoundRect(0, 0, view.width, view.height, minOf(radiusDp * d, minOf(view.width, view.height) / 2f)); o.alpha = if (GlassStyle.clear) 0f else 0.5f
             }
         }
-        v.elevation = elevationDp * d
+        v.elevation = if (Tet.on) 0f else elevationDp * d
     }
 
     /** Hộp thoại nổi: cửa sổ trong suốt, thân hộp thoại là kính theo kiểu đang chọn (phủ tối nhẹ để chữ rõ). */
@@ -92,7 +92,7 @@ object ThemedGlass {
         // kiểu Clear không có lớp kính mờ phía sau → phủ gần kín để không nhìn xuyên thấy nội dung bên dưới
         apply(card, 28f, if (GlassStyle.clear) 0xF0182448.toInt() else 0x8C0E1530.toInt(), 12f)
         dlg.window?.decorView?.viewTreeObserver?.addOnScrollChangedListener { GlassBackdrop.invalidateAll() }
-        dlg.setOnShowListener { card.invalidate(); GlassBackdrop.invalidateAll() }
+        dlg.setOnShowListener { card.invalidate(); GlassBackdrop.invalidateAll(); if (Tet.on) dlg.window?.decorView?.let { Tet.watch(it) } }
     }
 }
 
