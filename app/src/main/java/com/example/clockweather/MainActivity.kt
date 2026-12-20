@@ -1218,6 +1218,10 @@ class MainActivity : AppCompatActivity() {
     /** Xem trước Đồng Hồ Tết cỡ 4x4 (vẽ ở luồng phụ vì có hoa và bóng đổ). */
     private fun renderTetPreview() {
         val iv = findViewById<android.widget.ImageView>(R.id.tetPrev) ?: return
+        findViewById<TextView>(R.id.tvTetSizes)?.let { tv ->
+            val t = Prefs.s(this, "tet_sizes", "")
+            tv.text = "Cỡ ô máy báo: $t"; tv.visibility = if (t.isEmpty()) View.GONE else View.VISIBLE
+        }
         val app = applicationContext
         kotlin.concurrent.thread {
             val b = try { TetWidget.render(app, TetWidget.L44, TetWidget.data(app), withTime = true) } catch (e: Throwable) { null }

@@ -45,7 +45,10 @@ class TetWidget : AppWidgetProvider() {
 
     override fun onEnabled(ctx: Context) { kick(ctx) }
 
-    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) = push(ctx, mgr, id)
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle) {
+        // dùng đúng bộ kích thước mới launcher vừa gửi (đọc lại từ hệ thống có máy còn trả số cũ)
+        try { mgr.updateAppWidget(id, viewsFor(ctx, o, data(ctx))) } catch (e: Throwable) { }
+    }
 
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
@@ -70,6 +73,7 @@ class TetWidget : AppWidgetProvider() {
 
     companion object {
         // ---------------- bố cục: khung (toạ độ ảnh mẫu) và tỷ lệ ----------------
+        val NAMES = arrayOf("4x2", "4x3", "4x4", "4x5", "4x6")
         const val L42 = 0; const val L43 = 1; const val L44 = 2; const val L45 = 3; const val L46 = 4
         private val FRAMES = arrayOf(
             floatArrayOf(45f, 150f, 598f, 385f), floatArrayOf(40f, 144f, 600f, 528f), floatArrayOf(50f, 143f, 588f, 676f),
@@ -79,17 +83,46 @@ class TetWidget : AppWidgetProvider() {
         private const val M = 34f
         private const val OUT_W = 960
 
-        /** Tỷ lệ cao/rộng của khung đỏ ở từng cỡ (như ảnh mẫu). */
-        private fun frameAspect(l: Int): Float { val f = FRAMES[l]; return (f[3] - f[1]) / (f[2] - f[0]) }
+        /** Tỷ lệ cao/rộng của cả ảnh widget (khung đỏ + lề cho hoa tràn ra) ở từng cỡ. */
+        fun imageAspect(l: Int): Float { val f = FRAMES[l]; return ((f[3] - f[1]) * FW / (f[2] - f[0]) + 2 * M) / (FW + 2 * M) }
 
-        /** Chọn bố cục gần nhất với tỷ lệ ô thật (rộng × cao theo dp, máy dọc). */
-        fun layoutFor(wDp: Int, hDp: Int): Int {
-            if (wDp <= 0 || hDp <= 0) return L44
-            val r = hDp.toFloat() / wDp
+        /** Chọn bố cục có tỷ lệ ảnh gần nhất với tỷ lệ ô thật (rộng × cao, dp). */
+        fun layoutFor(wDp: Float, hDp: Float): Int {
+            if (wDp <= 0f || hDp <= 0f) return L44
+            val r = hDp / wDp
             var best = L44; var bd = Float.MAX_VALUE
-            for (l in 0..4) { val d = abs(ln(frameAspect(l) / r)); if (d < bd) { bd = d; best = l } }
+            for (l in 0..4) { val d = abs(ln(imageAspect(l) / r)); if (d < bd) { bd = d; best = l } }
             return best
         }
+        fun layoutFor(wDp: Int, hDp: Int): Int = layoutFor(wDp.toFloat(), hDp.toFloat())
+
+        /**
+         * Các kích thước ô (dp) launcher báo về cho widget này. Android 12+: danh sách kích thước thật trên từng màn hình
+         * (máy gập có 2: màn ngoài và màn trong). Nếu không có danh sách thì dùng 2 cách hiểu dọc / ngang của MIN/MAX.
+         * Lỗi bản 2.26: lấy MIN_WIDTH × MAX_HEIGHT trộn kích thước của 2 màn hình máy gập (rộng màn ngoài, cao màn trong)
+         * nên tỷ lệ bị cao hơn thật, widget luôn hiện bố cục to hơn một nấc và bị thu nhỏ, hở hai bên.
+         */
+        fun sizes(o: Bundle?): List<Pair<Float, Float>> {
+            val out = ArrayList<Pair<Float, Float>>()
+            if (o == null) return out
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                try {
+                    @Suppress("DEPRECATION")
+                    val l = o.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                    if (l != null) for (z in l) if (z.width > 0f && z.height > 0f) out.add(z.width to z.height)
+                } catch (e: Throwable) { }
+            }
+            if (out.isEmpty()) {
+                val minW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); val maxW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+                val minH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0); val maxH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+                if (minW > 0 && maxH > 0) out.add(minW.toFloat() to maxH.toFloat())      // máy để dọc
+                if (maxW > 0 && minH > 0) out.add(maxW.toFloat() to minH.toFloat())      // máy để ngang
+            }
+            return out.distinct()
+        }
+
+        /** Máy cũ (dưới Android 12) chỉ nhận 1 bố cục: lấy kích thước ô đầu tiên (dọc). */
+        fun layoutForOptions(o: Bundle?): Int = sizes(o).firstOrNull()?.let { layoutFor(it.first, it.second) } ?: L44
 
         fun ids(ctx: Context): IntArray = try {
             AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, TetWidget::class.java))
@@ -97,22 +130,43 @@ class TetWidget : AppWidgetProvider() {
 
         fun updateAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
-            for (id in ids(ctx)) push(ctx, mgr, id)
+            val ids = ids(ctx)
+            if (ids.isEmpty()) return
+            val d = data(ctx)
+            for (id in ids) push(ctx, mgr, id, d)
         }
 
-        private fun push(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        private fun push(ctx: Context, mgr: AppWidgetManager, id: Int, d: Data? = null) {
+            try { mgr.updateAppWidget(id, viewsFor(ctx, mgr.getAppWidgetOptions(id), d ?: data(ctx))) } catch (e: Throwable) { }
+        }
+
+        /**
+         * Android 12+: gửi kèm bố cục cho từng kích thước ô launcher báo về; chính launcher chọn bản khớp với ô thật
+         * của màn hình đang hiện (máy gập: màn ngoài, màn trong). Máy cũ: một bố cục.
+         */
+        fun viewsFor(ctx: Context, o: Bundle?, d: Data): RemoteViews {
+            val ss = sizes(o)
+            // ghi lại kích thước máy báo để hiện trong app (giúp dò lỗi trên từng máy)
             try {
-                val o = mgr.getAppWidgetOptions(id)
-                val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                // dọc màn hình: rộng = MIN_WIDTH, cao = MAX_HEIGHT
-                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).let { if (it > 0) it else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) }
-                mgr.updateAppWidget(id, views(ctx, layoutFor(w, h)))
+                val txt = ss.joinToString("  ·  ") { (w, h) -> "${w.roundToInt()}×${h.roundToInt()} dp → ${NAMES[layoutFor(w, h)]}" }
+                if (txt.isNotEmpty()) Prefs.sp(ctx).edit().putString("tet_sizes", txt).apply()
             } catch (e: Throwable) { }
+            if (android.os.Build.VERSION.SDK_INT >= 31 && ss.isNotEmpty()) {
+                val byLayout = HashMap<Int, RemoteViews>()
+                val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
+                for ((w, h) in ss.take(16)) {
+                    val l = layoutFor(w, h)
+                    map[android.util.SizeF(w, h)] = byLayout.getOrPut(l) { views(ctx, l, d) }
+                }
+                if (map.size == 1) return map.values.first()
+                return RemoteViews(map)
+            }
+            return views(ctx, layoutForOptions(o), d)
         }
 
-        fun views(ctx: Context, layout: Int): RemoteViews {
+        fun views(ctx: Context, layout: Int, d: Data = data(ctx)): RemoteViews {
             val rv = RemoteViews(ctx.packageName, LAYOUTS[layout])
-            rv.setImageViewBitmap(R.id.tetBg, WidgetFit.big(render(ctx, layout, data(ctx), withTime = false)))
+            rv.setImageViewBitmap(R.id.tetBg, WidgetFit.big(render(ctx, layout, d, withTime = false)))
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             rv.setOnClickPendingIntent(R.id.tetRoot, open)
