@@ -332,7 +332,8 @@ object TetPainter {
         p.shader = null; p.style = Paint.Style.FILL
         p.color = if (kind == Tet.SURF_RED) 0x55601008 else 0x40701A08
         r.set(l + 1f * d, top + sh, rr - 1f * d, bb); c.drawRoundRect(r, rad, rad, p)
-        // viền ngoài (vàng kem / vàng đậm)
+        // viền ngoài (vàng kem / vàng đậm). Đặt lại độ đục: màu bóng ở trên làm gradient bị mờ theo.
+        p.color = Color.BLACK
         r.set(l, top, rr, bot)
         p.shader = when (kind) {
             Tet.SURF_RED -> LinearGradient(0f, top, 0f, bot, 0xFFF9D98A.toInt(), 0xFFE0A548.toInt(), Shader.TileMode.CLAMP)
