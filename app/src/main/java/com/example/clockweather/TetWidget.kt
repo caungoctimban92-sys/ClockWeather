@@ -121,6 +121,20 @@ class TetWidget : AppWidgetProvider() {
             return out.distinct()
         }
 
+        /**
+         * Bản cho từng kích thước ô máy báo. Khoá hơi nhỏ hơn số máy báo (94%) để ô thật làm tròn lệch vài dp vẫn "vừa",
+         * vì launcher chọn bản lớn nhất vừa ô; không bản nào vừa thì nó lấy bản nhỏ nhất (có thể sai màn hình).
+         */
+        fun viewMap(ctx: Context, o: Bundle?, d: Data): Map<android.util.SizeF, RemoteViews> {
+            val byLayout = HashMap<Int, RemoteViews>()
+            val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
+            for ((w, h) in sizes(o).take(16)) {
+                val l = layoutFor(w, h)
+                map[android.util.SizeF(w * 0.94f, h * 0.94f)] = byLayout.getOrPut(l) { views(ctx, l, d) }
+            }
+            return map
+        }
+
         /** Máy cũ (dưới Android 12) chỉ nhận 1 bố cục: lấy kích thước ô đầu tiên (dọc). */
         fun layoutForOptions(o: Bundle?): Int = sizes(o).firstOrNull()?.let { layoutFor(it.first, it.second) } ?: L44
 
@@ -152,14 +166,9 @@ class TetWidget : AppWidgetProvider() {
                 if (txt.isNotEmpty()) Prefs.sp(ctx).edit().putString("tet_sizes", txt).apply()
             } catch (e: Throwable) { }
             if (android.os.Build.VERSION.SDK_INT >= 31 && ss.isNotEmpty()) {
-                val byLayout = HashMap<Int, RemoteViews>()
-                val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
-                for ((w, h) in ss.take(16)) {
-                    val l = layoutFor(w, h)
-                    map[android.util.SizeF(w, h)] = byLayout.getOrPut(l) { views(ctx, l, d) }
-                }
+                val map = viewMap(ctx, o, d)
                 if (map.size == 1) return map.values.first()
-                return RemoteViews(map)
+                if (map.size > 1) return RemoteViews(map)
             }
             return views(ctx, layoutForOptions(o), d)
         }
