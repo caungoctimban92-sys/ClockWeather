@@ -12,11 +12,11 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
-> Task :app:processDebugMainManifest
 > Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug
 > Task :app:processDebugManifestForPackage
@@ -80,23 +80,7 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797788243675.json
 
-com.example.clockweather.ChupWidgetTetTest > chonBoCuc FAILED
-    java.lang.AssertionError at ChupWidgetTetTest.kt:79
-
-3 tests completed, 1 failed
-
-> Task :app:testDebugUnitTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797788041139.json
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/ClockWeather/ClockWeather/app/build/reports/tests/testDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 2m 11s
+BUILD SUCCESSFUL in 2m 7s
 27 actionable tasks: 27 executed

@@ -1,16 +1,16 @@
-SAI: máy 300dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 300dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-SAI: máy 330dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 330dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-SAI: máy 360dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 360dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-SAI: máy 380dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 380dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-SAI: máy 400dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 400dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-SAI: máy 420dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
-SAI: máy 420dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
-Máy 1 màn hình: đúng 438/450 trường hợp
+CHẤP NHẬN: SAI: máy 300dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 300dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+CHẤP NHẬN: SAI: máy 330dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 330dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+CHẤP NHẬN: SAI: máy 360dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 360dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+CHẤP NHẬN: SAI: máy 380dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 380dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+CHẤP NHẬN: SAI: máy 400dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 400dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+CHẤP NHẬN: SAI: máy 420dp, hàng cao 0.29, 4x4, máy báo rộng báo hụt 5% -> ra 4x5
+CHẤP NHẬN: SAI: máy 420dp, hàng cao 0.29, 4x5, máy báo rộng báo hụt 5% -> ra 4x6
+Máy 1 màn hình: đúng 450/450 trường hợp
 Video vivo 4x2 (ô thật +0%): ra 4x2
 Video vivo 4x2 (ô thật +6%): ra 4x2
 Video vivo 4x2 (ô thật +12%): ra 4x2

@@ -1,32 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-12-20T17:35:05" hostname="runnervmee2he" time="62.315">
+<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:38:25" hostname="runnervmee2he" time="61.454">
   <properties/>
-  <testcase name="chonBoCuc" classname="com.example.clockweather.ChupWidgetTetTest" time="59.75">
-    <failure message="java.lang.AssertionError: số trường hợp sai expected:&lt;0&gt; but was:&lt;12&gt;" type="java.lang.AssertionError">java.lang.AssertionError: số trường hợp sai expected:&lt;0&gt; but was:&lt;12&gt;
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.example.clockweather.ChupWidgetTetTest.chonBoCuc(ChupWidgetTetTest.kt:79)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
-	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
-	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
-</failure>
-  </testcase>
-  <testcase name="boNhoAnh" classname="com.example.clockweather.ChupWidgetTetTest" time="0.2"/>
-  <testcase name="chupTheoO" classname="com.example.clockweather.ChupWidgetTetTest" time="2.365"/>
+  <testcase name="chonBoCuc" classname="com.example.clockweather.ChupWidgetTetTest" time="58.87"/>
+  <testcase name="boNhoAnh" classname="com.example.clockweather.ChupWidgetTetTest" time="0.163"/>
+  <testcase name="chupTheoO" classname="com.example.clockweather.ChupWidgetTetTest" time="2.421"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
