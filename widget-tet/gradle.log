@@ -12,19 +12,19 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
-> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
-> Task :app:javaPreCompileDebug
-> Task :app:processDebugManifestForPackage
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
+> Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugAssets
 > Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
@@ -44,15 +44,15 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/LiquidGlass.kt:380:13 Variable 'ringW' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/LiquidGlass.kt:445:28 Parameter 'sw' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:31:25 'CancellationSignal' is deprecated. Deprecated in Java
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1325:21 Variable 'bg' is never used
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1496:46 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1499:62 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1499:94 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1499:134 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1508:18 'CancellationSignal' is deprecated. Deprecated in Java
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1520:35 'getCurrentLocation(LocationManager, String, CancellationSignal?, Executor, Consumer<Location!>): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1712:13 Variable 'acc' is never used
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1746:19 Variable 'icon' is never used
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1330:21 Variable 'bg' is never used
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1501:46 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1504:62 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1504:94 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1504:134 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1513:18 'CancellationSignal' is deprecated. Deprecated in Java
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1525:35 'getCurrentLocation(LocationManager, String, CancellationSignal?, Executor, Consumer<Location!>): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1717:13 Variable 'acc' is never used
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MainActivity.kt:1751:19 Variable 'icon' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MapVnWidget.kt:354:48 Parameter 'now' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MapVnWidget.kt:358:38 Variable 'prev' is assigned but never accessed
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/MapVnWidget.kt:361:31 The value 'hr' assigned to 'var prev: Int defined in com.example.clockweather.MapVnWidget.Companion.periods' is never used
@@ -73,14 +73,31 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/WeatherRepo.kt:318:50 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
 > Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:compileDebugUnitTestKotlin
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
-> Task :app:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797788243675.json
 
-BUILD SUCCESSFUL in 2m 7s
+> Task :app:testDebugUnitTest
+
+com.example.clockweather.ChupWidgetTetTest > khongCatChu FAILED
+    java.lang.AssertionError at ChupWidgetTetTest.kt:134
+
+3 tests completed, 1 failed
+
+> Task :app:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797789411359.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/ClockWeather/ClockWeather/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 1m 17s
 27 actionable tasks: 27 executed

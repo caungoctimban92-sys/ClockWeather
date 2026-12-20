@@ -1,0 +1,62 @@
+1 hàng 330x56dp: nội dung cao 81 dp trên 56 dp
+4x2 330x128dp: nội dung cao 121 dp trên 128 dp
+4x3 330x200dp: nội dung cao 180 dp trên 200 dp
+4x4 330x275dp: nội dung cao 230 dp trên 275 dp
+4x5 330x360dp: nội dung cao 248 dp trên 360 dp
+4x6 330x445dp: nội dung cao 300 dp trên 445 dp
+1 hàng 330x56dp chữ dài: nội dung cao 81 dp trên 56 dp
+4x2 330x128dp chữ dài: nội dung cao 121 dp trên 128 dp
+4x3 330x200dp chữ dài: nội dung cao 180 dp trên 200 dp
+4x4 330x275dp chữ dài: nội dung cao 230 dp trên 275 dp
+4x5 330x360dp chữ dài: nội dung cao 248 dp trên 360 dp
+4x6 330x445dp chữ dài: nội dung cao 300 dp trên 445 dp
+
+LỖI (48):
+4x6 250x445dp: tetF0b "11–17°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp: tetF0b "11–17°" bị cắt bề ngang
+4x6 250x445dp: tetF3b "14–20°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp: tetF3b "14–20°" bị cắt bề ngang
+4x2 250x128dp chữ dài: tetTemp "-10°" tràn ra ngoài thẻ Rect(631, 90 - 781, 181)
+4x2 250x128dp chữ dài: tetDesc "Mưa rào kèm giông rất to" tràn ra ngoài thẻ Rect(406, 187 - 781, 226)
+4x2 250x128dp chữ dài: tetHiLo "Thấp -12° · Cao -10°" tràn ra ngoài thẻ Rect(518, 232 - 781, 267)
+4x2 250x128dp chữ dài: tetAqi "AQI 312" tràn ra ngoài thẻ Rect(631, 279 - 781, 333)
+4x3 250x200dp chữ dài: tetTemp "-10°" tràn ra ngoài thẻ Rect(631, 90 - 781, 181)
+4x3 250x200dp chữ dài: tetDesc "Mưa rào kèm giông rất to" tràn ra ngoài thẻ Rect(406, 187 - 781, 226)
+4x3 250x200dp chữ dài: tetHiLo "Thấp -12° · Cao -10°" tràn ra ngoài thẻ Rect(518, 232 - 781, 267)
+4x3 250x200dp chữ dài: tetAqi "AQI 312" tràn ra ngoài thẻ Rect(631, 279 - 781, 333)
+4x4 250x275dp chữ dài: tetTemp "-10°" tràn ra ngoài thẻ Rect(631, 90 - 781, 181)
+4x4 250x275dp chữ dài: tetDesc "Mưa rào kèm giông rất to" tràn ra ngoài thẻ Rect(406, 187 - 781, 226)
+4x4 250x275dp chữ dài: tetHiLo "Thấp -12° · Cao -10°" tràn ra ngoài thẻ Rect(518, 232 - 781, 267)
+4x4 250x275dp chữ dài: tetAqi "AQI 312" tràn ra ngoài thẻ Rect(631, 279 - 781, 333)
+4x5 250x360dp chữ dài: tetTemp "-10°" tràn ra ngoài thẻ Rect(631, 90 - 781, 181)
+4x5 250x360dp chữ dài: tetDesc "Mưa rào kèm giông rất to" tràn ra ngoài thẻ Rect(406, 187 - 781, 226)
+4x5 250x360dp chữ dài: tetHiLo "Thấp -12° · Cao -10°" tràn ra ngoài thẻ Rect(518, 232 - 781, 267)
+4x5 250x360dp chữ dài: tetAqi "AQI 312" tràn ra ngoài thẻ Rect(631, 279 - 781, 333)
+4x6 250x445dp chữ dài: tetTemp "-10°" tràn ra ngoài thẻ Rect(631, 90 - 781, 181)
+4x6 250x445dp chữ dài: tetDesc "Mưa rào kèm giông rất to" tràn ra ngoài thẻ Rect(406, 187 - 781, 226)
+4x6 250x445dp chữ dài: tetHiLo "Thấp -12° · Cao -10°" tràn ra ngoài thẻ Rect(518, 232 - 781, 267)
+4x6 250x445dp chữ dài: tetAqi "AQI 312" tràn ra ngoài thẻ Rect(631, 279 - 781, 333)
+4x6 250x445dp chữ dài: tetF0b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp chữ dài: tetF0b "-12–-10°" bị cắt bề ngang
+4x6 250x445dp chữ dài: tetF1b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp chữ dài: tetF1b "-12–-10°" bị cắt bề ngang
+4x6 250x445dp chữ dài: tetF2b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp chữ dài: tetF2b "-12–-10°" bị cắt bề ngang
+4x6 250x445dp chữ dài: tetF3b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 250x445dp chữ dài: tetF3b "-12–-10°" bị cắt bề ngang
+4x6 280x445dp chữ dài: tetF0b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 280x445dp chữ dài: tetF0b "-12–-10°" bị cắt bề ngang
+4x6 280x445dp chữ dài: tetF1b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 280x445dp chữ dài: tetF1b "-12–-10°" bị cắt bề ngang
+4x6 280x445dp chữ dài: tetF2b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 280x445dp chữ dài: tetF2b "-12–-10°" bị cắt bề ngang
+4x6 280x445dp chữ dài: tetF3b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 280x445dp chữ dài: tetF3b "-12–-10°" bị cắt bề ngang
+4x6 300x445dp chữ dài: tetF0b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 300x445dp chữ dài: tetF0b "-12–-10°" bị cắt bề ngang
+4x6 300x445dp chữ dài: tetF1b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 300x445dp chữ dài: tetF1b "-12–-10°" bị cắt bề ngang
+4x6 300x445dp chữ dài: tetF2b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 300x445dp chữ dài: tetF2b "-12–-10°" bị cắt bề ngang
+4x6 300x445dp chữ dài: tetF3b "-12–-10°" bị cắt chiều cao (39 < 78)
+4x6 300x445dp chữ dài: tetF3b "-12–-10°" bị cắt bề ngang

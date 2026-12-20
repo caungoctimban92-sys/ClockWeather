@@ -1,0 +1,30 @@
+vivo 4x2 (330x150 dp) -> 4x2
+vivo 4x3 (330x240 dp) -> 4x3
+vivo 4x4 (330x330 dp) -> 4x4
+vivo 4x5 (330x419 dp) -> 4x5
+vivo 4x6 (330x509 dp) -> 4x6
+1 hàng (330x72 dp) -> 1 hàng
+máy hàng cao 80dp, 1 hàng (72 dp) -> 1 hàng
+máy hàng cao 80dp, 2 hàng (152 dp) -> 4x2
+máy hàng cao 80dp, 3 hàng (232 dp) -> 4x3
+máy hàng cao 80dp, 4 hàng (312 dp) -> 4x4
+máy hàng cao 80dp, 5 hàng (392 dp) -> 4x5
+máy hàng cao 80dp, 6 hàng (472 dp) -> 4x6
+máy hàng cao 95dp, 1 hàng (87 dp) -> 1 hàng
+máy hàng cao 95dp, 2 hàng (182 dp) -> 4x2
+máy hàng cao 95dp, 3 hàng (277 dp) -> 4x4
+máy hàng cao 95dp, 4 hàng (372 dp) -> 4x5
+máy hàng cao 95dp, 5 hàng (467 dp) -> 4x6
+máy hàng cao 95dp, 6 hàng (562 dp) -> 4x6
+máy hàng cao 110dp, 1 hàng (102 dp) -> 1 hàng
+máy hàng cao 110dp, 2 hàng (212 dp) -> 4x3
+máy hàng cao 110dp, 3 hàng (322 dp) -> 4x4
+máy hàng cao 110dp, 4 hàng (432 dp) -> 4x5
+máy hàng cao 110dp, 5 hàng (542 dp) -> 4x6
+máy hàng cao 110dp, 6 hàng (652 dp) -> 4x6
+máy hàng cao 120dp, 1 hàng (112 dp) -> 1 hàng
+máy hàng cao 120dp, 2 hàng (232 dp) -> 4x3
+máy hàng cao 120dp, 3 hàng (352 dp) -> 4x4
+máy hàng cao 120dp, 4 hàng (472 dp) -> 4x6
+máy hàng cao 120dp, 5 hàng (592 dp) -> 4x6
+máy hàng cao 120dp, 6 hàng (712 dp) -> 4x6
