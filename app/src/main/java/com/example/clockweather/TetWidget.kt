@@ -86,18 +86,13 @@ class TetWidget : AppWidgetProvider() {
         /** Tỷ lệ cao/rộng của cả ảnh widget (khung đỏ + lề cho hoa tràn ra) ở từng cỡ. */
         fun imageAspect(l: Int): Float { val f = FRAMES[l]; return ((f[3] - f[1]) * FW / (f[2] - f[0]) + 2 * M) / (FW + 2 * M) }
 
-        /**
-         * Ngưỡng tỷ lệ cao/rộng của ô để chuyển bố cục 4x2 → 4x3 → 4x4 → 4x5 → 4x6. Ô 4 cột trên điện thoại thường:
-         * mỗi hàng thêm khoảng 0,27 lần bề rộng (2 hàng ≈ 0,46, 3 ≈ 0,73, 4 ≈ 1,0, 5 ≈ 1,27, 6 ≈ 1,55); ngưỡng đặt giữa các nấc.
-         */
-        val STEPS = floatArrayOf(0f, 0.595f, 0.865f, 1.135f, 1.41f)
-
+        /** Chọn bố cục có tỷ lệ ảnh gần nhất với tỷ lệ ô thật (rộng × cao, dp). */
         fun layoutFor(wDp: Float, hDp: Float): Int {
             if (wDp <= 0f || hDp <= 0f) return L44
             val r = hDp / wDp
-            var l = 0
-            for (i in 1..4) if (r >= STEPS[i]) l = i
-            return l
+            var best = L44; var bd = Float.MAX_VALUE
+            for (l in 0..4) { val d = abs(ln(imageAspect(l) / r)); if (d < bd) { bd = d; best = l } }
+            return best
         }
         fun layoutFor(wDp: Int, hDp: Int): Int = layoutFor(wDp.toFloat(), hDp.toFloat())
 
@@ -127,31 +122,17 @@ class TetWidget : AppWidgetProvider() {
         }
 
         /**
-         * Android 12+: đủ 5 bố cục, mỗi bố cục gắn một kích thước "ngưỡng" (rộng ~ bề rộng ô máy báo, cao = rộng × ngưỡng).
-         * Màn hình chính tự lấy kích thước THẬT của ô, chọn bản vừa ô và gần nhất, tức bố cục cao nhất mà ô cao đủ.
-         * Chỉ tin bề rộng máy báo; chiều cao máy báo có máy (vivo) tính cả phần tên dưới widget nên cao hơn thật,
-         * làm bản 2.26 và 2.27 hiện bố cục to hơn một nấc.
+         * Bản cho từng kích thước ô máy báo. Khoá hơi nhỏ hơn số máy báo (94%) để ô thật làm tròn lệch vài dp vẫn "vừa",
+         * vì launcher chọn bản lớn nhất vừa ô; không bản nào vừa thì nó lấy bản nhỏ nhất (có thể sai màn hình).
          */
         fun viewMap(ctx: Context, o: Bundle?, d: Data): Map<android.util.SizeF, RemoteViews> {
-            val widths = sizes(o).map { it.first }.filter { it > 0f }.distinctBy { (it / 8).roundToInt() }.sorted().take(3)
-            val ws = if (widths.isEmpty()) listOf(320f) else widths
-            val outW = outWidth(ctx)
             val byLayout = HashMap<Int, RemoteViews>()
             val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
-            for (w in ws) for (l in 0..4) {
-                val key = android.util.SizeF(w * 0.9f, max(1f, w * STEPS[l]))
-                map[key] = byLayout.getOrPut(l) { views(ctx, l, d, outW) }
+            for ((w, h) in sizes(o).take(16)) {
+                val l = layoutFor(w, h)
+                map[android.util.SizeF(w * 0.94f, h * 0.94f)] = byLayout.getOrPut(l) { views(ctx, l, d) }
             }
             return map
-        }
-
-        /** Bề rộng ảnh (px) sao cho đủ 5 bố cục vẫn nằm trong giới hạn bộ nhớ ảnh widget của máy (≈1,5 màn hình). */
-        fun outWidth(ctx: Context): Int {
-            val dm = ctx.resources.displayMetrics
-            val screen = dm.widthPixels.toLong() * dm.heightPixels
-            var sumAspect = 0f; for (l in 0..4) sumAspect += imageAspect(l)
-            val fit = kotlin.math.sqrt(1.5 * screen / sumAspect).toFloat() * 0.8f
-            return fit.roundToInt().coerceIn(420, 900)
         }
 
         /** Máy cũ (dưới Android 12) chỉ nhận 1 bố cục: lấy kích thước ô đầu tiên (dọc). */
@@ -184,15 +165,17 @@ class TetWidget : AppWidgetProvider() {
                 val txt = ss.joinToString("  ·  ") { (w, h) -> "${w.roundToInt()}×${h.roundToInt()} dp → ${NAMES[layoutFor(w, h)]}" }
                 if (txt.isNotEmpty()) Prefs.sp(ctx).edit().putString("tet_sizes", txt).apply()
             } catch (e: Throwable) { }
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                try { return RemoteViews(viewMap(ctx, o, d)) } catch (e: Throwable) { }
+            if (android.os.Build.VERSION.SDK_INT >= 31 && ss.isNotEmpty()) {
+                val map = viewMap(ctx, o, d)
+                if (map.size == 1) return map.values.first()
+                if (map.size > 1) return RemoteViews(map)
             }
             return views(ctx, layoutForOptions(o), d)
         }
 
-        fun views(ctx: Context, layout: Int, d: Data = data(ctx), outW: Int = OUT_W): RemoteViews {
+        fun views(ctx: Context, layout: Int, d: Data = data(ctx)): RemoteViews {
             val rv = RemoteViews(ctx.packageName, LAYOUTS[layout])
-            rv.setImageViewBitmap(R.id.tetBg, WidgetFit.big(render(ctx, layout, d, withTime = false, outW = outW)))
+            rv.setImageViewBitmap(R.id.tetBg, WidgetFit.big(render(ctx, layout, d, withTime = false)))
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             rv.setOnClickPendingIntent(R.id.tetRoot, open)
@@ -315,11 +298,11 @@ class TetWidget : AppWidgetProvider() {
             (Color.green(a) + (Color.green(b) - Color.green(a)) * t).roundToInt(), (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).roundToInt())
 
         /** Bút vẽ theo toạ độ ảnh mẫu của một cỡ. */
-        private class Pen(val ctx: Context, frame: FloatArray, outW: Int = OUT_W) {
+        private class Pen(val ctx: Context, frame: FloatArray) {
             val fx0 = frame[0]; val fy0 = frame[1]; val fx1 = frame[2]; val fy1 = frame[3]
             val sc = FW / (fx1 - fx0)
-            val S = outW / (FW + 2 * M)
-            val W = outW; val H = ((((fy1 - fy0) * sc) + 2 * M) * S).roundToInt()
+            val S = OUT_W / (FW + 2 * M)
+            val W = OUT_W; val H = ((((fy1 - fy0) * sc) + 2 * M) * S).roundToInt()
             val bmp: Bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
             val cv = Canvas(bmp)
             val bold: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -661,8 +644,8 @@ class TetWidget : AppWidgetProvider() {
         }
 
         /** Vẽ cả widget ở một cỡ. withTime = vẽ luôn giờ (bản xem trước trong app); widget thật thì giờ chạy bằng TextClock. */
-        fun render(ctx: Context, layout: Int, d: Data, withTime: Boolean, outW: Int = OUT_W): Bitmap {
-            val p = Pen(ctx, FRAMES[layout], outW)
+        fun render(ctx: Context, layout: Int, d: Data, withTime: Boolean): Bitmap {
+            val p = Pen(ctx, FRAMES[layout])
             val dao = art(ctx, R.drawable.tetw_dao); val mai = art(ctx, R.drawable.tetw_mai); val lixi = art(ctx, R.drawable.tetw_lixi)
             val ong = art(ctx, R.drawable.tetw_ongbut)
             when (layout) {
