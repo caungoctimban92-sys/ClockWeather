@@ -4,6 +4,9 @@ on:
   push:
     branches: ['xem-truoc-**']
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -24,11 +27,18 @@ jobs:
         env:
           KIEU_KINH: ${{ matrix.kieu }}
         run: gradle :app:testDebugUnitTest --tests '*ChupManHinhTest*' --stacktrace || true
-      - uses: actions/upload-artifact@v4
+      - name: Day anh len nhanh xem-truoc-anh
         if: always()
-        with:
-          name: anh-xem-truoc-${{ matrix.kieu || 'macdinh' }}
-          path: |
-            app/build/shots/
-            app/build/reports/tests/
-          if-no-files-found: warn
+        run: |
+          K="${{ matrix.kieu || 'macdinh' }}"
+          mkdir -p /tmp/anh/$K
+          cp -r app/build/shots/* /tmp/anh/$K/ 2>/dev/null || true
+          find app/build/test-results -name '*.xml' -exec cp {} /tmp/anh/$K/ \; 2>/dev/null || true
+          git config user.name ci; git config user.email ci@example.com
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/w; git clone -q --depth 1 --branch xem-truoc-anh "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/w 2>/dev/null || { rm -rf /tmp/w; mkdir /tmp/w; cd /tmp/w; git init -q; git checkout -q -b xem-truoc-anh; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; cd -; }
+            rm -rf /tmp/w/$K; cp -r /tmp/anh/$K /tmp/w/$K
+            cd /tmp/w; git add -A; git -c user.name=ci -c user.email=ci@example.com commit -qm "anh $K ${{ github.sha }}" || true
+            if git push -q origin xem-truoc-anh; then cd -; break; fi
+            cd -; sleep 5
+          done
