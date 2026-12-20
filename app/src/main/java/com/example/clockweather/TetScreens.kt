@@ -27,7 +27,11 @@ object TetScreens {
         } catch (e: Throwable) { }
 
         // thanh chuyển trang: 5 nút kem, nút đang chọn màu đỏ có dê
-        f<TabLayout>(R.id.tabMain)?.let { Tet.setupTabs(a, it) }
+        f<TabLayout>(R.id.tabMain)?.let {
+            Tet.setupTabs(a, it)
+            Tet.deco(it, R.drawable.tet_tuyet_trai, 84f, 0f, 0f, -6f, 6f, ax = 0f, ay = 0.3f)
+            Tet.deco(it, R.drawable.tet_tuyet_phai, 84f, 1f, 0f, 6f, 6f, ax = 1f, ay = 0.3f)
+        }
 
         // ---------- Đồng hồ ----------
         try {

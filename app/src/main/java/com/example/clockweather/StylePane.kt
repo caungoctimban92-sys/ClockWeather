@@ -45,6 +45,11 @@ class StylePane(private val act: MainActivity) {
             val sz = floatArrayOf(34f, 34f, 42f, 36f, 24f)
             cards.forEachIndexed { i, c -> Tet.deco(c, side[i], sz[i], 1f, 0.55f, 6f, 0f, rot = if (i == 3) 12f else 0f) }
             Tet.deco(cards[0], R.drawable.tet_dao_nho, 34f, 0f, 1f, -8f, 0f)
+            Tet.deco(outer, R.drawable.tet_tuyet_trai, 96f, 0f, 0f, -4f, 0f, ax = 0f, ay = 0.4f)
+            Tet.deco(outer, R.drawable.tet_tuyet_phai, 96f, 1f, 0f, 4f, 0f, ax = 1f, ay = 0.4f)
+            Tet.deco(head, R.drawable.tet_bong_tuyet, 22f, 0f, 0.2f, -150f, 0f)
+            Tet.deco(outer, R.drawable.tet_bong_tuyet, 22f, 0.02f, 1f, 0f, 22f)
+            Tet.deco(outer, R.drawable.tet_bong_tuyet, 20f, 0.97f, 1f, 0f, 22f)
         }
     }
 
