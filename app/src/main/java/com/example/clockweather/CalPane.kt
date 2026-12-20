@@ -188,7 +188,7 @@ class CalPane(private val a: MainActivity) {
             var lunarTxt = if (!showL) "" else if (l.day == 1) "${l.day}/${l.month}" else "${l.day}"
             // giao diện Tết: ô Tết đỏ, ô Giao thừa / Rằm vàng, ghi "Mùng 1 Tết", "29 Tết", "Rằm 15" (theo ảnh mẫu)
             val tet = Tet.on
-            val tetDay = tet && !l.leap && l.month == 1 && l.day in 1..3
+            val tetDay = tet && !l.leap && l.month == 1 && l.day in 1..2
             val eve = tet && run {
                 val nx = Calendar.getInstance().apply { clear(); set(vy, vm, d, 12, 0); add(Calendar.DAY_OF_MONTH, 1) }
                 val ln = LunarCalendar.convert(nx.get(Calendar.DAY_OF_MONTH), nx.get(Calendar.MONTH) + 1, nx.get(Calendar.YEAR))
