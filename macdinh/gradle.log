@@ -17,10 +17,10 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebugUnitTest
+> Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
@@ -65,9 +65,8 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetScreens.kt:25:36 'setter for systemUiVisibility: Int' is deprecated. Deprecated in Java
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetScreens.kt:25:76 'getter for systemUiVisibility: Int' is deprecated. Deprecated in Java
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetScreens.kt:25:103 'SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR: Int' is deprecated. Deprecated in Java
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetTheme.kt:227:12 'setSelectedTabIndicatorHeight(Int): Unit' is deprecated. Deprecated in Java
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetTheme.kt:253:52 Parameter 't' is never used, could be renamed to _
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetTheme.kt:253:58 Parameter 'b' is never used, could be renamed to _
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetTheme.kt:254:52 Parameter 't' is never used, could be renamed to _
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/TetTheme.kt:254:58 Parameter 'b' is never used, could be renamed to _
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/Themes.kt:12:13 Parameter 'c' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/WeatherCalWidget.kt:126:34 Parameter 'mgr' is never used
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/WeatherCalWidget.kt:126:57 Parameter 'id' is never used
@@ -81,7 +80,7 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797767495099.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797767804245.json
 
-BUILD SUCCESSFUL in 1m 56s
+BUILD SUCCESSFUL in 1m 38s
 27 actionable tasks: 27 executed
