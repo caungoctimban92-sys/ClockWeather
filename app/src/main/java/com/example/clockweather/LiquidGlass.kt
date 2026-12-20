@@ -156,8 +156,8 @@ half4 main(float2 p) {
 /** Kiểu kính đang dùng: false = Liquid Glass 3D (mặc định, giao diện cũ), true = Liquid Glass WebGL. */
 object GlassStyle {
     /** 0 = Liquid Glass 3D, 1 = Liquid Glass WebGL, 2 = Liquid Glass Slab, 3 = Liquid Glass Clear (trong suốt 100%), 4 = Tết 2027 (mặc định). */
-    @Volatile var mode = TET
     const val TET = 4
+    @Volatile var mode = 4
     /** true với mọi kiểu "kính trong" (WebGL và Slab). */
     val webgl: Boolean get() = mode in 1..3
     /** Kính trong suốt 100%: không đổ bóng (bóng sẽ lộ qua kính). */

@@ -83,6 +83,8 @@ object Tet {
     fun surfaceOf(bg: Drawable?): Int? = when (bg) {
         is TetDrawable -> bg.kind
         is LiquidGlassDrawable -> bg.tetKind()
+        is ThemedCardDrawable -> if (on) SURF_CREAM else null
+        is GlassItemDrawable -> if (on) (if (bg.selected) SURF_RED else SURF_CREAM) else null
         else -> null
     }
 

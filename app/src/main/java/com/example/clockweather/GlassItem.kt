@@ -7,7 +7,10 @@ import android.graphics.drawable.Drawable
  * Khung kính nhỏ cho từng dòng trong danh sách chọn (font, màu chữ):
  * thân kính mờ, viền cong 3D — sáng ở trên-trái, chìm ở dưới-phải, có vệt loá mảnh phía trên.
  */
-open class GlassItemDrawable(private val d: Float, private val selected: Boolean, private val radiusDp: Float = 14f, private val card: Boolean = false, private val rimOnly: Boolean = false) : Drawable() {
+open class GlassItemDrawable(private val d: Float, val selected: Boolean, private val radiusDp: Float = 14f, private val card: Boolean = false, private val rimOnly: Boolean = false) : Drawable() {
+    private val tetP = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tetS = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val tetR = RectF()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
 
@@ -15,6 +18,11 @@ open class GlassItemDrawable(private val d: Float, private val selected: Boolean
         LinearGradient(x0, y0, x1, y1, cols, pos, Shader.TileMode.CLAMP)
 
     override fun draw(c: Canvas) {
+        if (Tet.on) {
+            // giao diện Tết: thẻ kem viền chỉ (đang chọn: đỏ); lớp viền phủ thì bỏ
+            if (!rimOnly) { val b = bounds; TetPainter.draw(c, b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), d, radiusDp, if (selected) Tet.SURF_RED else Tet.SURF_CREAM, tetP, tetS, tetR) }
+            return
+        }
         val b = bounds
         if (b.width() < 4 || b.height() < 4) return
         r.set(b.left + 1f, b.top + 1f, b.right - 1f, b.bottom - 1f)
