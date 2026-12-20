@@ -76,7 +76,7 @@ object Tet {
         if (id == View.NO_ID || id < 0x7f000000) return false
         return skipCache.getOrPut(id) {
             val n = try { v.resources.getResourceEntryName(id) } catch (e: Throwable) { "" }
-            n.contains("review", true) || n == "artClock" || n == "trendView" || n.startsWith("flip")
+            n.contains("prev", true) || n == "artClock" || n == "trendView" || n.startsWith("flip")
         }
     }
 
@@ -99,7 +99,6 @@ object Tet {
     fun recolor(root: View) { try { walk(root, surfaceOf(root.background) ?: SURF_PLAID) } catch (e: Throwable) { } }
 
     private fun walk(v: View, s0: Int) {
-        if (v.visibility == View.GONE) return
         if (skip(v)) return
         if (v.getTag(R.id.tet_keep) != null) return
         val s = surfaceOf(v.background) ?: s0

@@ -62,7 +62,7 @@ object TetScreens {
         f<View>(R.id.cardTools)?.let { qr ->
             Tet.deco(qr, R.drawable.tet_de_ngo, 74f, 0.86f, 0f, 0f, 10f, ay = 1f)
             Tet.deco(qr, R.drawable.tet_dao_nho, 40f, 0f, 0.02f, 2f, 0f)
-            Tet.deco(qr, R.drawable.tet_den_long, 40f, 0f, 0.07f, 6f, 0f, ay = 0f)
+            Tet.deco(qr, R.drawable.tet_den_long, 32f, 0f, 0.07f, -5f, 0f, ay = 0f)
             Tet.deco(qr, R.drawable.tet_phao_dai, 36f, 0.97f, 0.16f, 0f, 0f, ay = 0f)
             Tet.deco(qr, R.drawable.tet_dong_xu, 24f, 0.02f, 0.42f)
             Tet.deco(qr, R.drawable.tet_dong_xu, 24f, 0.985f, 0.55f)
@@ -99,6 +99,13 @@ object TetScreens {
             Tet.deco(h, R.drawable.tet_canh_mai, 132f, 0f, 0f, -10f, -2f, ax = 0f, ay = 0f)
             Tet.deco(h, R.drawable.tet_dao_nho, 30f, 0.9f, 0.62f)
         }
+        f<TextView>(R.id.tvWTemp)?.apply {
+            // số nhiệt độ to, đậm, màu kem như ảnh mẫu
+            setTypeface(Typeface.create("sans-serif", Typeface.BOLD)); setTextColor(Tet.CREAM); textSize = 86f
+            setShadowLayer(6f * d, 0f, 3f * d, 0x77500A00)
+        }
+        f<TextView>(R.id.tvWNow)?.apply { textSize = 24f; setShadowLayer(3f * d, 0f, 1f * d, 0x66500A00) }
+        f<TextView>(R.id.tvWCity)?.apply { textSize = 17f; setTypeface(Typeface.create("sans-serif", Typeface.BOLD)) }
         f<TextView>(R.id.tvWUpd)?.apply {
             background = GradientDrawable().apply { cornerRadius = 30f * d; setColor(0x55600A08); setStroke(px(1f), 0x55FFD9A0) }
             setPadding(px(12f), px(5f), px(12f), px(5f))
@@ -112,6 +119,16 @@ object TetScreens {
         }
 
         // ---------- Widget ----------
+        // ô xem trước widget nền trong suốt: lót nền màn hình chính kiểu cũ để chữ trắng của widget vẫn đọc được trên thẻ kem
+        for (id in intArrayOf(R.id.comboPrev, R.id.wxcalPrev, R.id.mapvnPrev, R.id.monthPrevFull, R.id.monthPrevGrid, R.id.monthPrevDay, R.id.cdPrev, R.id.batPrev, R.id.sysPrev, R.id.robotPrev, R.id.rongPrev, R.id.photoPrev)) f<View>(id)?.let { v ->
+            if (v.background == null) {
+                v.background = a.getDrawable(Themes.bgs[2])
+                v.outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(view: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, view.width, view.height, 16f * d) }
+                }
+                v.clipToOutline = true
+            }
+        }
         val heads = intArrayOf(R.id.hdrClock, R.id.hdrQr, R.id.hdrArt, R.id.hdrCombo, R.id.hdrWxCal, R.id.hdrMapVn, R.id.hdrRong, R.id.hdrRobot, R.id.hdrPhoto, R.id.hdrMonthW, R.id.hdrBattery)
         for (id in heads) f<TextView>(id)?.let { Tet.bigHeader(it) }
         f<View>(R.id.hdrClock)?.let { Tet.deco(it, R.drawable.tet_de_ngo_nho, 40f, 1f, 0.45f, 26f, 0f) }
