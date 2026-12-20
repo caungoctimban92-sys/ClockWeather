@@ -116,7 +116,9 @@ class ChupWidgetTetTest {
                 // ô dẹt khác thường: chấp nhận bố cục có hình gần nhất, miễn khung lấp ô ít nhất ~83% mỗi chiều
                 val lech = kotlin.math.abs(kotlin.math.ln(TetWidget.imageAspect(old) / (h / w)))
                 log.append("$name ${w.toInt()}x${h.toInt()}dp -> ${n[old]} (lệch hình ${(kotlin.math.exp(lech) * 100 - 100).toInt()}%)\n")
-                org.junit.Assert.assertTrue("$name hàng ${i + 2} lệch quá", lech < kotlin.math.ln(1.2))
+                // ô thấp hơn cả bố cục 4x2 (hoặc cao hơn cả 4x6) thì không có bố cục nào khớp hơn, chỉ ghi lại
+                val ngoai = (old == 0 && h / w < TetWidget.imageAspect(0)) || (old == 4 && h / w > TetWidget.imageAspect(4))
+                if (!ngoai) org.junit.Assert.assertTrue("$name hàng ${i + 2} lệch quá", lech < kotlin.math.ln(1.2))
                 if (!name.contains("dẹt")) assertEquals("$name cũ hàng ${i + 2}", i, old)
                 // Android 12+: có danh sách kích thước; launcher chọn bản theo ô thật lúc máy dọc
                 o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(w, h), SizeF(lw, lh)))
