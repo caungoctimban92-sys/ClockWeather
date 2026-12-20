@@ -39,6 +39,13 @@ class ChupManHinhTest {
         val ctl = Robolectric.buildActivity(MainActivity::class.java).setup()
         idle(1500); Thread.sleep(2500); idle(1500); idle(1500)
         val a = ctl.get()
+        // bỏ màn hình chào (hiệu ứng mờ dần không chạy hết trong môi trường thử)
+        try {
+            var v: View? = a.findViewById(R.id.splashBg)
+            while (v != null && v.parent !== a.window.decorView) v = v.parent as? View
+            if (v != null) (a.window.decorView as android.view.ViewGroup).removeView(v)
+        } catch (e: Throwable) { }
+        idle(300)
         val tabs = a.findViewById<TabLayout>(R.id.tabMain)
         val panes = listOf(R.id.paneClock, R.id.paneCal, R.id.paneWeather, R.id.paneWidget, R.id.paneSettings)
         val names = listOf("1-dong-ho", "2-lich", "3-thoi-tiet", "4-widget", "5-cai-dat")

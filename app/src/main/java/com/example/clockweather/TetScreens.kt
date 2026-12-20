@@ -61,8 +61,8 @@ object TetScreens {
         } catch (e: Throwable) { }
         f<View>(R.id.cardTools)?.let { qr ->
             Tet.deco(qr, R.drawable.tet_de_ngo, 74f, 0.86f, 0f, 0f, 10f, ay = 1f)
-            Tet.deco(qr, R.drawable.tet_dao_nho, 40f, 0.03f, 0.02f, 0f, 0f)
-            Tet.deco(qr, R.drawable.tet_den_long, 46f, 0.07f, 0.12f, 0f, 0f, ay = 0f)
+            Tet.deco(qr, R.drawable.tet_dao_nho, 40f, 0f, 0.02f, 2f, 0f)
+            Tet.deco(qr, R.drawable.tet_den_long, 40f, 0f, 0.07f, 6f, 0f, ay = 0f)
             Tet.deco(qr, R.drawable.tet_phao_dai, 36f, 0.97f, 0.16f, 0f, 0f, ay = 0f)
             Tet.deco(qr, R.drawable.tet_dong_xu, 24f, 0.02f, 0.42f)
             Tet.deco(qr, R.drawable.tet_dong_xu, 24f, 0.985f, 0.55f)
@@ -79,14 +79,20 @@ object TetScreens {
                 textSize = 25f
             }
             for (id in intArrayOf(R.id.btnPrev, R.id.btnNext)) f<TextView>(id)?.apply { setTextColor(Tet.CREAM); textSize = 18f }
-            Tet.deco(bar, R.drawable.tet_den_long_nho, 30f, 0.05f, 0.5f, 0f, 2f)
-            Tet.deco(bar, R.drawable.tet_mai_nho, 34f, 0.17f, 0.5f)
-            Tet.deco(bar, R.drawable.tet_mai_to, 30f, 0.83f, 0.5f)
-            Tet.deco(bar, R.drawable.tet_den_long_nho, 30f, 0.95f, 0.5f, 0f, 2f)
+            // mũi tên sát hai bên tên tháng, đèn lồng + hoa mai ở hai đầu (theo ảnh mẫu)
+            (bar as? LinearLayout)?.gravity = android.view.Gravity.CENTER
+            f<TextView>(R.id.tvMonth)?.let { t -> (t.layoutParams as? LinearLayout.LayoutParams)?.let { it.width = LinearLayout.LayoutParams.WRAP_CONTENT; it.weight = 0f; t.layoutParams = it } }
+            bar.minimumHeight = px(54f)
+            Tet.deco(bar, R.drawable.tet_den_long_nho, 32f, 0.05f, 0.5f, 0f, 2f)
+            Tet.deco(bar, R.drawable.tet_mai_nho, 30f, 0.14f, 0.55f)
+            Tet.deco(bar, R.drawable.tet_mai_to, 28f, 0.86f, 0.55f)
+            Tet.deco(bar, R.drawable.tet_den_long_nho, 32f, 0.95f, 0.5f, 0f, 2f)
         }
-        f<View>(R.id.cardDay)?.let { Tet.deco(it, R.drawable.tet_de_cuon_thu, 74f, 0.88f, 0.55f) }
+        f<View>(R.id.cardDay)?.let {
+            it.setPadding(it.paddingLeft, it.paddingTop, px(72f), it.paddingBottom)   // chừa chỗ cho hình dê bên phải
+            Tet.deco(it, R.drawable.tet_de_cuon_thu, 64f, 1f, 0.5f, -40f, 0f)
+        }
         f<View>(R.id.boxMonth)?.let { Tet.deco(it, R.drawable.tet_dao_nho, 36f, 0.99f, 1f, 0f, 6f) }
-        f<View>(R.id.llUpcoming)?.let { Tet.deco(it, R.drawable.tet_mai_to, 40f, 0.9f, 0f, 0f, 46f) }
 
         // ---------- Thời tiết ----------
         f<View>(R.id.hdrWeather)?.let { h ->
