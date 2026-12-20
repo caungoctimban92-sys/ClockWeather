@@ -96,6 +96,33 @@ class ChupWidgetTetTest {
             log.append("máy rộng ${w.toInt()}dp: " + hs.joinToString { "${it.toInt()}->${n[TetWidget.layoutFor(w, it)]}" } + "\n")
             for (i in 0..4) assertEquals("máy ${w}dp hàng ${i + 2}", i, TetWidget.layoutFor(w, hs[i]))
         }
+        // máy 1 màn hình thường: launcher báo kích thước dọc + ngang (Android 12+), hoặc chỉ MIN/MAX (máy cũ)
+        val ctx2 = ctx
+        val d = TetWidget.data(ctx2)
+        val phones = listOf("Samsung/Pixel ~360dp" to (360f to floatArrayOf(170f, 260f, 350f, 450f, 540f)),
+            "máy nhỏ ~300dp" to (300f to floatArrayOf(120f, 200f, 280f, 360f, 440f)),
+            "máy to ~400dp" to (400f to floatArrayOf(190f, 300f, 400f, 500f, 600f)),
+            "Xiaomi/Oppo ô dẹt ~380dp" to (380f to floatArrayOf(150f, 235f, 320f, 405f, 490f)))
+        for ((name, ph) in phones) {
+            val (w, hs) = ph
+            for (i in 0..4) {
+                val h = hs[i]; val lw = w * 1.9f; val lh = h * 0.62f     // khi xoay ngang: ô rộng hơn, thấp hơn
+                val o = Bundle().apply {
+                    putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h.toInt())
+                    putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, lw.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, lh.toInt())
+                }
+                // máy cũ dưới Android 12: một bố cục theo MIN_WIDTH x MAX_HEIGHT
+                assertEquals("$name cũ hàng ${i + 2}", i, TetWidget.layoutForOptions(o))
+                // Android 12+: có danh sách kích thước; launcher chọn bản theo ô thật lúc máy dọc
+                o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(w, h), SizeF(lw, lh)))
+                val m = TetWidget.viewMap(ctx2, o, d)
+                val pick = (m.filterKeys { it.width <= w && it.height <= h }.maxByOrNull { it.key.width * it.key.height }
+                    ?: m.minByOrNull { it.key.width * it.key.height }!!).value
+                val want = TetWidget.views(ctx2, i, d).layoutId
+                assertEquals("$name mới hàng ${i + 2}", want, pick.layoutId)
+            }
+            log.append("$name: 5 cỡ đều đúng (máy cũ và Android 12+)\n")
+        }
         File(out, "chon-bo-cuc.txt").writeText(log.toString())
     }
 
