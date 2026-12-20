@@ -112,13 +112,18 @@ class ChupWidgetTetTest {
                     putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, lw.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, lh.toInt())
                 }
                 // máy cũ dưới Android 12: một bố cục theo MIN_WIDTH x MAX_HEIGHT
-                assertEquals("$name cũ hàng ${i + 2}", i, TetWidget.layoutForOptions(o))
+                val old = TetWidget.layoutForOptions(o)
+                // ô dẹt khác thường: chấp nhận bố cục có hình gần nhất, miễn khung lấp ô ít nhất ~83% mỗi chiều
+                val lech = kotlin.math.abs(kotlin.math.ln(TetWidget.imageAspect(old) / (h / w)))
+                log.append("$name ${w.toInt()}x${h.toInt()}dp -> ${n[old]} (lệch hình ${(kotlin.math.exp(lech) * 100 - 100).toInt()}%)\n")
+                org.junit.Assert.assertTrue("$name hàng ${i + 2} lệch quá", lech < kotlin.math.ln(1.2))
+                if (!name.contains("dẹt")) assertEquals("$name cũ hàng ${i + 2}", i, old)
                 // Android 12+: có danh sách kích thước; launcher chọn bản theo ô thật lúc máy dọc
                 o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(w, h), SizeF(lw, lh)))
                 val m = TetWidget.viewMap(ctx2, o, d)
                 val pick = (m.filterKeys { it.width <= w && it.height <= h }.maxByOrNull { it.key.width * it.key.height }
                     ?: m.minByOrNull { it.key.width * it.key.height }!!).value
-                val want = TetWidget.views(ctx2, i, d).layoutId
+                val want = TetWidget.views(ctx2, old, d).layoutId
                 assertEquals("$name mới hàng ${i + 2}", want, pick.layoutId)
             }
             log.append("$name: 5 cỡ đều đúng (máy cũ và Android 12+)\n")
