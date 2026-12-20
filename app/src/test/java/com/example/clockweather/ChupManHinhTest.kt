@@ -22,7 +22,8 @@ class ChupManHinhTest {
     private val out = File(System.getProperty("user.dir"), "build/shots").apply { mkdirs() }
 
     private fun idle(ms: Long = 300) {
-        repeat(6) { ShadowLooper.idleMainLooper(); Thread.sleep(ms / 6) }
+        // cho đồng hồ giả chạy tới để các hiệu ứng (màn hình chào mờ dần) kết thúc
+        repeat(6) { ShadowLooper.idleMainLooper(ms / 6, java.util.concurrent.TimeUnit.MILLISECONDS); Thread.sleep(ms / 6) }
         ShadowLooper.idleMainLooper()
     }
 
@@ -36,7 +37,7 @@ class ChupManHinhTest {
         val ctx = org.robolectric.RuntimeEnvironment.getApplication()
         if (style != null) Prefs.sp(ctx).edit().putInt("glass_style", style).putBoolean("tet2027_macdinh", true).commit()
         val ctl = Robolectric.buildActivity(MainActivity::class.java).setup()
-        idle(1500); Thread.sleep(2500); idle(1500)
+        idle(1500); Thread.sleep(2500); idle(1500); idle(1500)
         val a = ctl.get()
         val tabs = a.findViewById<TabLayout>(R.id.tabMain)
         val panes = listOf(R.id.paneClock, R.id.paneCal, R.id.paneWeather, R.id.paneWidget, R.id.paneSettings)

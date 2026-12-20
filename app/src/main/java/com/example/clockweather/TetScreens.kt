@@ -71,7 +71,8 @@ object TetScreens {
             f<TextView>(R.id.tvMonth)?.apply {
                 setTextColor(Tet.CREAM); setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
                 setShadowLayer(3f * d, 0f, 1f * d, 0x66500A00)
-                try { androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 15, 24, 1, android.util.TypedValue.COMPLEX_UNIT_SP) } catch (e: Throwable) { }
+                try { androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithDefaults(this, androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) } catch (e: Throwable) { }
+                textSize = 25f
             }
             for (id in intArrayOf(R.id.btnPrev, R.id.btnNext)) f<TextView>(id)?.apply { setTextColor(Tet.CREAM); textSize = 18f }
             Tet.deco(bar, R.drawable.tet_den_long_nho, 30f, 0.05f, 0.5f, 0f, 2f)

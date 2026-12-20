@@ -391,6 +391,7 @@ class CalPane(private val a: MainActivity) {
                 isClickable = true; setOnClickListener { openDay(big.c) }
             }
             glassBg(card, 30f, 0x88B0303A.toInt())
+            if (Tet.on) (card.background as? LiquidGlassDrawable)?.tetOverride = Tet.SURF_CREAM   // giao diện Tết: thẻ "Dịp sắp tới" màu kem như ảnh mẫu
             val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
             col.addView(TextView(a).apply { text = "DỊP SẮP TỚI"; textSize = 10f; setTextColor(0xFFFFE1C8.toInt()); setTypeface(typeface, Typeface.BOLD); letterSpacing = 0.1f })
             col.addView(TextView(a).apply { text = big.title; textSize = 19f; setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(1), 0, dp(2)) })

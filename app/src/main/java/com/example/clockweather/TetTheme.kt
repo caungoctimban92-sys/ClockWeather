@@ -141,6 +141,7 @@ object Tet {
      */
     fun deco(target: View, res: Int, w: Float, fx: Float, fy: Float, dx: Float = 0f, dy: Float = 0f, key: String = "", rot: Float = 0f, ax: Float = 0.5f, ay: Float = 0.5f) {
         val parent = target.parent as? ViewGroup ?: return
+        parent.setWillNotDraw(false)   // để lớp phủ (hình trang trí) luôn được vẽ, kể cả khi view cha không có nền
         val dr = try { target.context.getDrawable(res) } catch (e: Throwable) { null } ?: return
         val d = target.resources.displayMetrics.density
         val k = "deco:$key:$res:$fx:$fy"
@@ -223,8 +224,8 @@ object Tet {
         fun px(v: Float) = (v * d).toInt()
         tl.background = TetDrawable(d, 22f, SURF_BAR).apply { insetTop = 10f * d }
         tl.elevation = 0f
-        tl.setSelectedTabIndicator(null)
-        tl.setSelectedTabIndicatorHeight(0)
+        tl.setSelectedTabIndicator(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        tl.setSelectedTabIndicatorColor(Color.TRANSPARENT)
         tl.tabRippleColor = null
         tl.setPadding(px(6f), px(18f), px(6f), px(6f))
         tl.clipToPadding = false; tl.clipChildren = false
