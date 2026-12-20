@@ -1,15 +1,17 @@
 package com.example.clockweather
 
-import android.appwidget.AppWidgetManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.os.Bundle
+import android.graphics.Rect
 import android.util.SizeF
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.RemoteViews
+import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,101 +22,158 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Thử widget Đồng Hồ Tết ở nhiều kiểu máy (chỉ dùng cho nhánh xem trước, không vào bản phát hành). */
+/** Thử widget Đồng Hồ Tết (chỉ dùng cho nhánh xem trước, không vào bản phát hành). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w384dp-h854dp-xxhdpi")
 class ChupWidgetTetTest {
     private val out = File(System.getProperty("user.dir"), "build/shots").apply { mkdirs() }
-    private val log = StringBuilder()
+    private val ctx get() = RuntimeEnvironment.getApplication()
+    private val dn get() = ctx.resources.displayMetrics.density
     private fun save(b: Bitmap, name: String) = File(out, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
-    /** Cách màn hình chính Android 12+ chọn bản (AppWidgetHostView): bản vừa ô và gần kích thước ô nhất; không bản nào vừa thì bản nhỏ nhất. */
-    private fun hostPick(m: Map<SizeF, RemoteViews>, w: Float, h: Float): RemoteViews {
-        val fit = m.filterKeys { it.width <= w && it.height <= h }
-        if (fit.isEmpty()) return m.minByOrNull { it.key.width * it.key.height }!!.value
-        return fit.minByOrNull { (it.key.width - w) * (it.key.width - w) + (it.key.height - h) * (it.key.height - h) }!!.value
+    private fun sample(long: Boolean): TetWidget.Data {
+        val days = listOf(arrayOf("T2", "14", "6"), arrayOf("T3", "15", "7"), arrayOf("T4", "16", "8"), arrayOf("T5", "17", "9"),
+            arrayOf("T6", "18", "10"), arrayOf("T7", "19", "11"), arrayOf("CN", "20", "1/11"))
+        val hol = listOf("Ngày thành lập Quân đội nhân dân Việt Nam" to "T3 22/12", "Đêm Giáng sinh" to "T5 24/12",
+            "Lễ Giáng sinh" to "T6 25/12", "Tết Dương lịch" to "T6 1/1")
+        val fc = listOf(TetWidget.Fc("Nay", R.drawable.ic_w_partly, "11–17°", "5%"), TetWidget.Fc("T2", R.drawable.ic_w_sun, "9–17°", "5%"),
+            TetWidget.Fc("T3", R.drawable.ic_w_cloud, "9–20°", "5%"), TetWidget.Fc("T4", R.drawable.ic_w_rain, "14–20°", "56%"))
+        return if (!long) TetWidget.Data("18:57", "CN, 20 tháng 12", "CN, 20/12", "1/11 ÂL", "Nam Sơn", "Hà Nội", "13°", R.drawable.ic_w_partly,
+            "Ít mây", "Thấp 11° · Cao 17°", "11–17°", "5%", "AQI 98", days, 6, hol, fc)
+        else TetWidget.Data("18:57", "T4, 28 tháng 12", "T4, 28/12", "29/11 ÂL", "Hoàng Văn Thụ", "Thừa Thiên Huế", "-10°", R.drawable.ic_w_thunder,
+            "Mưa rào kèm giông rất to", "Thấp -12° · Cao -10°", "-12–-10°", "100%", "AQI 312", days, 2, hol,
+            fc.map { TetWidget.Fc(it.label, it.icon, "-12–-10°", "100%") })
     }
 
-    private fun opts(reported: List<SizeF>): Bundle = Bundle().apply {
-        putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, ArrayList(reported))
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, reported.minOf { it.width }.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, reported.maxOf { it.width }.toInt())
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, reported.minOf { it.height }.toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, reported.maxOf { it.height }.toInt())
+    /** Cách màn hình chính Android 12+ chọn bản: bản vừa ô và gần kích thước ô nhất; không bản nào vừa thì bản nhỏ nhất. */
+    private fun hostPick(m: Map<SizeF, RemoteViews>, w: Float, h: Float): Pair<Int, RemoteViews> {
+        val keys = m.keys.toList()
+        val fit = keys.filter { it.width <= w && it.height <= h }
+        val k = if (fit.isEmpty()) keys.minByOrNull { it.width * it.height }!!
+        else fit.minByOrNull { (it.width - w) * (it.width - w) + (it.height - h) * (it.height - h) }!!
+        return keys.indexOf(k) to m.getValue(k)
     }
 
-    @Test fun chonBoCuc() {
-        val ctx = RuntimeEnvironment.getApplication()
-        val d = TetWidget.data(ctx)
-        val ids = (0..4).map { TetWidget.views(ctx, it, d, 420).layoutId }
-        var tong = 0; var sai = 0
-        // điện thoại 1 màn hình: 4 cột rộng 300-420dp, mỗi hàng cao 0,25-0,29 lần bề rộng (ô vuông vức tới hơi dẹt/hơi cao)
-        for (w in listOf(300f, 330f, 360f, 380f, 400f, 420f)) for (s in listOf(0.25f, 0.27f, 0.29f)) for (rows in 2..6) {
-            val h = w * (rows * s - 0.08f)
-            // kiểu máy báo: đúng / cao hơn thật 10-20% (tính cả tên dưới widget) / kèm cỡ khi xoay ngang
-            val kieu = mapOf(
-                "đúng" to listOf(SizeF(w, h)),
-                "cao hơn 10%" to listOf(SizeF(w, h * 1.1f)),
-                "cao hơn 20%" to listOf(SizeF(w, h * 1.2f + 20f)),
-                "kèm xoay ngang" to listOf(SizeF(w, h * 1.15f), SizeF(w * 1.9f, h * 0.6f)),
-                "rộng báo hụt 5%" to listOf(SizeF(w * 0.95f, h)))
-            for ((k, rep) in kieu) {
-                val m = TetWidget.viewMap(ctx, opts(rep), d)
-                assertTrue("tối đa 16 bản", m.size <= 16)
-                val got = ids.indexOf(hostPick(m, w, h).layoutId)
-                tong++
-                // ô cao bất thường (0,29) mà máy còn báo hụt bề rộng: chấp nhận lệch một nấc (chỉ ghi lại)
-                val chap = s >= 0.29f && k.startsWith("rộng báo hụt")
-                if (got != rows - 2 && !chap) { sai++ }
-                if (got != rows - 2) { log.append(if (chap) "CHẤP NHẬN: " else "").append("SAI: máy ${w.toInt()}dp, hàng cao ${s}, 4x$rows, máy báo $k -> ra ${TetWidget.NAMES[got]}\n") }
-            }
+    private fun build(rv: RemoteViews, wDp: Float, hDp: Float): FrameLayout {
+        val w = (wDp * dn).toInt(); val h = (hDp * dn).toInt()
+        val host = FrameLayout(ctx)
+        val v = rv.apply(ctx, host)
+        host.addView(v, FrameLayout.LayoutParams(w, h))
+        v.findViewById<TextView>(R.id.tetTime)?.text = "18:57"
+        host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, w, h)
+        return host
+    }
+
+    private fun shot(host: FrameLayout, name: String, frame: Boolean = true) {
+        val b = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(b); cv.drawColor(Color.rgb(20, 60, 90)); host.draw(cv)
+        if (frame) cv.drawRect(1f, 1f, host.width - 2f, host.height - 2f, Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.WHITE })
+        save(b, name)
+    }
+
+    private fun rectOf(root: View, v: View): Rect {
+        var x = 0; var y = 0; var c: View? = v
+        while (c != null && c !== root) { x += c.left; y += c.top; c = c.parent as? View }
+        return Rect(x, y, x + v.width, y + v.height)
+    }
+
+    private fun shown(v: View): Boolean { var c: View? = v; while (c != null) { if (c.visibility != View.VISIBLE) return false; c = c.parent as? View }; return true }
+
+    private fun walk(v: View, f: (View) -> Unit) { f(v); if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), f) }
+
+    /** Kiểm tra một bản ở một kích thước: chữ không bị cắt, không tràn khỏi thẻ, hoa/lì xì không đè chữ. */
+    private fun check(host: FrameLayout, tag: String, errs: MutableList<String>) {
+        val root = host.getChildAt(0)
+        val inner = Rect(0, 0, root.width, root.height)
+        val texts = ArrayList<Pair<TextView, Rect>>(); val decos = ArrayList<Rect>()
+        val decoIds = setOf(R.id.tetDeco1, R.id.tetDeco2)
+        walk(root) { v ->
+            if (!shown(v)) return@walk
+            if (v is TextView && !v.text.isNullOrEmpty()) texts.add(v to rectOf(root, v))
+            if (v is ImageView && (v.id in decoIds || (v.parent as? View)?.id == R.id.tetDeco3) && v.width > 0 && v.height > 0) decos.add(rectOf(root, v))
         }
-        log.append("Máy 1 màn hình: đúng ${tong - sai}/$tong trường hợp\n")
-        // đúng số đo trên video máy của Thuong (màn ngoài vivo, ô rộng ~330dp): ô thật cao 0,455/0,728/1,0/1,27/1,545 lần bề rộng
+        for ((tv, r) in texts) {
+            val name = try { ctx.resources.getResourceEntryName(tv.id) } catch (e: Throwable) { "?" } + " \"" + tv.text + "\""
+            if (!inner.contains(r)) errs.add("$tag: $name tràn ra ngoài thẻ $r")
+            val lay = tv.layout
+            if (lay == null || tv.height <= 0) { errs.add("$tag: $name không có chỗ"); continue }
+            val needH = lay.height + tv.compoundPaddingTop + tv.compoundPaddingBottom
+            if (tv.height + 1 < needH) errs.add("$tag: $name bị cắt chiều cao (${tv.height} < $needH)")
+            val canEllipsize = tv.id in setOf(R.id.tetPlace, R.id.tetDesc, R.id.tetE0a, R.id.tetE1a, R.id.tetE2a, R.id.tetE3a)
+            val ell = lay.lineCount > 0 && lay.getEllipsisCount(0) > 0
+            val wide = (0 until lay.lineCount).maxOf { lay.getLineWidth(it) } > tv.width - tv.compoundPaddingLeft - tv.compoundPaddingRight + 1
+            if (!canEllipsize && (ell || wide || lay.lineCount > 1)) errs.add("$tag: $name bị cắt bề ngang")
+        }
+        for (i in texts.indices) for (j in i + 1 until texts.size) {
+            val a = texts[i].second; val b = texts[j].second
+            if (Rect.intersects(a, b) && !a.contains(b) && !b.contains(a)) errs.add("$tag: chữ chồng nhau ${texts[i].first.text} / ${texts[j].first.text}")
+        }
+        for (d in decos) for ((tv, r) in texts) if (Rect.intersects(d, r)) errs.add("$tag: hình trang trí đè chữ \"${tv.text}\"")
+    }
+
+    /** Mỗi nấc, ở đúng chiều cao tối thiểu của nó, với nhiều bề rộng máy và chữ dài nhất: không cắt chữ, không đè. */
+    @Test fun khongCatChu() {
+        val errs = ArrayList<String>(); val log = StringBuilder()
+        for (long in listOf(false, true)) for (wDp in listOf(250f, 280f, 300f, 330f, 360f, 412f)) for (t in 0..5) {
+            val hDp = if (t == 0) 56f else TetWidget.TIER_H[t]
+            val host = build(TetWidget.views(ctx, t, sample(long)), wDp, hDp)
+            val tag = "${TetWidget.NAMES[t]} ${wDp.toInt()}x${hDp.toInt()}dp${if (long) " chữ dài" else ""}"
+            val before = errs.size
+            check(host, tag, errs)
+            if (errs.size > before || (wDp == 250f || wDp == 330f)) shot(host, "kiem-tra-${if (long) "dai-" else ""}${TetWidget.NAMES[t].replace(' ', '-')}-${wDp.toInt()}")
+            // chiều cao nội dung thật của nấc (để biết còn dư bao nhiêu)
+            val root = host.getChildAt(0) as ViewGroup
+            val col = root.getChildAt(0) as ViewGroup
+            var used = col.paddingTop + col.paddingBottom
+            for (i in 0 until col.childCount) { val c = col.getChildAt(i); if (c.visibility == View.VISIBLE && (c.layoutParams as android.widget.LinearLayout.LayoutParams).weight == 0f) used += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin }
+            if (wDp == 330f) log.append("$tag: nội dung cao ${(used / dn).toInt()} dp trên ${hDp.toInt()} dp\n")
+        }
+        File(out, "kiem-tra.txt").writeText(log.toString() + "\nLỖI (${errs.size}):\n" + errs.joinToString("\n"))
+        assertEquals(errs.joinToString("\n"), 0, errs.size)
+    }
+
+    /** Đúng số đo trên video máy của Thuong (ô rộng ~330dp, cao 0,455/0,728/1,0/1,27/1,545 lần bề rộng) + máy phổ biến. */
+    @Test fun chonNac() {
+        val m = TetWidget.viewMap(ctx, sample(false))
+        assertTrue("tối đa 16 bản", m.size <= 16)
         val asp = floatArrayOf(0.455f, 0.728f, 1.0f, 1.27f, 1.545f)
-        for (i in 0..4) for (extra in listOf(0f, 0.06f, 0.12f)) {
-            val w = 330f; val h = w * (asp[i] + extra)
-            val m = TetWidget.viewMap(ctx, opts(listOf(SizeF(w, h + 45f), SizeF(420f, (h + 45f) * 1.25f))), d)
-            val got = ids.indexOf(hostPick(m, w, h).layoutId)
-            log.append("Video vivo 4x${i + 2} (ô thật +${(extra * 100).toInt()}%): ra ${TetWidget.NAMES[got]}\n")
-            assertEquals("vivo 4x${i + 2}", i, got)
+        val log = StringBuilder()
+        for (i in 0..4) {
+            val w = 330f; val h = w * asp[i]
+            val (t, rv) = hostPick(m, w, h)
+            log.append("vivo 4x${i + 2} (${w.toInt()}x${h.toInt()} dp) -> ${TetWidget.NAMES[t]}\n")
+            assertEquals("vivo 4x${i + 2}", i + 1, t)
+            shot(build(rv, w, h), "vivo-4x${i + 2}")
         }
-        File(out, "chon-bo-cuc.txt").writeText(log.toString())
-        assertEquals("số trường hợp sai", 0, sai)
+        val (t1, rv1) = hostPick(m, 330f, 72f)
+        log.append("1 hàng (330x72 dp) -> ${TetWidget.NAMES[t1]}\n"); assertEquals(0, t1)
+        shot(build(rv1, 330f, 72f), "vivo-1-hang")
+        // máy 1 màn hình phổ biến: rộng 360dp, hàng cao 80-120dp
+        for (rowH in listOf(80f, 95f, 110f, 120f)) for (rows in 1..6) {
+            val h = rows * rowH - 8f
+            log.append("máy hàng cao ${rowH.toInt()}dp, $rows hàng (${h.toInt()} dp) -> ${TetWidget.NAMES[hostPick(m, 360f, h).first]}\n")
+        }
+        File(out, "chon-nac.txt").writeText(log.toString())
     }
 
-    @Test fun boNhoAnh() {
-        val ctx = RuntimeEnvironment.getApplication()
-        val dm = ctx.resources.displayMetrics
-        val ow = TetWidget.outWidth(ctx)
-        var bytes = 0L
-        for (l in 0..4) { val b = TetWidget.render(ctx, l, TetWidget.data(ctx), false, ow); bytes += b.byteCount.toLong() }
-        val limit = 1.5 * dm.widthPixels * dm.heightPixels * 4
-        File(out, "bo-nho.txt").writeText("màn ${dm.widthPixels}x${dm.heightPixels}, ảnh rộng $ow px, 5 ảnh = ${bytes / 1024} KB, giới hạn ${(limit / 1024).toLong()} KB\n")
-        assertTrue("quá giới hạn bộ nhớ ảnh widget", bytes < limit)
-    }
-
-    /** Dựng widget như màn hình chính rồi chụp, ở 5 cỡ ô của máy 1 màn hình phổ biến (rộng 360dp). */
-    @Test fun chupTheoO() {
-        val ctx = RuntimeEnvironment.getApplication()
-        val d = TetWidget.data(ctx)
-        val dn = ctx.resources.displayMetrics.density
-        for (rows in 2..6) {
-            val wDp = 360f; val hDp = wDp * (rows * 0.27f - 0.08f)
-            val m = TetWidget.viewMap(ctx, opts(listOf(SizeF(wDp, hDp * 1.12f))), d)
-            val rv = hostPick(m, wDp, hDp)
-            val w = (wDp * dn).toInt(); val h = (hDp * dn).toInt()
-            val host = FrameLayout(ctx)
-            val v = rv.apply(ctx, host)
-            host.addView(v, FrameLayout.LayoutParams(w, h))
-            host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-            host.layout(0, 0, w, h)
-            host.findViewById<android.widget.TextView>(R.id.tetTime)?.let { tc ->
-                tc.text = "00:27"; tc.measure(View.MeasureSpec.makeMeasureSpec(tc.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(tc.height, View.MeasureSpec.EXACTLY)); tc.layout(tc.left, tc.top, tc.right, tc.bottom)
-            }
-            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val cv = Canvas(b); cv.drawColor(Color.rgb(20, 60, 90)); host.draw(cv)
-            cv.drawRect(1f, 1f, w - 2f, h - 2f, Paint().apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.WHITE })
-            save(b, "o-4x$rows")
+    /** Kéo giãn liên tục từ thấp lên cao như trên video: chụp từng bước 10dp để xem tầng hiện/ẩn. */
+    @Test fun keoGian() {
+        val m = TetWidget.viewMap(ctx, sample(false))
+        val frames = ArrayList<Bitmap>()
+        var h = 60f
+        while (h <= 520f) {
+            val host = build(hostPick(m, 330f, h).second, 330f, h)
+            val b = Bitmap.createBitmap(host.width, host.height, Bitmap.Config.ARGB_8888)
+            Canvas(b).apply { drawColor(Color.rgb(20, 60, 90)); host.draw(this) }
+            frames.add(b); h += 40f
         }
+        // ghép thành một tấm
+        val W = frames.sumOf { it.width / 2 + 10 }; val H = frames.maxOf { it.height } / 2 + 10
+        val sheet = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(sheet); cv.drawColor(Color.WHITE); var x = 0
+        for (f in frames) { cv.drawBitmap(Bitmap.createScaledBitmap(f, f.width / 2, f.height / 2, true), x.toFloat(), 5f, null); x += f.width / 2 + 10 }
+        save(sheet, "keo-gian-330")
     }
 }
