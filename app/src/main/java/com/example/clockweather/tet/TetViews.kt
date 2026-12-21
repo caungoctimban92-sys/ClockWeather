@@ -27,7 +27,7 @@ object TetViews {
     private val FR = intArrayOf(R.id.f0r, R.id.f1r, R.id.f2r, R.id.f3r)
     private val FP = intArrayOf(R.id.f0p, R.id.f1p, R.id.f2p, R.id.f3p)
 
-    private const val TXT = 0xFFFFF6EC.toInt(); private const val SOFT = 0xFFE2C9B6.toInt(); private const val DIM = 0xFFD9BCA6.toInt()
+    private const val TXT = 0xFFFFFFFF.toInt(); private const val SOFT = 0xFFF8E8DC.toInt(); private const val DIM = 0xFFF2DFD0.toInt()
     private const val TODAY = 0xFF5A220C.toInt(); private const val TODAY2 = 0xFF7A3612.toInt()
 
     fun layoutOf(l: TetLevel) = when (l) {
