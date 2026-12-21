@@ -167,13 +167,6 @@ class TetWidget : AppWidgetProvider() {
                         rv.setViewVisibility(e[0], View.VISIBLE); rv.setTextViewText(e[1], h.first); rv.setTextViewText(e[2], "• " + h.second)
                     } else rv.setViewVisibility(e[0], View.GONE)
                 }
-<<<<<<< HEAD
-                // hoa trang trí ở khoảng thừa: chỉ bật khi nấc chắc chắn còn đủ chỗ (không hiện thành chấm nhỏ)
-                //  4x2, 4x3: không; 4x4: hoa mai, dồn hết khoảng thừa lên trên sự kiện; 4x5, 4x6: hoa mai + lì xì
-                rv.setViewVisibility(R.id.tetDeco2, if (tier >= T4) View.VISIBLE else View.GONE)
-                rv.setViewVisibility(R.id.tetDeco3, if (tier >= T5) View.VISIBLE else View.GONE)
-                rv.setViewVisibility(R.id.tetGapB, if (tier == T4) View.GONE else View.VISIBLE)
-=======
                 // đường phân tách và trang trí 3D, bật theo nấc (chỉ khi chắc chắn còn chỗ, không đè chữ)
                 fun show(id: Int, on: Boolean) = rv.setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
                 show(R.id.tetDiv1, tier >= T3)          // đồng xu giữa đầu và lịch tuần
@@ -182,7 +175,6 @@ class TetWidget : AppWidgetProvider() {
                 show(R.id.tetDecoQue, tier == T4 || tier == T5) // ống quẻ xăm dưới sự kiện
                 show(R.id.tetDiv3, tier >= T6)          // nút thắt trước dự báo
                 show(R.id.tetDecoBR, tier >= T6)        // hoa mai góc dưới phải (cạnh thẻ dự báo)
->>>>>>> widget-tet-kinh
                 // dự báo 4 ngày
                 rv.setViewVisibility(R.id.tetFc, if (tier >= T6) View.VISIBLE else View.GONE)
                 if (tier >= T6) for (i in 0 until 4) {

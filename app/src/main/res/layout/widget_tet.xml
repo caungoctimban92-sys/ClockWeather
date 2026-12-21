@@ -62,21 +62,12 @@
                     <TextView android:id="@+id/tetTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="27dp" android:textColor="#F8E3B0" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
                     <ImageView android:id="@+id/tetIcon" android:layout_width="32dp" android:layout_height="28dp" android:layout_marginStart="3dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
                 </LinearLayout>
-<<<<<<< HEAD
-                <TextView android:id="@+id/tetDesc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginTop="2dp" android:maxWidth="130dp" android:singleLine="true" android:ellipsize="end" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
-                <TextView android:id="@+id/tetHiLo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#F7E0CB" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:layout_marginTop="2dp" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="18dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:background="@drawable/tetw_pill" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="5dp" android:paddingEnd="7dp">
-                        <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/ic_i_drop" android:tint="#9FD3FF" android:importantForAccessibility="no" />
-                        <TextView android:id="@+id/tetRain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginStart="2dp" />
-=======
                 <TextView android:id="@+id/tetDesc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11.5dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginTop="2dp" android:maxWidth="130dp" android:singleLine="true" android:ellipsize="end" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
                 <TextView android:id="@+id/tetHiLo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#E6FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:layout_marginTop="2dp" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="18dp" android:layout_marginTop="5dp" android:orientation="horizontal">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:background="@drawable/tetw_glass_pill" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="7dp">
                         <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/ic_i_drop" android:tint="#A9D8FF" android:importantForAccessibility="no" />
                         <TextView android:id="@+id/tetRain" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginStart="3dp" />
->>>>>>> widget-tet-kinh
                     </LinearLayout>
                     <TextView android:id="@+id/tetAqi" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginStart="5dp"
                         android:gravity="center_vertical" android:paddingStart="7dp" android:paddingEnd="7dp" android:background="@drawable/tetw_glass_pill"
@@ -168,15 +159,6 @@
 
         <!-- Tầng 4: dự báo -->
         <LinearLayout android:id="@+id/tetFc" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-<<<<<<< HEAD
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="2.5dp" android:background="@drawable/tetw_tile" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="4dp">
-                <TextView android:id="@+id/tetF0a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="3dp" android:paddingEnd="3dp">
-                    <ImageView android:id="@+id/tetF0i" android:layout_width="17dp" android:layout_height="17dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/tetF0b" android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:layout_marginStart="1dp" android:gravity="center"
-                        android:textSize="11dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
-                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11dp" android:autoSizeStepGranularity="0.5dp" />
-=======
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="0dp" android:background="@drawable/tetw_glass_card" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/tetF0a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11dp" android:textColor="#FCEEDA" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
                 <ImageView android:id="@+id/tetF0i" android:layout_width="26dp" android:layout_height="22dp" android:layout_marginTop="3dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
@@ -186,18 +168,8 @@
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_i_drop" android:tint="#A9D8FF" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/tetF0c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:textSize="9.5dp" android:textColor="#CFE8FF" android:includeFontPadding="false" android:maxLines="1" />
->>>>>>> widget-tet-kinh
                 </LinearLayout>
             </LinearLayout>
-<<<<<<< HEAD
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="2.5dp" android:background="@drawable/tetw_tile" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="4dp">
-                <TextView android:id="@+id/tetF1a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="3dp" android:paddingEnd="3dp">
-                    <ImageView android:id="@+id/tetF1i" android:layout_width="17dp" android:layout_height="17dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/tetF1b" android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:layout_marginStart="1dp" android:gravity="center"
-                        android:textSize="11dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
-                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11dp" android:autoSizeStepGranularity="0.5dp" />
-=======
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:background="@drawable/tetw_glass_card" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/tetF1a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11dp" android:textColor="#FCEEDA" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
                 <ImageView android:id="@+id/tetF1i" android:layout_width="26dp" android:layout_height="22dp" android:layout_marginTop="3dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
@@ -207,18 +179,8 @@
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_i_drop" android:tint="#A9D8FF" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/tetF1c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:textSize="9.5dp" android:textColor="#CFE8FF" android:includeFontPadding="false" android:maxLines="1" />
->>>>>>> widget-tet-kinh
                 </LinearLayout>
             </LinearLayout>
-<<<<<<< HEAD
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="2.5dp" android:background="@drawable/tetw_tile" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="4dp">
-                <TextView android:id="@+id/tetF2a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="3dp" android:paddingEnd="3dp">
-                    <ImageView android:id="@+id/tetF2i" android:layout_width="17dp" android:layout_height="17dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/tetF2b" android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:layout_marginStart="1dp" android:gravity="center"
-                        android:textSize="11dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
-                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11dp" android:autoSizeStepGranularity="0.5dp" />
-=======
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:background="@drawable/tetw_glass_card" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/tetF2a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11dp" android:textColor="#FCEEDA" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
                 <ImageView android:id="@+id/tetF2i" android:layout_width="26dp" android:layout_height="22dp" android:layout_marginTop="3dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
@@ -228,18 +190,8 @@
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_i_drop" android:tint="#A9D8FF" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/tetF2c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:textSize="9.5dp" android:textColor="#CFE8FF" android:includeFontPadding="false" android:maxLines="1" />
->>>>>>> widget-tet-kinh
                 </LinearLayout>
             </LinearLayout>
-<<<<<<< HEAD
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="2.5dp" android:background="@drawable/tetw_tile" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="4dp">
-                <TextView android:id="@+id/tetF3a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="18dp" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="3dp" android:paddingEnd="3dp">
-                    <ImageView android:id="@+id/tetF3i" android:layout_width="17dp" android:layout_height="17dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/tetF3b" android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:layout_marginStart="1dp" android:gravity="center"
-                        android:textSize="11dp" android:textColor="#6E1A12" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1"
-                        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="11dp" android:autoSizeStepGranularity="0.5dp" />
-=======
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:background="@drawable/tetw_glass_card" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="2dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/tetF3a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11dp" android:textColor="#FCEEDA" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
                 <ImageView android:id="@+id/tetF3i" android:layout_width="26dp" android:layout_height="22dp" android:layout_marginTop="3dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
@@ -249,7 +201,6 @@
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_i_drop" android:tint="#A9D8FF" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/tetF3c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:textSize="9.5dp" android:textColor="#CFE8FF" android:includeFontPadding="false" android:maxLines="1" />
->>>>>>> widget-tet-kinh
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
