@@ -1,0 +1,5 @@
+4x2: cần tối thiểu -1 dp (ngưỡng hiện tại 0)
+4x3: cần tối thiểu -1 dp (ngưỡng hiện tại 212)
+4x4: cần tối thiểu -1 dp (ngưỡng hiện tại 312)
+4x5: cần tối thiểu -1 dp (ngưỡng hiện tại 392)
+4x6: cần tối thiểu -1 dp (ngưỡng hiện tại 470)
