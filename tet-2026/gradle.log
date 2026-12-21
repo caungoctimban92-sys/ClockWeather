@@ -12,6 +12,7 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
+> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
@@ -20,11 +21,10 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebug
 > Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:processDebugManifestForPackage
-> Task :app:mergeDebugResources
 > Task :app:mergeDebugAssets
 > Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
@@ -78,46 +78,16 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:bundleDebugClassesToRuntimeJar
-> Task :app:compileDebugUnitTestKotlin FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797854255138.json
+> Task :app:bundleDebugClassesToCompileJar
 
-FAILURE: Build failed with an exception.
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/example/clockweather/ChupTet2026Test.kt:86:13 Variable 'evNames' is never used
 
-* What went wrong:
-Execution failed for task ':app:compileDebugUnitTestKotlin'.
-> Could not resolve all files for configuration ':app:debugUnitTestCompileClasspath'.
-   > Could not resolve junit:junit:4.13.2.
-     Required by:
-         project :app
-      > Could not resolve junit:junit:4.13.2.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve org.robolectric:robolectric:4.14.1.
-     Required by:
-         project :app
-      > Could not resolve org.robolectric:robolectric:4.14.1.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/org/robolectric/robolectric/4.14.1/robolectric-4.14.1.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/org/robolectric/robolectric/4.14.1/robolectric-4.14.1.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1.
-     Required by:
-         project :app
-      > Could not resolve org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.8.1/kotlinx-coroutines-test-1.8.1.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.8.1/kotlinx-coroutines-test-1.8.1.pom'. Received status code 429 from server: Too Many Requests
-   > Could not resolve org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1.
-     Required by:
-         project :app > org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.6.4
-      > Could not resolve org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.8.1/kotlinx-coroutines-test-1.8.1.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.8.1/kotlinx-coroutines-test-1.8.1.pom'. Received status code 429 from server: Too Many Requests
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797854371943.json
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 1m 21s
-25 actionable tasks: 25 executed
+BUILD SUCCESSFUL in 2m 33s
+27 actionable tasks: 27 executed

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:00:48" hostname="runnervmee2he" time="71.25">
+  <properties/>
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="11.368"/>
+  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="55.028"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="3.582"/>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="1.272"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
