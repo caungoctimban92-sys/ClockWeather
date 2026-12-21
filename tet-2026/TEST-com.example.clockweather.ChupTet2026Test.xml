@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupTet2026Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:44:38" hostname="runnervmee2he" time="92.33">
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-21T12:50:20" hostname="ip-10-0-142-68" time="78.0">
   <properties/>
-  <testcase name="xemTruocTrongApp" classname="com.example.clockweather.ChupTet2026Test" time="11.48"/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="3.328"/>
-  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="70.927"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="4.823"/>
-  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="1.772"/>
+  <testcase name="xemTruocTrongApp" classname="com.example.clockweather.ChupTet2026Test" time="8.103"/>
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="2.532"/>
+  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="62.075"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="3.908"/>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="1.382"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

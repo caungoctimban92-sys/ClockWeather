@@ -12,19 +12,19 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:processDebugManifestForPackage
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugResources
 > Task :app:mergeDebugAssets
 > Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
@@ -77,8 +77,8 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/WeatherRepo.kt:318:50 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
 
 > Task :app:compileDebugUnitTestKotlin
@@ -87,7 +87,7 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/exam
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797856995783.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797857357165.json
 
-BUILD SUCCESSFUL in 2m 59s
+BUILD SUCCESSFUL in 2m 23s
 27 actionable tasks: 27 executed
