@@ -172,9 +172,9 @@ class TetWidget : AppWidgetProvider() {
                 show(R.id.tetDiv1, tier >= T3)          // đồng xu giữa đầu và lịch tuần
                 show(R.id.tetDecoScroll, tier >= T3)    // câu đối dọc mép phải
                 show(R.id.tetDiv2, tier >= T4)          // nút thắt trước sự kiện
-                show(R.id.tetDecoQue, tier == T4 || tier == T5) // ống quẻ xăm dưới sự kiện
+                show(R.id.tetDecoQue, tier >= T4)       // ống quẻ xăm + hoa mai, góc dưới phải khoảng trống dưới sự kiện
+                show(R.id.tetDecoQueMai, tier >= T4)
                 show(R.id.tetDiv3, tier >= T6)          // nút thắt trước dự báo
-                show(R.id.tetDecoBR, tier >= T6)        // hoa mai góc dưới phải (cạnh thẻ dự báo)
                 // dự báo 4 ngày
                 rv.setViewVisibility(R.id.tetFc, if (tier >= T6) View.VISIBLE else View.GONE)
                 if (tier >= T6) for (i in 0 until 4) {

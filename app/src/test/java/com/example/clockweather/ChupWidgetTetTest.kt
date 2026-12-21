@@ -89,7 +89,7 @@ class ChupWidgetTetTest {
         val inner = root.findViewById<View>(R.id.tetContent)?.let { Rect(it.paddingLeft - 1, it.paddingTop - 1, root.width - it.paddingRight + 1, root.height - it.paddingBottom + 1) }
             ?: Rect(0, 0, root.width, root.height)
         val texts = ArrayList<Pair<TextView, Rect>>(); val decos = ArrayList<Rect>()
-        val decoIds = setOf(R.id.tetDeco1, R.id.tetDecoTL, R.id.tetDecoFret, R.id.tetDecoScroll, R.id.tetDecoBL, R.id.tetDecoBR, R.id.tetDecoQue)
+        val decoIds = setOf(R.id.tetDeco1, R.id.tetDecoTL, R.id.tetDecoFret, R.id.tetDecoScroll, R.id.tetDecoBL, R.id.tetDecoQue, R.id.tetDecoQueMai)
         walk(root) { v ->
             if (!shown(v)) return@walk
             if (v is TextView && !v.text.isNullOrEmpty()) texts.add(v to rectOf(root, v))

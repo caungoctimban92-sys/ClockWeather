@@ -2,10 +2,9 @@
 <!-- Đồng Hồ Tết, phong cách kính 3D (5 nấc 4x2 -> 4x6). Bốn lớp, từ dưới lên:
      1. NỀN GẤM: nền của tetRoot (@drawable/tetw_bg_gam), bo 22dp, cắt mọi thứ bên trong (clipToOutline).
      2. KHUNG: viền đôi vàng kim + quầng sáng trong (tetFrame, @drawable/tetw_frame).
-     3. TRANG TRÍ 3D: cành mai đào góc trên trái, hoa văn góc trên phải, câu đối dọc mép phải, lì xì góc dưới trái,
-        hoa mai góc dưới phải. Chỉ nằm trong phần lề quanh nội dung, nên không che chữ hay số.
+     3. TRANG TRÍ 3D: cành mai đào góc trên trái, hoa văn góc trên phải, câu đối dọc mép phải, lì xì góc dưới trái. Chỉ nằm trong phần lề quanh nội dung, nên không che chữ hay số.
      4. NỘI DUNG KÍNH: chữ cỡ cố định theo dp; các tầng bật/tắt theo chiều cao ô (TetWidget.TIER_H).
-        Ống quẻ xăm nằm trong khoảng trống riêng dưới danh sách sự kiện, chỉ hiện khi có chỗ. -->
+        Hoa mai + ống quẻ xăm nằm trong khoảng trống riêng dưới danh sách sự kiện (góc dưới phải), chỉ hiện khi có chỗ. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tetRoot"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/tetw_bg_gam" android:clipToOutline="true" android:clipChildren="true">
@@ -27,9 +26,6 @@
         <ImageView android:id="@+id/tetDecoBL" android:layout_width="wrap_content" android:layout_height="18dp" android:layout_gravity="bottom|start"
             android:layout_marginBottom="7dp" android:layout_marginStart="7dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
             android:src="@drawable/tetw_lixi2" android:importantForAccessibility="no" />
-        <ImageView android:id="@+id/tetDecoBR" android:layout_width="wrap_content" android:layout_height="17dp" android:layout_gravity="bottom|end"
-            android:layout_marginBottom="7dp" android:layout_marginEnd="7dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
-            android:src="@drawable/tetw_mai" android:importantForAccessibility="no" />
     </FrameLayout>
 
     <!-- 4. NỘI DUNG -->
@@ -154,8 +150,12 @@
         <FrameLayout android:id="@+id/tetGapB" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:paddingTop="3dp" android:paddingBottom="3dp">
             <ImageView android:id="@+id/tetDiv3" android:layout_width="match_parent" android:layout_height="10dp" android:layout_gravity="center_vertical"
                 android:src="@drawable/tetw_div_knot" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/tetDecoQue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
-                android:adjustViewBounds="true" android:maxHeight="34dp" android:scaleType="fitCenter" android:src="@drawable/tetw_ongbut" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end" android:orientation="horizontal" android:gravity="bottom">
+                <ImageView android:id="@+id/tetDecoQueMai" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:adjustViewBounds="true" android:maxHeight="22dp" android:scaleType="fitCenter" android:src="@drawable/tetw_mai" android:importantForAccessibility="no" />
+                <ImageView android:id="@+id/tetDecoQue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="2dp"
+                    android:adjustViewBounds="true" android:maxHeight="34dp" android:scaleType="fitCenter" android:src="@drawable/tetw_ongbut" android:importantForAccessibility="no" />
+            </LinearLayout>
         </FrameLayout>
 
         <!-- Tầng 4: dự báo -->
