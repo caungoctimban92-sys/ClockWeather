@@ -9,7 +9,4 @@
 4x5 330x375dp chữ dài: nội dung cao 288 dp trên 375 dp
 4x6 330x460dp chữ dài: nội dung cao 368 dp trên 460 dp
 
-LỖI (3):
-4x6 280x460dp: hình trang trí đè chữ "56%"
-4x6 280x460dp chữ dài: hình trang trí đè chữ "100%"
-4x6 300x460dp chữ dài: hình trang trí đè chữ "100%"
+LỖI (0):

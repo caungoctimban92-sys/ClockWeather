@@ -1,34 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-12-21T09:41:00" hostname="runnervmee2he" time="14.417">
+<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T09:43:55" hostname="runnervmee2he" time="17.458">
   <properties/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupWidgetTetTest" time="9.415"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupWidgetTetTest" time="4.312">
-    <failure message="java.lang.AssertionError: 4x6 280x460dp: hình trang trí đè chữ &quot;56%&quot;&#10;4x6 280x460dp chữ dài: hình trang trí đè chữ &quot;100%&quot;&#10;4x6 300x460dp chữ dài: hình trang trí đè chữ &quot;100%&quot; expected:&lt;0&gt; but was:&lt;3&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x6 280x460dp: hình trang trí đè chữ &quot;56%&quot;
-4x6 280x460dp chữ dài: hình trang trí đè chữ &quot;100%&quot;
-4x6 300x460dp chữ dài: hình trang trí đè chữ &quot;100%&quot; expected:&lt;0&gt; but was:&lt;3&gt;
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.failNotEquals(Assert.java:835)
-	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.example.clockweather.ChupWidgetTetTest.khongCatChu(ChupWidgetTetTest.kt:135)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
-	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
-	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
-	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
-	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
-	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
-	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
-	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
-	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-	at java.base/java.lang.Thread.run(Thread.java:840)
-</failure>
-  </testcase>
-  <testcase name="chonNac" classname="com.example.clockweather.ChupWidgetTetTest" time="0.69"/>
+  <testcase name="keoGian" classname="com.example.clockweather.ChupWidgetTetTest" time="10.245"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupWidgetTetTest" time="6.283"/>
+  <testcase name="chonNac" classname="com.example.clockweather.ChupWidgetTetTest" time="0.93"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
