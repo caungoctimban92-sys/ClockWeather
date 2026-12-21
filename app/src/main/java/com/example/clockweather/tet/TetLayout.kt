@@ -119,7 +119,7 @@ fun TetContent(s: TetUiState, level: TetLevel) {
         Column(GlanceModifier.fillMaxSize().padding(start = 15.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
             Header(ctx, s)
             if (level >= TetLevel.L43) {
-                VSpace(6.dp); Divider(); VSpace(6.dp)
+                VSpace(4.dp); Divider(); VSpace(4.dp)
                 WeekBar(s)
             }
             when (level) {
@@ -141,30 +141,30 @@ fun TetContent(s: TetUiState, level: TetLevel) {
 private fun Header(ctx: Context, s: TetUiState) {
     Row(GlanceModifier.fillMaxWidth()) {
         Column {
-            AndroidRemoteViews(clockViews(ctx))
-            VSpace(3.dp)
-            T(s.date, 12.5f, CREAM, FontWeight.Medium)
-            VSpace(7.dp)
-            Box(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_lunar)).padding(start = 11.dp, end = 11.dp, top = 3.dp, bottom = 3.dp)) {
+            AndroidRemoteViews(clockViews(ctx), GlanceModifier.size(112.dp, 46.dp))
+            VSpace(1.dp)
+            T(s.date, 12f, CREAM, FontWeight.Medium)
+            VSpace(6.dp)
+            Box(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_lunar)).padding(start = 11.dp, end = 11.dp, top = 2.dp, bottom = 2.dp)) {
                 T(s.lunar, 11f, LUNAR_TXT, FontWeight.Bold)
             }
         }
         GrowW()
         // cụm thời tiết: chạm để làm mới dữ liệu
         Column(horizontalAlignment = Alignment.End, modifier = GlanceModifier.clickable(refreshAction(ctx))) {
-            VSpace(14.dp) // chừa chỗ cho cành đào góc trên phải
+            VSpace(12.dp) // chừa chỗ cho cành đào góc trên phải
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(ImageProvider(s.icon), contentDescription = s.desc, modifier = GlanceModifier.size(38.dp, 32.dp), contentScale = ContentScale.Fit)
+                Image(ImageProvider(s.icon), contentDescription = s.desc, modifier = GlanceModifier.size(36.dp, 30.dp), contentScale = ContentScale.Fit)
                 HSpace(4.dp)
-                T(s.temp, 25f, WHITE, FontWeight.Bold)
+                T(s.temp, 24f, WHITE, FontWeight.Bold)
             }
-            VSpace(2.dp)
-            T(s.desc, 13f, WHITE, FontWeight.Bold)
-            VSpace(2.dp)
-            T(s.hiLo, 10.5f, SOFT)
-            VSpace(5.dp)
+            VSpace(1.dp)
+            T(s.desc, 12.5f, WHITE, FontWeight.Bold)
+            VSpace(1.dp)
+            T(s.hiLo, 10f, SOFT)
+            VSpace(4.dp)
             Row {
-                Row(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_pill)).padding(start = 6.dp, end = 7.dp, top = 3.dp, bottom = 3.dp),
+                Row(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_pill)).padding(start = 6.dp, end = 7.dp, top = 2.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Image(ImageProvider(R.drawable.ic_tet_umbrella), contentDescription = "Khả năng mưa", modifier = GlanceModifier.size(10.dp, 10.dp))
                     HSpace(3.dp)
@@ -172,7 +172,7 @@ private fun Header(ctx: Context, s: TetUiState) {
                 }
                 if (s.aqi != null) {
                     HSpace(5.dp)
-                    Box(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_pill)).padding(start = 7.dp, end = 7.dp, top = 3.dp, bottom = 3.dp)) {
+                    Box(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_pill)).padding(start = 7.dp, end = 7.dp, top = 2.dp, bottom = 2.dp)) {
                         T(s.aqi, 10f, WHITE, FontWeight.Medium)
                     }
                 }
@@ -195,16 +195,14 @@ private fun Divider() =
 // ---------------- thanh tuần ----------------
 @Composable
 private fun WeekBar(s: TetUiState) {
-    Row(GlanceModifier.fillMaxWidth().background(ImageProvider(R.drawable.tetw_g_week)).padding(4.dp)) {
+    Row(GlanceModifier.fillMaxWidth().background(ImageProvider(R.drawable.tetw_g_week)).padding(3.dp)) {
         s.week.forEach { d ->
-            var m = GlanceModifier.defaultWeight().padding(top = 4.dp, bottom = 4.dp)
-            if (d.today) m = GlanceModifier.defaultWeight().background(ImageProvider(R.drawable.tetw_g_today)).padding(top = 4.dp, bottom = 4.dp)
+            var m = GlanceModifier.defaultWeight().padding(top = 3.dp, bottom = 3.dp)
+            if (d.today) m = GlanceModifier.defaultWeight().background(ImageProvider(R.drawable.tetw_g_today)).padding(top = 3.dp, bottom = 3.dp)
             Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
-                T(d.dow, 10f, if (d.today) TODAY_TXT else SOFT, FontWeight.Medium)
-                VSpace(1.dp)
-                T(d.day, 15.5f, if (d.today) TODAY_TXT else WHITE, FontWeight.Bold)
-                VSpace(1.dp)
-                T(d.lunar, 8.5f, if (d.today) TODAY_TXT else DIM)
+                T(d.dow, 9.5f, if (d.today) TODAY_TXT else SOFT, FontWeight.Medium)
+                T(d.day, 15f, if (d.today) TODAY_TXT else WHITE, FontWeight.Bold)
+                T(d.lunar, 8f, if (d.today) TODAY_TXT else DIM)
             }
         }
     }
@@ -243,7 +241,7 @@ private fun Middle44(s: TetUiState) {
         YearStack(s.year, 40.dp)
         HSpace(10.dp)
         Column(GlanceModifier.defaultWeight()) { EventsTwoLine(s.events.take(4), narrow = true) }
-        Column(GlanceModifier.width(30.dp).height(104.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
+        Column(GlanceModifier.width(30.dp).height(100.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
             Deco(R.drawable.tetw_lixi_mai, 30.dp, 30.dp)
         }
     }
@@ -278,14 +276,14 @@ private fun Middle45(s: TetUiState) {
 @Composable
 private fun EventsTwoLine(list: List<TetEvent>, narrow: Boolean) {
     list.forEachIndexed { i, e ->
-        if (i > 0) VSpace(5.dp)
+        if (i > 0) VSpace(4.dp)
         Row(GlanceModifier.fillMaxWidth()) {
-            Image(ImageProvider(R.drawable.tetw_g_bar), contentDescription = "", modifier = GlanceModifier.size(2.5.dp, 26.dp), contentScale = ContentScale.FillBounds)
+            Image(ImageProvider(R.drawable.tetw_g_bar), contentDescription = "", modifier = GlanceModifier.size(2.5.dp, 24.dp), contentScale = ContentScale.FillBounds)
             HSpace(7.dp)
             Column(GlanceModifier.defaultWeight()) {
-                T(shortName(e.name, narrow), 11.5f, WHITE, FontWeight.Bold)
-                VSpace(2.dp)
-                T("• " + e.date, 9.5f, DATE_GOLD)
+                T(shortName(e.name, narrow), 11f, WHITE, FontWeight.Bold)
+                VSpace(1.dp)
+                T("• " + e.date, 9f, DATE_GOLD)
             }
         }
     }

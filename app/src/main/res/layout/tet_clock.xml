@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Giờ:phút chạy trực tiếp (Glance chưa có đồng hồ nên nhúng TextClock vào widget Glance). Cỡ chữ theo dp, không đổi theo cỡ chữ hệ thống. -->
 <TextClock xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tetTime"
-    android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:textSize="42dp" android:textColor="#F4CF8C" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="start|center_vertical"
+    android:textSize="40dp" android:textColor="#F4CF8C" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
     android:format24Hour="HH:mm" android:format12Hour="HH:mm"
     android:shadowColor="#80300A04" android:shadowDx="0" android:shadowDy="1.5" android:shadowRadius="3" />
