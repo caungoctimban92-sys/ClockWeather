@@ -1,5 +1,0 @@
-4x2: cần tối thiểu 116 dp (ngưỡng hiện tại 0)
-4x3: cần tối thiểu 180 dp (ngưỡng hiện tại 212)
-4x4: cần tối thiểu 320 dp (ngưỡng hiện tại 324)
-4x5: cần tối thiểu 376 dp (ngưỡng hiện tại 392)
-4x6: cần tối thiểu 484 dp (ngưỡng hiện tại 488)
