@@ -1219,17 +1219,28 @@ class MainActivity : AppCompatActivity() {
 
     /** Xem trước Đồng Hồ Tết mức 4x4: dựng đúng bản widget Glance (330 x 330 dp) vào khung xem trước. */
     @OptIn(androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi::class)
+    /** Số liệu đã đọc cho ô xem trước Đồng Hồ Tết (đọc ở luồng nền, vẽ ở luồng chính). */
+    private var tetPrevState: com.example.clockweather.tet.TetUiState? = null
+
     private fun renderTetPreview() {
-        val box = findViewById<android.widget.FrameLayout>(R.id.tetPrev) ?: return
         findViewById<TextView>(R.id.tvTetSizes)?.visibility = View.GONE
         val app = applicationContext
         kotlinx.coroutines.MainScope().launch {
-            try {
-                val st = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.example.clockweather.tet.TetRepo.load(app) }
-                val v = com.example.clockweather.tet.TetViews.build(app, st, com.example.clockweather.tet.TetLevel.L44).apply(this@MainActivity, box)
-                box.removeAllViews(); box.addView(v, android.widget.FrameLayout.LayoutParams(-1, -1))
-            } catch (e: Throwable) { }
+            tetPrevState = try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.example.clockweather.tet.TetRepo.load(app) }
+            } catch (e: Throwable) { com.example.clockweather.tet.TetMock.sample() }
+            drawTetPreview(0)
         }
+    }
+
+    /** Vẽ như các widget khác: dựng ở cỡ chuẩn 330x330 dp bằng context của app rồi thu vừa ô xem trước. */
+    private fun drawTetPreview(retry: Int) {
+        val st = tetPrevState ?: return
+        try {
+            fitPreview(findViewById(R.id.tetPrev), 330, 330, retry, { drawTetPreview(it) }) {
+                com.example.clockweather.tet.TetViews.build(applicationContext, st, com.example.clockweather.tet.TetLevel.L44)
+            }
+        } catch (e: Throwable) { }
     }
 
     private fun renderWxCalPreview(retry: Int = 0) {
