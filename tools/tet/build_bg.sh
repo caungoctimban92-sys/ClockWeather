@@ -1,0 +1,17 @@
+#!/bin/sh
+# Dựng lại toàn bộ ảnh nền từ ảnh gốc của Thuong
+set -e
+cd /home/user
+python3 tools/proc.py >/dev/null
+python3 tools/star46.py
+python3 tools/ribbon.py 46 45
+python3 - <<'PY'
+from PIL import Image
+R='/home/claude/clockweather/app/src/main/res/drawable-nodpi/'
+for n in ['42','43','44','45','46']:
+    im=Image.open(f'/home/user/out/bg_{n}.png'); w,h=im.size; W=1000
+    im.resize((W,round(h*W/w)),Image.LANCZOS).save(R+f'tetw_bg_{n}.webp','WEBP',quality=90,method=6)
+for n in ['43','44','45','46']:
+    im=Image.open(f'/home/user/out/tetw_today_{n}.png'); w,h=im.size
+    im.resize((round(w*.75),round(h*.75)),Image.LANCZOS).save(R+f'tetw_today_{n}.webp','WEBP',quality=92,method=6)
+PY
