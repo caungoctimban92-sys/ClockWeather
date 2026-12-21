@@ -1,32 +1,12 @@
 4x2 330x140dp: nội dung tới 140 dp (+12 lề) trên 140 dp
 4x3 330x212dp: nội dung tới 212 dp (+12 lề) trên 212 dp
-4x4 330x312dp: nội dung tới 316 dp (+12 lề) trên 312 dp
+4x4 330x320dp: nội dung tới 320 dp (+12 lề) trên 320 dp
 4x5 330x392dp: nội dung tới 392 dp (+12 lề) trên 392 dp
 4x6 330x470dp: nội dung tới 470 dp (+12 lề) trên 470 dp
 4x2 330x140dp chữ dài: nội dung tới 140 dp (+12 lề) trên 140 dp
 4x3 330x212dp chữ dài: nội dung tới 212 dp (+12 lề) trên 212 dp
-4x4 330x312dp chữ dài: nội dung tới 316 dp (+12 lề) trên 312 dp
+4x4 330x320dp chữ dài: nội dung tới 320 dp (+12 lề) trên 320 dp
 4x5 330x392dp chữ dài: nội dung tới 392 dp (+12 lề) trên 392 dp
 4x6 330x470dp chữ dài: nội dung tới 470 dp (+12 lề) trên 470 dp
 
-LỖI (20):
-4x4 280x312dp: "• T6 1/1" tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 280x312dp: "• T6 1/1" bị khung cha cắt
-4x4 300x312dp: "• T6 1/1" tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 300x312dp: "• T6 1/1" bị khung cha cắt
-4x4 330x312dp: "• T6 1/1" tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 330x312dp: "• T6 1/1" bị khung cha cắt
-4x4 360x312dp: "• T6 1/1" tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 360x312dp: "• T6 1/1" bị khung cha cắt
-4x4 412x312dp: "• T6 1/1" tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 412x312dp: "• T6 1/1" bị khung cha cắt
-4x4 280x312dp chữ dài: "• T2 10/3" tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 280x312dp chữ dài: "• T2 10/3" bị khung cha cắt
-4x4 300x312dp chữ dài: "• T2 10/3" tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 300x312dp chữ dài: "• T2 10/3" bị khung cha cắt
-4x4 330x312dp chữ dài: "• T2 10/3" tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 330x312dp chữ dài: "• T2 10/3" bị khung cha cắt
-4x4 360x312dp chữ dài: "• T2 10/3" tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 360x312dp chữ dài: "• T2 10/3" bị khung cha cắt
-4x4 412x312dp chữ dài: "• T2 10/3" tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 412x312dp chữ dài: "• T2 10/3" bị khung cha cắt
+LỖI (0):

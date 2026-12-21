@@ -5,7 +5,7 @@ vivo 4x5 (330x419 dp) -> 4x5
 vivo 4x6 (330x509 dp) -> 4x6
 máy hàng cao 80dp, 2 hàng (152 dp) -> 4x2
 máy hàng cao 80dp, 3 hàng (232 dp) -> 4x3
-máy hàng cao 80dp, 4 hàng (312 dp) -> 4x4
+máy hàng cao 80dp, 4 hàng (312 dp) -> 4x3
 máy hàng cao 80dp, 5 hàng (392 dp) -> 4x5
 máy hàng cao 80dp, 6 hàng (472 dp) -> 4x6
 máy hàng cao 95dp, 2 hàng (182 dp) -> 4x2
