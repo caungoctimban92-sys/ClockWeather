@@ -1,33 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Đồng Hồ Tết, cỡ 1 hàng (gọn): trái giờ + dương/âm lịch, phải thời tiết + nhiệt độ + biên độ. -->
+<!-- Đồng Hồ Tết, cỡ 1 hàng (gọn): trái giờ + dương/âm lịch, phải nhiệt độ + thời tiết + thấp-cao. Cùng nền gấm, khung vàng. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tetRoot"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/tetw_card" android:clipToOutline="true" android:clipChildren="true">
+    android:background="@drawable/tetw_bg_gam" android:clipToOutline="true" android:clipChildren="true">
+    <ImageView android:id="@+id/tetFrame" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/tetw_frame" android:scaleType="fitXY" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="13dp" android:paddingEnd="12dp" android:paddingTop="5dp" android:paddingBottom="5dp">
+        android:paddingStart="15dp" android:paddingEnd="14dp" android:paddingTop="6dp" android:paddingBottom="6dp">
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
             <TextClock android:id="@+id/tetTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="22dp" android:textColor="#FCEEDA" android:fontFamily="sans-serif" android:includeFontPadding="false" android:maxLines="1"
-                android:format24Hour="HH:mm" android:format12Hour="HH:mm" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                android:textSize="22dp" android:textColor="#F8E3B0" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
+                android:format24Hour="HH:mm" android:format12Hour="HH:mm" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal" android:gravity="center_vertical">
-                <TextView android:id="@+id/tetDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="13dp" android:layout_marginStart="5dp" android:background="@drawable/tetw_pill"
-                    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="5dp">
-                    <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/ic_tet_moon" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/tetLunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginStart="2dp" />
+                <TextView android:id="@+id/tetDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="13dp" android:layout_marginStart="5dp" android:background="@drawable/tetw_pill_lunar"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="5dp" android:paddingEnd="5dp">
+                    <TextView android:id="@+id/tetLunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8dp" android:textColor="#FFF4D6" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold"  />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
         <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:paddingStart="6dp" android:paddingEnd="6dp">
             <ImageView android:id="@+id/tetDeco1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
-                android:adjustViewBounds="true" android:maxHeight="30dp" android:scaleType="fitCenter" android:src="@drawable/tetw_mai" android:importantForAccessibility="no" />
+                android:adjustViewBounds="true" android:maxHeight="24dp" android:scaleType="fitCenter" android:src="@drawable/tetw_canh" android:importantForAccessibility="no" />
         </FrameLayout>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                <ImageView android:id="@+id/tetIcon" android:layout_width="20dp" android:layout_height="18dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                <TextView android:id="@+id/tetTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15dp" android:textColor="#FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:layout_marginStart="2dp" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                <TextView android:id="@+id/tetTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15dp" android:textColor="#F8E3B0" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:textStyle="bold" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
+                <ImageView android:id="@+id/tetIcon" android:layout_width="20dp" android:layout_height="18dp" android:layout_marginStart="2dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
             </LinearLayout>
-            <TextView android:id="@+id/tetHiLo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9dp" android:textColor="#F7E0CB" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:layout_marginTop="2dp" android:shadowColor="#80690A06" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+            <TextView android:id="@+id/tetHiLo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9dp" android:textColor="#E6FCEEDA" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:layout_marginTop="2dp" android:shadowColor="#99300000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2.5" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

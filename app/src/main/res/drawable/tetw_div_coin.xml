@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đường phân tách có đồng xu ở giữa (giữa đầu và lịch tuần). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="240dp" android:height="10dp" android:viewportWidth="240" android:viewportHeight="10">
+    <path android:strokeColor="#B3D4AF37" android:strokeWidth="0.8" android:pathData="M8,5L108,5M132,5L232,5" />
+    <path android:fillColor="#F6D38A" android:pathData="M107,5m-1.6,0a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0M133,5m-1.6,0a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0" />
+    <path android:fillColor="#D4AF37" android:pathData="M115.5,5a4.5,4.5 0,1 0,9 0a4.5,4.5 0,1 0,-9 0z" />
+    <path android:fillColor="#7A1410" android:pathData="M118.2,3.2h3.6v3.6h-3.6z" />
+    <path android:strokeColor="#FBE3A4" android:strokeWidth="0.6" android:fillColor="#00000000" android:pathData="M116.6,5a3.4,3.4 0,1 0,6.8 0a3.4,3.4 0,1 0,-6.8 0z" />
+</vector>

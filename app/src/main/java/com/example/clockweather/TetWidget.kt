@@ -14,12 +14,13 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 /**
- * Widget "Đồng Hồ Tết": thẻ đỏ viền vàng phủ kín ô, kéo giãn theo từng nấc như "Widget Pro".
+ * Widget "Đồng Hồ Tết" phong cách kính 3D: nền gấm đỏ rượu viền vàng kim phủ kín ô, kéo giãn theo từng nấc như "Widget Pro".
+ * Lớp: nền gấm (tetw_bg_gam) -> khung vàng (tetw_frame) -> trang trí 3D ở lề (tetDecoLayer) -> nội dung kính (tetContent).
  * Chữ dựng bằng view thật, cỡ cố định theo dp (không phóng ảnh, không méo). Mỗi tầng chỉ hiện khi ô đủ cao để chứa trọn:
  *   1 hàng (gọn) -> đầu (giờ + thời tiết) -> + lịch tuần -> + sự kiện (3 dòng) -> + sự kiện (4 dòng, rộng rãi) -> + dự báo 4 ngày.
  * Android 12 trở lên: gửi một lần đủ 6 bản cho màn hình chính, chính màn hình chính chọn bản theo ô thật đang hiện
  * (không dựa vào số kích thước máy báo về, vì có máy báo sai). Máy cũ hơn: chọn theo chiều cao máy báo.
- * Hoa đào, hoa mai, lì xì chỉ nằm trong các khoảng trống riêng của bố cục nên không đè chữ, và bị cắt gọn theo viền thẻ.
+ * Trang trí chỉ nằm ở phần lề quanh nội dung hoặc trong khoảng trống riêng, nên không đè chữ, và bị cắt gọn theo viền thẻ.
  */
 class TetWidget : AppWidgetProvider() {
 
@@ -65,7 +66,7 @@ class TetWidget : AppWidgetProvider() {
          * cho phông chữ to hơn chuẩn, nên không bao giờ cắt nửa dòng chữ (bài thử trên máy ảo kiểm tra điều này).
          * Nấc 4x5, 4x6 để dư chỗ: khoảng dư thành khoảng thở có hoa mai, lì xì.
          */
-        val TIER_H = floatArrayOf(0f, 128f, 200f, 275f, 360f, 445f)
+        val TIER_H = floatArrayOf(0f, 140f, 220f, 305f, 375f, 460f)
 
         fun tierFor(hDp: Float): Int { var t = T1; for (i in TIER_H.indices) if (hDp >= TIER_H[i]) t = i; return t }
 
@@ -119,8 +120,8 @@ class TetWidget : AppWidgetProvider() {
             intArrayOf(R.id.tetF0a, R.id.tetF0i, R.id.tetF0b, R.id.tetF0c), intArrayOf(R.id.tetF1a, R.id.tetF1i, R.id.tetF1b, R.id.tetF1c),
             intArrayOf(R.id.tetF2a, R.id.tetF2i, R.id.tetF2b, R.id.tetF2c), intArrayOf(R.id.tetF3a, R.id.tetF3i, R.id.tetF3b, R.id.tetF3c))
 
-        private const val C_DARK = 0xFF6E1A12.toInt(); private const val C_BROWN = 0xFF8B5E4A.toInt()
-        private const val C_CREAM = 0xFFFCEEDA.toInt(); private const val C_GOLD = 0xFFF4C877.toInt()
+        private const val C_WINE = 0xFF5E0E0B.toInt(); private const val C_CREAM = 0xFFFCEEDA.toInt()
+        private const val C_CREAM_SOFT = 0xB3FCEEDA.toInt()
 
         /** Dựng một nấc. */
         fun views(ctx: Context, tier: Int, d: Data = data(ctx)): RemoteViews {
@@ -151,10 +152,10 @@ class TetWidget : AppWidgetProvider() {
                     val w = WEEK[i]; val day = d.days.getOrNull(i) ?: arrayOf("", "", "")
                     val today = i == d.today
                     rv.setTextViewText(w[1], day[0]); rv.setTextViewText(w[2], day[1]); rv.setTextViewText(w[3], day[2])
-                    rv.setInt(w[0], "setBackgroundResource", if (today) R.drawable.tetw_today else 0)
-                    rv.setTextColor(w[1], if (today) C_GOLD else C_BROWN)
-                    rv.setTextColor(w[2], if (today) C_CREAM else C_DARK)
-                    rv.setTextColor(w[3], if (today) C_GOLD else C_BROWN)
+                    rv.setInt(w[0], "setBackgroundResource", if (today) R.drawable.tetw_glass_today else R.drawable.tetw_glass_tile)
+                    rv.setTextColor(w[1], if (today) C_WINE else C_CREAM_SOFT)
+                    rv.setTextColor(w[2], if (today) C_WINE else C_CREAM)
+                    rv.setTextColor(w[3], if (today) C_WINE else C_CREAM_SOFT)
                 }
                 // sự kiện: 3 dòng ở 4x4, 4 dòng từ 4x5
                 val nEv = when { tier >= T5 -> 4; tier == T4 -> 3; else -> 0 }
@@ -163,14 +164,17 @@ class TetWidget : AppWidgetProvider() {
                 for (i in 0 until 4) {
                     val e = EVENTS[i]; val h = d.hol.getOrNull(i)
                     if (i < shown && h != null) {
-                        rv.setViewVisibility(e[0], View.VISIBLE); rv.setTextViewText(e[1], h.first); rv.setTextViewText(e[2], h.second)
+                        rv.setViewVisibility(e[0], View.VISIBLE); rv.setTextViewText(e[1], h.first); rv.setTextViewText(e[2], "• " + h.second)
                     } else rv.setViewVisibility(e[0], View.GONE)
                 }
-                // hoa trang trí ở khoảng thừa: chỉ bật khi nấc chắc chắn còn đủ chỗ (không hiện thành chấm nhỏ)
-                //  4x2, 4x3: không; 4x4: hoa mai, dồn hết khoảng thừa lên trên sự kiện; 4x5, 4x6: hoa mai + lì xì
-                rv.setViewVisibility(R.id.tetDeco2, if (tier >= T4) View.VISIBLE else View.GONE)
-                rv.setViewVisibility(R.id.tetDeco3, if (tier >= T5) View.VISIBLE else View.GONE)
-                rv.setViewVisibility(R.id.tetGapB, if (tier == T4) View.GONE else View.VISIBLE)
+                // đường phân tách và trang trí 3D, bật theo nấc (chỉ khi chắc chắn còn chỗ, không đè chữ)
+                fun show(id: Int, on: Boolean) = rv.setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
+                show(R.id.tetDiv1, tier >= T3)          // đồng xu giữa đầu và lịch tuần
+                show(R.id.tetDecoScroll, tier >= T3)    // câu đối dọc mép phải
+                show(R.id.tetDiv2, tier >= T4)          // nút thắt trước sự kiện
+                show(R.id.tetDecoQue, tier == T4 || tier == T5) // ống quẻ xăm dưới sự kiện
+                show(R.id.tetDiv3, tier >= T6)          // nút thắt trước dự báo
+                show(R.id.tetDecoBR, tier >= T6)        // hoa mai góc dưới phải (cạnh thẻ dự báo)
                 // dự báo 4 ngày
                 rv.setViewVisibility(R.id.tetFc, if (tier >= T6) View.VISIBLE else View.GONE)
                 if (tier >= T6) for (i in 0 until 4) {

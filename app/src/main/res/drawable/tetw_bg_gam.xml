@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LỚP 1 · NỀN GẤM: đỏ son ở giữa, trầm dần về đỏ rượu ở rìa, vân mây chìm lặp lại. Bo 22dp (cũng là đường cắt của cả widget). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#8E1712" android:centerColor="#A81E17" android:endColor="#6E0F0C" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <!-- trầm tối hai mép trái phải -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#73300000" android:centerColor="#00000000" android:endColor="#73300000" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <!-- trầm tối mép dưới, sáng nhẹ mép trên -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#1AFFD9A0" android:centerColor="#00000000" android:endColor="#59200000" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <!-- vân gấm, mây chìm -->
+    <item>
+        <bitmap android:src="@drawable/tetw_gam" android:tileMode="repeat" android:antialias="true" />
+    </item>
+</layer-list>

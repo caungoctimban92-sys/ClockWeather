@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vạch phân loại ánh kim của sự kiện. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#F4C877" />
+    <gradient android:angle="270" android:startColor="#FBE3A4" android:endColor="#D4AF37" />
     <corners android:radius="1.5dp" />
 </shape>
