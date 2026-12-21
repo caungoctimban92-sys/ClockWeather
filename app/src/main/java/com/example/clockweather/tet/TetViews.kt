@@ -19,6 +19,9 @@ object TetViews {
     private val WD = intArrayOf(R.id.wd0, R.id.wd1, R.id.wd2, R.id.wd3, R.id.wd4, R.id.wd5, R.id.wd6)
     private val WN = intArrayOf(R.id.wn0, R.id.wn1, R.id.wn2, R.id.wn3, R.id.wn4, R.id.wn5, R.id.wn6)
     private val WL = intArrayOf(R.id.wl0, R.id.wl1, R.id.wl2, R.id.wl3, R.id.wl4, R.id.wl5, R.id.wl6)
+    private val WDT = intArrayOf(R.id.wdt0, R.id.wdt1, R.id.wdt2, R.id.wdt3, R.id.wdt4, R.id.wdt5, R.id.wdt6)
+    private val WNT = intArrayOf(R.id.wnt0, R.id.wnt1, R.id.wnt2, R.id.wnt3, R.id.wnt4, R.id.wnt5, R.id.wnt6)
+    private val WLT = intArrayOf(R.id.wlt0, R.id.wlt1, R.id.wlt2, R.id.wlt3, R.id.wlt4, R.id.wlt5, R.id.wlt6)
     private val WG = intArrayOf(R.id.wg0, R.id.wg1, R.id.wg2, R.id.wg3, R.id.wg4, R.id.wg5, R.id.wg6)
     private val EN = intArrayOf(R.id.e0n, R.id.e1n, R.id.e2n, R.id.e3n, R.id.e4n)
     private val ED = intArrayOf(R.id.e0d, R.id.e1d, R.id.e2d, R.id.e3d, R.id.e4d)
@@ -27,8 +30,6 @@ object TetViews {
     private val FR = intArrayOf(R.id.f0r, R.id.f1r, R.id.f2r, R.id.f3r)
     private val FP = intArrayOf(R.id.f0p, R.id.f1p, R.id.f2p, R.id.f3p)
 
-    private const val TXT = 0xFFFFFFFF.toInt(); private const val SOFT = 0xFFF8E8DC.toInt(); private const val DIM = 0xFFF2DFD0.toInt()
-    private const val TODAY = 0xFF5A220C.toInt(); private const val TODAY2 = 0xFF7A3612.toInt()
 
     fun layoutOf(l: TetLevel) = when (l) {
         TetLevel.L42 -> R.layout.tet_l42; TetLevel.L43 -> R.layout.tet_l43; TetLevel.L44 -> R.layout.tet_l44
@@ -59,11 +60,13 @@ object TetViews {
         }
         if (level >= TetLevel.L43) {
             s.week.take(7).forEachIndexed { i, d ->
+                // ô hôm nay dùng bộ chữ riêng (đỏ nâu, viền sáng) cho rõ trên nền vàng; ô thường dùng chữ sáng có bóng tối
+                val on = if (d.today) View.GONE else View.VISIBLE; val onT = if (d.today) View.VISIBLE else View.GONE
                 rv.setTextViewText(WD[i], d.dow); rv.setTextViewText(WN[i], d.day); rv.setTextViewText(WL[i], d.lunar)
-                rv.setViewVisibility(WG[i], if (d.today) View.VISIBLE else View.GONE)
-                rv.setTextColor(WD[i], if (d.today) TODAY2 else SOFT)
-                rv.setTextColor(WN[i], if (d.today) TODAY else TXT)
-                rv.setTextColor(WL[i], if (d.today) TODAY2 else DIM)
+                rv.setTextViewText(WDT[i], d.dow); rv.setTextViewText(WNT[i], d.day); rv.setTextViewText(WLT[i], d.lunar)
+                rv.setViewVisibility(WD[i], on); rv.setViewVisibility(WN[i], on); rv.setViewVisibility(WL[i], on)
+                rv.setViewVisibility(WDT[i], onT); rv.setViewVisibility(WNT[i], onT); rv.setViewVisibility(WLT[i], onT)
+                rv.setViewVisibility(WG[i], onT)
             }
         }
         val rows: List<TetEvent> = when (level) {

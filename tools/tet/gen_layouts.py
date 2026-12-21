@@ -68,9 +68,16 @@ def week(level, split, gold, sizes):
     cells=[]
     for i in range(7):
         g=f'<ImageView android:id="@+id/wg{i}" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="1.5dp" android:layout_marginEnd="1.5dp" android:layout_marginTop="1dp" android:layout_marginBottom="1dp" android:scaleType="fitXY" android:src="@drawable/{gold}" android:visibility="gone"/>'
-        D=tv(f'wd{i}',dow,SOFT,extra='android:fontFamily="sans-serif-medium"')
-        N=tv(f'wn{i}',day,WHITE,True)
-        L=tv(f'wl{i}',lun,DIM,extra='android:layout_marginTop="1dp"')
+        # chữ ô thường (bóng tối) + bản cho ô hôm nay trên nền vàng (đỏ nâu, viền sáng nhẹ, không bóng đen); chỉ một bản hiện
+        TS='android:shadowColor="#A6FFF4D2" android:shadowRadius="1.5" android:shadowDx="0" android:shadowDy="0.5" android:visibility="gone"'
+        def tt(id,size,color,bold=False,extra=''):
+            st='android:textStyle="bold"' if bold else 'android:fontFamily="sans-serif-medium"'
+            return (f'<TextView android:id="@+id/{id}" android:layout_width="wrap_content" android:layout_height="wrap_content" '
+                    f'android:textSize="{size}dp" android:textColor="{color}" {st} android:maxLines="1" android:includeFontPadding="false" {TS} {extra}/>')
+        D=tv(f'wd{i}',dow,SOFT,extra='android:fontFamily="sans-serif-medium"')+tt(f'wdt{i}',dow,'#FF7E220A')
+        N=tv(f'wn{i}',day,WHITE,True)+tt(f'wnt{i}',day,'#FF6A1404',True)
+        lm='0dp' if level=='46' else '1dp'
+        L=tv(f'wl{i}',lun,DIM,extra=f'android:layout_marginTop="{lm}"')+tt(f'wlt{i}',lun,'#FF7E220A',extra=f'android:layout_marginTop="{lm}"')
         if split:
             body=f'''<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="{W(split)}">
@@ -135,7 +142,7 @@ for i,(a,b) in enumerate(rows46):
     ev46.append(place((70.9,a,94,b),tv(f'e{i}d',10.5,DGOLD,extra='android:layout_gravity="center_vertical"')))
 cards=[(76,407),(446,777),(817,1147),(1187,1518)]
 L['46']=[place((5,1,62,22.6),left_col(clock=46)), place((48.5,9.8,90,22.6),right_col(True,False,True,icon=(48,40))),
-         place(bar((72,611,1522,841,1596,2429)), week('46',(707-611)/(841-611),'tetw_today_46',(10,13.5,8.5))),
+         place(bar((72,611,1522,841,1596,2429)), week('46',(707-611)/(841-611),'tetw_today_46',(10,13,8))),
          ]+ev46+[place((100*a/1596,82.7,100*b/1596,97.1),fc(i)) for i,(a,b) in enumerate(cards)]
 for n,ls in L.items():
     open(OUT+f'tet_l{n}.xml','w').write(doc(n,ls))
