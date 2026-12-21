@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đường phân tách có nút thắt may mắn ở giữa (trước sự kiện, trước dự báo). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="240dp" android:height="10dp" android:viewportWidth="240" android:viewportHeight="10">
+    <path android:strokeColor="#B3D4AF37" android:strokeWidth="0.8" android:pathData="M8,5L109,5M131,5L232,5" />
+    <path android:strokeColor="#F6D38A" android:strokeWidth="1" android:fillColor="#00000000"
+        android:pathData="M120,0.8L124.2,5L120,9.2L115.8,5Z M120,2.6L122.4,5L120,7.4L117.6,5Z M113,5a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M123,5a2,2 0,1 0,4 0a2,2 0,1 0,-4 0" />
+</vector>

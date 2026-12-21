@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hoa văn góc khung (vuông gấp khúc vàng). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="14dp" android:height="14dp" android:viewportWidth="14" android:viewportHeight="14">
+    <path android:strokeColor="#E8C46A" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M1,13L1,1L13,1M4,13L4,4L13,4M7,10L7,7L10,7" />
+</vector>

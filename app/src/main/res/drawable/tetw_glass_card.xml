@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ dự báo: kính mờ viền vàng mảnh. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#33FFFFFF" android:endColor="#14FFFFFF" />
+    <stroke android:width="0.8dp" android:color="#73F6D38A" />
+    <corners android:radius="12dp" />
+</shape>

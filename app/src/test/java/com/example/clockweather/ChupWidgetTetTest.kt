@@ -87,11 +87,11 @@ class ChupWidgetTetTest {
         val root = host.getChildAt(0)
         val inner = Rect(0, 0, root.width, root.height)
         val texts = ArrayList<Pair<TextView, Rect>>(); val decos = ArrayList<Rect>()
-        val decoIds = setOf(R.id.tetDeco1, R.id.tetDeco2)
+        val decoIds = setOf(R.id.tetDeco1, R.id.tetDecoTL, R.id.tetDecoFret, R.id.tetDecoScroll, R.id.tetDecoBL, R.id.tetDecoBR, R.id.tetDecoQue)
         walk(root) { v ->
             if (!shown(v)) return@walk
             if (v is TextView && !v.text.isNullOrEmpty()) texts.add(v to rectOf(root, v))
-            if (v is ImageView && (v.id in decoIds || (v.parent as? View)?.id == R.id.tetDeco3) && v.width > 0 && v.height > 0) decos.add(rectOf(root, v))
+            if (v is ImageView && v.id in decoIds && v.width > 0 && v.height > 0) decos.add(rectOf(root, v))
         }
         for ((tv, r) in texts) {
             val name = try { ctx.resources.getResourceEntryName(tv.id) } catch (e: Throwable) { "?" } + " \"" + tv.text + "\""
@@ -124,7 +124,7 @@ class ChupWidgetTetTest {
             if (errs.size > before || (wDp == 280f || wDp == 330f)) shot(host, "kiem-tra-${if (long) "dai-" else ""}${TetWidget.NAMES[t].replace(' ', '-')}-${wDp.toInt()}")
             // chiều cao nội dung thật của nấc (để biết còn dư bao nhiêu)
             val root = host.getChildAt(0) as ViewGroup
-            val col = root.getChildAt(0) as ViewGroup
+            val col = (root.findViewById<View>(R.id.tetContent) ?: root.getChildAt(root.childCount - 1)) as ViewGroup
             var used = col.paddingTop + col.paddingBottom
             for (i in 0 until col.childCount) { val c = col.getChildAt(i); if (c.visibility == View.VISIBLE && (c.layoutParams as android.widget.LinearLayout.LayoutParams).weight == 0f) used += c.height + (c.layoutParams as ViewGroup.MarginLayoutParams).topMargin }
             if (wDp == 330f && t > 0) log.append("$tag: nội dung cao ${(used / dn).toInt()} dp trên ${hDp.toInt()} dp\n")

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viên mưa, AQI: kính tối viền mảnh. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#47200000" />
+    <stroke android:width="0.8dp" android:color="#8CF6D38A" />
+    <corners android:radius="9dp" />
+</shape>
