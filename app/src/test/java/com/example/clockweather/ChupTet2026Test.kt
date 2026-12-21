@@ -187,4 +187,29 @@ class ChupTet2026Test {
         for (f in frames) { cv.drawBitmap(Bitmap.createScaledBitmap(f, f.width / 2, f.height / 2, true), x.toFloat(), 5f, null); x += f.width / 2 + 10 }
         save(sheet, "keo-gian-330")
     }
+
+    /** Ô xem trước trong tab Widget: dựng bằng context của Activity (cách cũ) và của app (cách mới), ghi lỗi nếu có. */
+    @Test fun xemTruocTrongApp() {
+        val log = StringBuilder()
+        val st = TetMock.sample()
+        val d = dn
+        fun tryApply(name: String, c: android.content.Context) {
+            try {
+                val box = FrameLayout(c)
+                val v = com.example.clockweather.tet.TetViews.build(ctx, st, TetLevel.L44).apply(c, box)
+                box.addView(v, FrameLayout.LayoutParams(-1, -1))
+                val w = (330 * d).toInt()
+                box.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY))
+                box.layout(0, 0, w, w)
+                val b = Bitmap.createBitmap(w, w, Bitmap.Config.ARGB_8888); box.draw(Canvas(b)); save(b, "trong-app-$name")
+                log.append("$name: OK\n")
+            } catch (e: Throwable) { log.append("$name: LỖI ${e.javaClass.name}: ${e.message}\n${e.stackTrace.take(8).joinToString("\n")}\n") }
+        }
+        tryApply("context-app", ctx)
+        try {
+            val act = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).create().get()
+            tryApply("context-activity", act)
+        } catch (e: Throwable) { log.append("không mở được MainActivity: ${e.javaClass.name}: ${e.message}\n") }
+        File(out, "trong-app.txt").writeText(log.toString())
+    }
 }
