@@ -4,7 +4,7 @@
 <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tetw_bg_44" android:contentDescription="@null"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="10.0"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="252.0" android:orientation="horizontal"><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="50.0"/>
-<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="430.0">
+<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="570.0">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="start|bottom" android:orientation="vertical">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:layout_width="10dp" android:layout_height="11dp" android:src="@drawable/ic_pin" android:scaleType="fitCenter" android:contentDescription="Vị trí" android:tint="#FFF0CC8E"/>
@@ -16,7 +16,7 @@
 <TextView android:id="@+id/tDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11.5dp" android:textColor="#FFF6E7D8"  android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"  android:shadowColor="#99000000" android:shadowRadius="3" android:shadowDy="1" android:layout_marginTop="2dp" android:fontFamily="sans-serif-medium"/>
 
 </LinearLayout>
-</FrameLayout><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="520.0"/></LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="738.0"/></LinearLayout>
+</FrameLayout><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="380.0"/></LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="738.0"/></LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="264.0"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60.0" android:orientation="horizontal"><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="49.0"/>
 <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="184.0">
