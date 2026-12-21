@@ -18,11 +18,11 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugShaders
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
@@ -78,8 +78,8 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
 > Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
 
 > Task :app:compileDebugUnitTestKotlin
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/example/clockweather/ChupTet2026Test.kt:86:13 Variable 'evNames' is never used
@@ -87,3 +87,7 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/exam
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797855031999.json
+
+BUILD SUCCESSFUL in 2m 59s
+27 actionable tasks: 27 executed
