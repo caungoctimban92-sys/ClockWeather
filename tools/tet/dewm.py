@@ -56,5 +56,24 @@ def apply(path,centers):
         print(path.split('/')[-1],'sao tâm',bx-P,by-P,'R',R,'p',p,'a %.2f'%aa,'khớp %.2f'%sc)
     a[...,:3]=np.clip(col[P:-P,P:-P],0,255).astype(np.uint8); cv2.imwrite(path,a)
 STARS={'42':[(1975,795)],'43':[(2045,1408)],'44':[(1866,1866),(1724,1742)],'45':[(1630,2110),(1503,1980)],'46':[(1484,2316),(1356,2188)]}
+
+def fix46_card4():
+    """Ô dự báo thứ 4 (4x6): sao nằm đè góc dưới phải ô kính; lấy lại góc và giữa ô từ ô thứ 3 (cách 370 px), khớp tông, mép mềm."""
+    p=B+'c46_clean.png'; a=cv2.imread(p,cv2.IMREAD_UNCHANGED); col=a[...,:3].astype(np.float32)
+    for (x0,y0,x1,y1) in [(1215,2060,1548,2420)]:
+        src=col[y0:y1,x0-370:x1-370].copy(); dst=col[y0:y1,x0:x1]
+        # khớp tông theo hàng/cột viền ngoài (nền quanh ô hơi khác tông)
+        bd=8
+        ring=lambda z: np.concatenate([z[:bd].reshape(-1,3),z[-bd:].reshape(-1,3),z[:,:bd].reshape(-1,3),z[:,-bd:].reshape(-1,3)]).mean(0)
+        # khớp tông từng vùng: tỉ lệ nền mờ của đích/nguồn (đích bỏ qua chỗ sao cũ nhờ làm mờ rất rộng)
+        g=(cv2.GaussianBlur(dst,(0,0),40)+1)/(cv2.GaussianBlur(src,(0,0),40)+1)
+        src=src*g
+        hh,ww=src.shape[:2]; fm=np.ones((hh,ww),np.float32); f=30
+        for i in range(f):
+            v=i/f; fm[i,:]=np.minimum(fm[i,:],v); fm[-1-i,:]=np.minimum(fm[-1-i,:],v); fm[:,i]=np.minimum(fm[:,i],v); fm[:,-1-i]=np.minimum(fm[:,-1-i],v)
+        col[y0:y1,x0:x1]=dst*(1-fm[...,None])+src*fm[...,None]
+    a[...,:3]=np.clip(col,0,255).astype(np.uint8); cv2.imwrite(p,a)
+
 if __name__=='__main__':
     for n in sys.argv[1:]: apply(B+'c'+n+'_clean.png',STARS[n])
+    if '46' in sys.argv[1:]: fix46_card4()
