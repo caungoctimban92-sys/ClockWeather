@@ -14,7 +14,7 @@ máy hàng cao 95dp, 4 hàng (372 dp) -> 4x4
 máy hàng cao 95dp, 5 hàng (467 dp) -> 4x5
 máy hàng cao 95dp, 6 hàng (562 dp) -> 4x6
 máy hàng cao 110dp, 2 hàng (212 dp) -> 4x3
-máy hàng cao 110dp, 3 hàng (322 dp) -> 4x4
+máy hàng cao 110dp, 3 hàng (322 dp) -> 4x3
 máy hàng cao 110dp, 4 hàng (432 dp) -> 4x5
 máy hàng cao 110dp, 5 hàng (542 dp) -> 4x6
 máy hàng cao 110dp, 6 hàng (652 dp) -> 4x6
