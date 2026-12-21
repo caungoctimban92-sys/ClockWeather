@@ -48,8 +48,8 @@ import com.example.clockweather.R
 /*
  * Giao diện Đồng Hồ Tết viết bằng Jetpack Glance. Ba lớp, từ dưới lên:
  *   1. NỀN KÍNH: tetw_g_card (đỏ nâu trong mờ, viền sáng mảnh, bo 20dp; Android 12+ cắt gọn mọi thứ theo góc bo).
- *   2. TRANG TRÍ: ảnh trong suốt đặt vào ô riêng (cành đào góc trên phải, đèn lồng trong lề phải, lì xì, đèn lồng,
- *      cành đào dưới, pháo hoa, cụm số năm + đồng hồ đỏ, dải Chúc Mừng Năm Mới). Ô trang trí không trùng ô chữ.
+ *   2. TRANG TRÍ: ảnh cắt thẳng từ ảnh giao diện mẫu của Thuong (cụm 20/26 + đồng hồ đỏ, dải Chúc Mừng Năm Mới,
+ *      pháo hoa, cành đào, đèn lồng, lì xì), mép làm mềm để hoà vào nền kính. Đặt vào ô riêng, không trùng ô chữ.
  *   3. NỘI DUNG: chữ cỡ cố định (đã bù cỡ chữ hệ thống), xếp theo mức TetLevel lấy từ chiều cao ô.
  * Không có hiệu ứng mờ dần giữa hai mức: màn hình chính không cho widget chạy hiệu ứng. Trong khoảng giữa hai mức,
  * phần cao dư chia vào các khoảng trống co giãn (Spacer có weight), nên bố cục không vỡ và không cắt chữ.
@@ -111,8 +111,8 @@ fun TetContent(s: TetUiState, level: TetLevel) {
         // lớp 2: trang trí góc trên phải (cành đào) và đèn lồng nhỏ trong lề phải
         Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
             Column(horizontalAlignment = Alignment.End) {
-                Deco(R.drawable.tetw_goc_dao, 86.dp, 23.dp, GlanceModifier.padding(end = 6.dp))
-                Deco(R.drawable.tetw_denlong, 11.dp, 22.dp, GlanceModifier.padding(end = 2.dp))
+                Row { Deco(R.drawable.tetw_goc_tr, 51.dp, 26.dp); HSpace(14.dp) }
+                Row { Deco(R.drawable.tetw_den_tr, 13.dp, 22.dp); HSpace(1.dp) }
             }
         }
         // lớp 3: nội dung. Glance cho mỗi Column/Row tối đa 10 con, nên từng phần được gói trong Column riêng.
@@ -155,7 +155,7 @@ private fun Header(ctx: Context, s: TetUiState) {
         GrowW()
         // cụm thời tiết: chạm để làm mới dữ liệu
         Column(horizontalAlignment = Alignment.End, modifier = GlanceModifier.clickable(refreshAction(ctx))) {
-            VSpace(12.dp) // chừa chỗ cho cành đào góc trên phải
+            VSpace(14.dp) // chừa chỗ cho cành đào góc trên phải
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(ImageProvider(s.icon), contentDescription = s.desc, modifier = GlanceModifier.size(36.dp, 30.dp), contentScale = ContentScale.Fit)
                 HSpace(4.dp)
@@ -211,67 +211,29 @@ private fun WeekBar(s: TetUiState) {
     }
 }
 
-// ---------------- cụm số năm + đồng hồ đỏ ----------------
-/** Số năm vàng: chữ số thứ hai (số 0) thay bằng đồng hồ đỏ, như ảnh mẫu. */
-private fun digitRes(ch: Char): Int = when (ch) {
-    '0' -> R.drawable.tetw_so_0; '1' -> R.drawable.tetw_so_1; '2' -> R.drawable.tetw_so_2; '3' -> R.drawable.tetw_so_3
-    '4' -> R.drawable.tetw_so_4; '5' -> R.drawable.tetw_so_5; '6' -> R.drawable.tetw_so_6; '7' -> R.drawable.tetw_so_7
-    '8' -> R.drawable.tetw_so_8; else -> R.drawable.tetw_so_9
-}
-
-@Composable
-private fun Digit(ch: Char, h: Dp) = Deco(digitRes(ch), h * 0.74f, h)
-
-@Composable
-private fun YearClock(h: Dp) = Deco(R.drawable.tetw_dongho, h * 1.08f, h * 1.08f)
-
-/** "20" trên, "26" dưới (đồng hồ thay số 0). */
-@Composable
-private fun YearStack(year: Int, h: Dp) {
-    val y = year.toString().padStart(4, '0')
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Digit(y[0], h); if (y[1] == '0') YearClock(h) else Digit(y[1], h)
-        }
-        Row { Digit(y[2], h); Digit(y[3], h) }
-    }
-}
-
-// 4x4: cụm số bên trái, sự kiện bên phải, lì xì góc dưới phải
+// ---------------- cụm trang trí cắt thẳng từ ảnh mẫu ----------------
+// 4x4: cụm "20/26" có đồng hồ đỏ bên trái, sự kiện bên phải, lì xì góc dưới phải
 @Composable
 private fun Middle44(s: TetUiState) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        YearStack(s.year, 40.dp)
-        HSpace(10.dp)
+        Deco(R.drawable.tetw_cum44, 80.dp, 102.dp)
+        HSpace(8.dp)
         Column(GlanceModifier.defaultWeight()) { EventsTwoLine(s.events.take(4), narrow = true) }
-        Column(GlanceModifier.width(30.dp).height(100.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
-            Deco(R.drawable.tetw_lixi_mai, 30.dp, 30.dp)
+        Column(GlanceModifier.width(34.dp).height(102.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
+            Deco(R.drawable.tetw_lixi_goc, 34.dp, 24.dp)
         }
     }
 }
 
-// 4x5: cụm số có pháo hoa + dải Chúc Mừng Năm Mới + cành đào dưới; sự kiện (thêm Tết Nguyên Đán); đèn lồng góc dưới phải
+// 4x5: cụm "20/26" có pháo hoa, dải Chúc Mừng Năm Mới, cành đào; sự kiện (thêm Tết Nguyên Đán); đèn lồng góc dưới phải
 @Composable
 private fun Middle45(s: TetUiState) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(contentAlignment = Alignment.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Deco(R.drawable.tetw_phaohoa, 26.dp, 26.dp)
-                    HSpace(56.dp)
-                    Deco(R.drawable.tetw_phaohoa, 22.dp, 22.dp)
-                }
-                YearStack(s.year, 40.dp)
-            }
-            VSpace(2.dp)
-            Deco(R.drawable.tetw_ruybang, 104.dp, 18.dp)
-            VSpace(4.dp)
-            Deco(R.drawable.tetw_canh_dao, 96.dp, 26.dp)
-        }
-        HSpace(10.dp)
+        Deco(R.drawable.tetw_cum45, 94.dp, 150.dp)
+        HSpace(8.dp)
         Column(GlanceModifier.defaultWeight()) { EventsTwoLine(s.events.take(4) + s.tet, narrow = true) }
-        Column(GlanceModifier.width(28.dp).height(150.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
-            Deco(R.drawable.tetw_denlong_mai, 28.dp, 34.dp)
+        Column(GlanceModifier.width(36.dp).height(150.dp), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.End) {
+            Deco(R.drawable.tetw_den_goc, 36.dp, 25.dp)
         }
     }
 }
@@ -292,26 +254,11 @@ private fun EventsTwoLine(list: List<TetEvent>, narrow: Boolean) = Column(Glance
     }
 }
 
-// 4x6: dải ngang "2026" + Chúc Mừng Năm Mới, sự kiện 1 dòng, 4 thẻ dự báo
+// 4x6: dải ngang "2026 / Chúc Mừng Năm Mới" (cắt thẳng từ ảnh mẫu), sự kiện 1 dòng, 4 thẻ dự báo
 @Composable
 private fun Banner46(s: TetUiState) {
-    val y = s.year.toString().padStart(4, '0')
-    Column(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Deco(R.drawable.tetw_phaohoa, 34.dp, 34.dp); GrowW()
-                Deco(R.drawable.tetw_goc_dao, 56.dp, 16.dp)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Digit(y[0], 46.dp); if (y[1] == '0') YearClock(46.dp) else Digit(y[1], 46.dp); Digit(y[2], 46.dp); Digit(y[3], 46.dp)
-            }
-        }
-        VSpace(3.dp)
-        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Deco(R.drawable.tetw_lapl, 12.dp, 12.dp); GrowW()
-            Deco(R.drawable.tetw_ruybang, 168.dp, 28.dp); GrowW()
-            Deco(R.drawable.tetw_denlong, 15.dp, 28.dp)
-        }
+    Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Deco(R.drawable.tetw_banner46, 196.dp, 108.dp)
     }
 }
 
