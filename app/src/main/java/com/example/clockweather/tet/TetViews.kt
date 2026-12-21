@@ -8,6 +8,7 @@ import android.widget.RemoteViews
 import com.example.clockweather.ClockWidget
 import com.example.clockweather.MainActivity
 import com.example.clockweather.R
+import com.example.clockweather.RongWidget
 
 /**
  * Đổ dữ liệu vào 5 bố cục tet_l42..tet_l46. Mỗi bố cục = ảnh nền Thuong gửi (giãn đủ ô) + chữ thật
@@ -45,7 +46,9 @@ object TetViews {
         val rv = RemoteViews(ctx.packageName, layoutOf(level))
         rv.setTextViewText(R.id.tDate, s.date)
         rv.setTextViewText(R.id.tLunar, s.lunar)
-        rv.setImageViewResource(R.id.tIcon, s.icon)
+        rv.setTextViewText(R.id.tPlace, s.place)
+        // bộ icon thời tiết Chân thực (như widget robot); trạng thái chưa có ảnh chân thực giữ icon 3D
+        rv.setImageViewResource(R.id.tIcon, RongWidget.realIcon(s.icon, 0, true))
         rv.setContentDescription(R.id.tIcon, s.desc)
         rv.setTextViewText(R.id.tTemp, s.temp)
         rv.setTextViewText(R.id.tDesc, s.desc)
@@ -81,7 +84,7 @@ object TetViews {
             for (i in 0 until 4) {
                 val f = s.forecast.getOrNull(i)
                 if (f == null) { rv.setViewVisibility(FL[i], View.INVISIBLE); continue }
-                rv.setTextViewText(FL[i], f.label); rv.setImageViewResource(FI[i], f.icon)
+                rv.setTextViewText(FL[i], f.label); rv.setImageViewResource(FI[i], RongWidget.realIcon(f.icon, 0, true))
                 rv.setTextViewText(FR[i], f.range); rv.setTextViewText(FP[i], f.rain)
             }
         }

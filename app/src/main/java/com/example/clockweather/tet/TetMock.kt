@@ -19,7 +19,8 @@ object TetMock {
         year = year,
         forecast = listOf(
             TetForecast("Nay", R.drawable.ic_w_partly, "11°–17°", "5%"), TetForecast("T2", R.drawable.ic_w_cloud, "9°–17°", "5%"),
-            TetForecast("T3", R.drawable.ic_w_sun, "9°–20°", "5%"), TetForecast("T4", R.drawable.ic_w_rain, "14°–20°", "56%"))
+            TetForecast("T3", R.drawable.ic_w_sun, "9°–20°", "5%"), TetForecast("T4", R.drawable.ic_w_rain, "14°–20°", "56%")),
+        place = "Phường Hoàn Kiếm, Hà Nội"
     )
 
     /** Chữ dài nhất có thể gặp, để thử không vỡ bố cục. */
@@ -30,5 +31,6 @@ object TetMock {
             TetEvent("Ngày thành lập Quân đội nhân dân Việt Nam", "T3 22/12"), TetEvent("Ngày Quốc phòng toàn dân", "CN 22/12"),
             TetEvent("Ngày Thầy thuốc Việt Nam kỷ niệm", "T5 27/2"), TetEvent("Giỗ Tổ Hùng Vương", "T2 10/3")),
         tet = TetEvent("Tết Nguyên Đán 2027", "còn 100 ngày"),
-        forecast = sample().forecast.map { it.copy(range = "-12°–-10°", rain = "100%") })
+        forecast = sample().forecast.map { it.copy(range = "-12°–-10°", rain = "100%") },
+        place = "Phường Thủ Dầu Một, TP. Hồ Chí Minh")
 }
