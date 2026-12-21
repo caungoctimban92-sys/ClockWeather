@@ -5,17 +5,17 @@ import com.example.clockweather.R
 /** Dữ liệu mẫu đúng như ảnh giao diện (dùng cho ảnh xem trước và bài thử). */
 object TetMock {
     fun sample(year: Int = 2027): TetUiState = TetUiState(
-        date = "CN, 20 tháng 12", lunar = "12/11 ÂL",
+        date = "T2, 21 tháng 12", lunar = "13/11 ÂL",
         temp = "13°C", icon = R.drawable.ic_w_partly, desc = "Ít mây", hiLo = "Thấp 11° · Cao 17°",
         rain = "5%", aqi = "AQI 98",
         week = listOf(
-            TetDay("T2", "14", "6", false), TetDay("T3", "15", "7", false), TetDay("T4", "16", "8", false),
-            TetDay("T5", "17", "9", false), TetDay("T6", "18", "10", false), TetDay("T7", "19", "11", false),
-            TetDay("CN", "20", "12/11", true)),
+            TetDay("T2", "21", "13/11", true), TetDay("T3", "22", "14", false), TetDay("T4", "23", "15", false),
+            TetDay("T5", "24", "16", false), TetDay("T6", "25", "17", false), TetDay("T7", "26", "18", false),
+            TetDay("CN", "27", "19", false)),
         events = listOf(
             TetEvent("Ngày thành lập Quân đội nhân dân Việt Nam", "T3 22/12"), TetEvent("Đêm Giáng sinh", "T5 24/12"),
             TetEvent("Giáng sinh", "T6 25/12"), TetEvent("Tết Dương lịch", "T6 1/1")),
-        tet = TetEvent("Tết Nguyên Đán $year", "còn 48 ngày"),
+        tet = TetEvent("Tết Nguyên Đán $year", "còn 47 ngày"),
         year = year,
         forecast = listOf(
             TetForecast("Nay", R.drawable.ic_w_partly, "11°–17°", "5%"), TetForecast("T2", R.drawable.ic_w_cloud, "9°–17°", "5%"),

@@ -105,8 +105,22 @@ class ChupTet2026Test {
             if (Rect.intersects(a, b) && !a.contains(b) && !b.contains(a)) errs.add("$tag: chữ chồng nhau ${texts[i].first.text} / ${texts[j].first.text}")
         }
         for (d in decos) for ((tv, r) in texts) if (Rect.intersects(d, r)) errs.add("$tag: hình trang trí đè chữ \"${tv.text}\"")
+        // hình vẽ sẵn trong ảnh nền (cành đào, đèn lồng, cụm 2027, lì xì...): chữ không được nằm lên
+        val lv = TetLevel.entries.firstOrNull { tag.startsWith(it.label) }
+        if (lv != null) for (z in KEEP_OUT[lv].orEmpty()) {
+            val zr = Rect((z[0] / 100f * root.width).toInt(), (z[1] / 100f * root.height).toInt(), (z[2] / 100f * root.width).toInt(), (z[3] / 100f * root.height).toInt())
+            for ((tv, r) in texts) if (tv.id != R.id.tRibbon && Rect.intersects(zr, r)) errs.add("$tag: chữ \"${tv.text}\" đè hình vẽ trên nền (vùng ${z.joinToString(",")})")
+        }
         return (bottom / dn).toInt()
     }
+
+    /** Vùng có hình vẽ sẵn trên từng ảnh nền (% bề rộng/cao thẻ), đo trên ảnh Thuong gửi. */
+    private val KEEP_OUT: Map<TetLevel, List<FloatArray>> = mapOf(
+        TetLevel.L42 to listOf(floatArrayOf(66f, 0f, 100f, 21f), floatArrayOf(91.5f, 0f, 100f, 38f)),
+        TetLevel.L43 to listOf(floatArrayOf(64f, 0f, 100f, 13f), floatArrayOf(91.5f, 0f, 100f, 22f), floatArrayOf(92f, 88f, 100f, 100f)),
+        TetLevel.L44 to listOf(floatArrayOf(62f, 0f, 100f, 11f), floatArrayOf(91.5f, 0f, 100f, 12.8f), floatArrayOf(0f, 57f, 46f, 100f), floatArrayOf(84.5f, 80f, 100f, 100f)),
+        TetLevel.L45 to listOf(floatArrayOf(64f, 0f, 100f, 10.5f), floatArrayOf(91.5f, 0f, 100f, 12.8f), floatArrayOf(0f, 49f, 46f, 100f), floatArrayOf(76f, 88f, 100f, 100f)),
+        TetLevel.L46 to listOf(floatArrayOf(65f, 0f, 100f, 9.6f), floatArrayOf(91.5f, 0f, 100f, 12.6f), floatArrayOf(5f, 36f, 95f, 64f), floatArrayOf(93f, 93f, 100f, 100f)))
 
     /** Mỗi mức ở đúng chiều cao tối thiểu của nó, nhiều bề rộng máy, chữ thường và chữ dài nhất. */
     @Test fun khongCatChu() {

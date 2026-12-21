@@ -1226,10 +1226,7 @@ class MainActivity : AppCompatActivity() {
         kotlinx.coroutines.MainScope().launch {
             try {
                 val st = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.example.clockweather.tet.TetRepo.load(app) }
-                val res = androidx.glance.appwidget.GlanceRemoteViews().compose(app, androidx.compose.ui.unit.DpSize(androidx.compose.ui.unit.Dp(330f), androidx.compose.ui.unit.Dp(330f))) {
-                    com.example.clockweather.tet.TetContent(st, com.example.clockweather.tet.TetLevel.L44)
-                }
-                val v = res.remoteViews.apply(this@MainActivity, box)
+                val v = com.example.clockweather.tet.TetViews.build(app, st, com.example.clockweather.tet.TetLevel.L44).apply(this@MainActivity, box)
                 box.removeAllViews(); box.addView(v, android.widget.FrameLayout.LayoutParams(-1, -1))
             } catch (e: Throwable) { }
         }
