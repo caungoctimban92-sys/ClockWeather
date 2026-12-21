@@ -33,11 +33,11 @@ def left_col(lunar_pill=True, gravity='center_vertical'):
 {lun}
 </LinearLayout>'''
 
-def right_col(compact=False, pills=True, hilo=True, icon=(48,40)):
+def right_col(compact=False, pills=True, hilo=True, icon=(54,46)):
     iw,ih=icon; ts,ds=(22,12) if compact else (24,12.5)
     p=''
     if pills:
-        p=f'''<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="{3 if compact else 4}dp">
+        p=f'''<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="3dp">
 <LinearLayout android:id="@+id/tRainBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
  android:background="@drawable/tetw_g_pill" android:paddingStart="6dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp">
 <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/ic_tet_umbrella" android:contentDescription="Khả năng mưa"/>
@@ -50,9 +50,11 @@ def right_col(compact=False, pills=True, hilo=True, icon=(48,40)):
     return f'''<LinearLayout android:id="@+id/tWeather" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:orientation="vertical" android:gravity="end">
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:id="@+id/tIcon" android:layout_width="{iw}dp" android:layout_height="{ih}dp" android:scaleType="fitCenter"/>
-{tv('tTemp',ts,WHITE,True,extra='android:layout_marginStart="3dp"')}
-</LinearLayout>
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:orientation="vertical" android:gravity="end">
+{tv('tTemp',ts,WHITE,True)}
 {tv('tDesc',ds,WHITE,True,extra='android:layout_marginTop="1dp"')}
+</LinearLayout>
+</LinearLayout>
 {hl}
 {p}
 </LinearLayout>'''
@@ -114,12 +116,12 @@ L['43']=[place((5,4,48,60),left_col()), place((48.5,14,90,60),right_col()),
          place(bar((101,1032,2057,1420,2160,1522)), week('43',None,'tetw_today_43',(10.5,16,9.5)))]
 L['44']=[place((5,3,48,25.8),left_col(False,'bottom')),
          place((4.9,26.4,23.3,32.4),tv('tLunar',11,LUN,True,grav='center',w='match_parent',extra='android:layout_gravity="center"')),
-         place((48.5,11.2,90,35.5),right_col(True,icon=(44,37))),
+         place((48.5,11.2,90,35.5),right_col(True,icon=(50,42))),
          place(bar((78,761,1836,1056,1915,1916)), week('44',(874-761)/(1056-761),'tetw_today_44',(10,14,9))),
          place((55,60.6,84,75.6),ev2(0,11.5,10,2)), place((55,77.4,84,93.8),ev2(1,11.5,10,2))]
 segs=[(1111,1311),(1348,1479),(1515,1646),(1682,1812),(1849,1973)]
 ev45=[place((50.5,100*a/2189-0.8,94 if i<4 else 84,100*b/2189+0.8),ev2(i,11,9.5)) for i,(a,b) in enumerate(segs)]
-L['45']=[place((5,3,48,30.5),left_col()), place((48.5,10.8,90,30.5),right_col(True,icon=(44,37))),
+L['45']=[place((5,3,48,30.5),left_col()), place((48.5,10.8,90,30.5),right_col(True,icon=(50,42))),
          place(bar((82,758,1613,1046,1696,2189)), week('45',(842-758)/(1046-758),'tetw_today_45',(10,15,9.5))),
          ]+ev45
 rows46=[(66.2,69.9),(70.0,73.7),(73.8,77.4)]
@@ -128,7 +130,7 @@ for i,(a,b) in enumerate(rows46):
     ev46.append(place((8.6,a,68.3,b),tv(f'e{i}n',11.5,WHITE,True,extra='android:layout_gravity="center_vertical"')))
     ev46.append(place((70.9,a,94,b),tv(f'e{i}d',10.5,DGOLD,extra='android:layout_gravity="center_vertical"')))
 cards=[(76,407),(446,777),(817,1147),(1187,1518)]
-L['46']=[place((5,2.5,48,22.3),left_col()), place((48.5,9.8,90,22.6),right_col(True,False,True,icon=(42,35))),
+L['46']=[place((5,2.5,48,22.3),left_col()), place((48.5,9.8,90,22.6),right_col(True,False,True,icon=(48,40))),
          place(bar((72,611,1522,841,1596,2429)), week('46',(707-611)/(841-611),'tetw_today_46',(10,13.5,8.5))),
          ]+ev46+[place((100*a/1596,82.7,100*b/1596,97.1),fc(i)) for i,(a,b) in enumerate(cards)]
 for n,ls in L.items():
