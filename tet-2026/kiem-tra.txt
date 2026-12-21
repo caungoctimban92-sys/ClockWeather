@@ -1,0 +1,62 @@
+4x2 330x140dp: nội dung tới 140 dp (+12 lề) trên 140 dp
+4x3 330x212dp: nội dung tới 212 dp (+12 lề) trên 212 dp
+4x4 330x324dp: nội dung tới 324 dp (+12 lề) trên 324 dp
+4x5 330x392dp: nội dung tới 392 dp (+12 lề) trên 392 dp
+4x6 330x488dp: nội dung tới 488 dp (+12 lề) trên 488 dp
+4x2 330x140dp chữ dài: nội dung tới 140 dp (+12 lề) trên 140 dp
+4x3 330x212dp chữ dài: nội dung tới 212 dp (+12 lề) trên 212 dp
+4x4 330x324dp chữ dài: nội dung tới 324 dp (+12 lề) trên 324 dp
+4x5 330x392dp chữ dài: nội dung tới 392 dp (+12 lề) trên 392 dp
+4x6 330x488dp chữ dài: nội dung tới 488 dp (+12 lề) trên 488 dp
+
+LỖI (50):
+4x4 280x324dp: "5%" bị cắt chiều cao (18 < 35)
+4x4 280x324dp: "AQI 98" bị cắt chiều cao (30 < 47)
+4x5 280x392dp: "5%" bị cắt chiều cao (13 < 35)
+4x5 280x392dp: "AQI 98" bị cắt chiều cao (25 < 47)
+4x6 280x488dp: "Thấp 11° · Cao 17°" bị cắt chiều cao (31 < 35)
+4x4 300x324dp: "5%" bị cắt chiều cao (18 < 35)
+4x4 300x324dp: "AQI 98" bị cắt chiều cao (30 < 47)
+4x5 300x392dp: "5%" bị cắt chiều cao (13 < 35)
+4x5 300x392dp: "AQI 98" bị cắt chiều cao (25 < 47)
+4x6 300x488dp: "Thấp 11° · Cao 17°" bị cắt chiều cao (31 < 35)
+4x4 330x324dp: "5%" bị cắt chiều cao (18 < 35)
+4x4 330x324dp: "AQI 98" bị cắt chiều cao (30 < 47)
+4x5 330x392dp: "5%" bị cắt chiều cao (13 < 35)
+4x5 330x392dp: "AQI 98" bị cắt chiều cao (25 < 47)
+4x6 330x488dp: "Thấp 11° · Cao 17°" bị cắt chiều cao (31 < 35)
+4x4 360x324dp: "5%" bị cắt chiều cao (18 < 35)
+4x4 360x324dp: "AQI 98" bị cắt chiều cao (30 < 47)
+4x5 360x392dp: "5%" bị cắt chiều cao (13 < 35)
+4x5 360x392dp: "AQI 98" bị cắt chiều cao (25 < 47)
+4x6 360x488dp: "Thấp 11° · Cao 17°" bị cắt chiều cao (31 < 35)
+4x4 412x324dp: "5%" bị cắt chiều cao (18 < 35)
+4x4 412x324dp: "AQI 98" bị cắt chiều cao (30 < 47)
+4x5 412x392dp: "5%" bị cắt chiều cao (13 < 35)
+4x5 412x392dp: "AQI 98" bị cắt chiều cao (25 < 47)
+4x6 412x488dp: "Thấp 11° · Cao 17°" bị cắt chiều cao (31 < 35)
+4x4 280x324dp chữ dài: "100%" bị cắt chiều cao (18 < 35)
+4x4 280x324dp chữ dài: "AQI 312" bị cắt chiều cao (30 < 47)
+4x5 280x392dp chữ dài: "100%" bị cắt chiều cao (13 < 35)
+4x5 280x392dp chữ dài: "AQI 312" bị cắt chiều cao (25 < 47)
+4x6 280x488dp chữ dài: "Thấp -12° · Cao -10°" bị cắt chiều cao (31 < 35)
+4x4 300x324dp chữ dài: "100%" bị cắt chiều cao (18 < 35)
+4x4 300x324dp chữ dài: "AQI 312" bị cắt chiều cao (30 < 47)
+4x5 300x392dp chữ dài: "100%" bị cắt chiều cao (13 < 35)
+4x5 300x392dp chữ dài: "AQI 312" bị cắt chiều cao (25 < 47)
+4x6 300x488dp chữ dài: "Thấp -12° · Cao -10°" bị cắt chiều cao (31 < 35)
+4x4 330x324dp chữ dài: "100%" bị cắt chiều cao (18 < 35)
+4x4 330x324dp chữ dài: "AQI 312" bị cắt chiều cao (30 < 47)
+4x5 330x392dp chữ dài: "100%" bị cắt chiều cao (13 < 35)
+4x5 330x392dp chữ dài: "AQI 312" bị cắt chiều cao (25 < 47)
+4x6 330x488dp chữ dài: "Thấp -12° · Cao -10°" bị cắt chiều cao (31 < 35)
+4x4 360x324dp chữ dài: "100%" bị cắt chiều cao (18 < 35)
+4x4 360x324dp chữ dài: "AQI 312" bị cắt chiều cao (30 < 47)
+4x5 360x392dp chữ dài: "100%" bị cắt chiều cao (13 < 35)
+4x5 360x392dp chữ dài: "AQI 312" bị cắt chiều cao (25 < 47)
+4x6 360x488dp chữ dài: "Thấp -12° · Cao -10°" bị cắt chiều cao (31 < 35)
+4x4 412x324dp chữ dài: "100%" bị cắt chiều cao (18 < 35)
+4x4 412x324dp chữ dài: "AQI 312" bị cắt chiều cao (30 < 47)
+4x5 412x392dp chữ dài: "100%" bị cắt chiều cao (13 < 35)
+4x5 412x392dp chữ dài: "AQI 312" bị cắt chiều cao (25 < 47)
+4x6 412x488dp chữ dài: "Thấp -12° · Cao -10°" bị cắt chiều cao (31 < 35)
