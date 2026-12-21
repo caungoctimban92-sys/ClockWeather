@@ -1,119 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T10:13:03" hostname="runnervmee2he" time="154.596">
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T10:18:38" hostname="runnervmee2he" time="76.178">
   <properties/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="11.505"/>
-  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="137.531"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="4.827">
-    <failure message="java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 280x140dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 280x212dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x4 280x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 280x312dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 280x392dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x6 280x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 280x470dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x2 300x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 300x140dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x3 300x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 300x212dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x4 300x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 300x312dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x5 300x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 300x392dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x6 300x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 300x470dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x2 330x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 330x140dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x3 330x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 330x212dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x4 330x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 330x312dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x5 330x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 330x392dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x6 330x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 330x470dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x2 360x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 360x140dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x3 360x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 360x212dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x4 360x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 360x312dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x5 360x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 360x392dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x6 360x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 360x470dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x2 412x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 412x140dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x3 412x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 412x212dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x4 412x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 412x312dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x5 412x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 412x392dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x6 412x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 412x470dp: hình trang trí đè chữ &quot;13°C&quot;&#10;4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 280x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 280x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 280x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 280x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 280x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 300x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 300x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 300x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 300x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 300x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 330x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 330x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 330x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 330x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 330x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 360x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 360x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 360x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 360x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 360x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x2 412x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x3 412x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 412x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x5 412x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;&#10;4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)&#10;4x6 412x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot; expected:&lt;0&gt; but was:&lt;110&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 280x140dp: hình trang trí đè chữ &quot;13°C&quot;
-4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 280x212dp: hình trang trí đè chữ &quot;13°C&quot;
-4x4 280x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 280x312dp: hình trang trí đè chữ &quot;13°C&quot;
-4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 280x392dp: hình trang trí đè chữ &quot;13°C&quot;
-4x6 280x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 280x470dp: hình trang trí đè chữ &quot;13°C&quot;
-4x2 300x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 300x140dp: hình trang trí đè chữ &quot;13°C&quot;
-4x3 300x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 300x212dp: hình trang trí đè chữ &quot;13°C&quot;
-4x4 300x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="13.377"/>
+  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="58.331"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="3.667">
+    <failure message="java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948) expected:&lt;0&gt; but was:&lt;10&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
 4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 300x312dp: hình trang trí đè chữ &quot;13°C&quot;
-4x5 300x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 300x392dp: hình trang trí đè chữ &quot;13°C&quot;
-4x6 300x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 300x470dp: hình trang trí đè chữ &quot;13°C&quot;
-4x2 330x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 330x140dp: hình trang trí đè chữ &quot;13°C&quot;
-4x3 330x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 330x212dp: hình trang trí đè chữ &quot;13°C&quot;
-4x4 330x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 330x312dp: hình trang trí đè chữ &quot;13°C&quot;
-4x5 330x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 330x392dp: hình trang trí đè chữ &quot;13°C&quot;
-4x6 330x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 330x470dp: hình trang trí đè chữ &quot;13°C&quot;
-4x2 360x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 360x140dp: hình trang trí đè chữ &quot;13°C&quot;
-4x3 360x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 360x212dp: hình trang trí đè chữ &quot;13°C&quot;
-4x4 360x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 360x312dp: hình trang trí đè chữ &quot;13°C&quot;
-4x5 360x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 360x392dp: hình trang trí đè chữ &quot;13°C&quot;
-4x6 360x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 360x470dp: hình trang trí đè chữ &quot;13°C&quot;
-4x2 412x140dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 412x140dp: hình trang trí đè chữ &quot;13°C&quot;
-4x3 412x212dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 412x212dp: hình trang trí đè chữ &quot;13°C&quot;
-4x4 412x312dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
-4x4 412x312dp: hình trang trí đè chữ &quot;13°C&quot;
-4x5 412x392dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 412x392dp: hình trang trí đè chữ &quot;13°C&quot;
-4x6 412x470dp: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 412x470dp: hình trang trí đè chữ &quot;13°C&quot;
-4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 280x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 280x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 280x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 280x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 280x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 300x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 300x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 300x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 300x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 300x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 330x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 330x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 330x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 330x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 330x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 360x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 360x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
 4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 360x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 360x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 360x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x2 412x140dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x3 412x212dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 412x312dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x5 412x392dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot;
-4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (138 &lt; 140)
-4x6 412x470dp chữ dài: hình trang trí đè chữ &quot;-10°C&quot; expected:&lt;0&gt; but was:&lt;110&gt;
+4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948) expected:&lt;0&gt; but was:&lt;10&gt;
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.failNotEquals(Assert.java:835)
 	at org.junit.Assert.assertEquals(Assert.java:120)
@@ -137,7 +37,7 @@
 	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
 </failure>
   </testcase>
-  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="0.733"/>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="0.802"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
