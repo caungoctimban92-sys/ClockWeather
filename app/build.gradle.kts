@@ -37,6 +37,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // Compose cho widget Đồng Hồ Tết viết bằng Jetpack Glance (trình biên dịch Compose khớp Kotlin 1.9.24)
+    buildFeatures { compose = true }
+    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
 }
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
@@ -44,4 +47,6 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    // Jetpack Glance: widget Đồng Hồ Tết (sinh RemoteViews, co giãn theo kích thước ô)
+    implementation("androidx.glance:glance-appwidget:1.1.1")
 }

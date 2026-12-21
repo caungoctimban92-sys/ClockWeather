@@ -1,5 +1,7 @@
 package com.example.clockweather
 
+import kotlinx.coroutines.launch
+
 import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -1215,22 +1217,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Xem trước Đồng Hồ Tết cỡ 4x4: dựng đúng bản widget (chữ thật) vào khung cao 300dp. */
+    /** Xem trước Đồng Hồ Tết mức 4x4: dựng đúng bản widget Glance (330 x 330 dp) vào khung xem trước. */
+    @OptIn(androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi::class)
     private fun renderTetPreview() {
         val box = findViewById<android.widget.FrameLayout>(R.id.tetPrev) ?: return
-        findViewById<TextView>(R.id.tvTetSizes)?.let { tv ->
-            val t = Prefs.s(this, "tet_sizes", "")
-            tv.text = "Ô máy báo: $t"; tv.visibility = if (t.isEmpty()) View.GONE else View.VISIBLE
-        }
+        findViewById<TextView>(R.id.tvTetSizes)?.visibility = View.GONE
         val app = applicationContext
-        kotlin.concurrent.thread {
-            val d = try { TetWidget.data(app) } catch (e: Throwable) { null } ?: return@thread
-            runOnUiThread {
-                try {
-                    val v = TetWidget.views(app, TetWidget.T4, d).apply(this, box)
-                    box.removeAllViews(); box.addView(v, android.widget.FrameLayout.LayoutParams(-1, -1))
-                } catch (e: Throwable) { }
-            }
+        kotlinx.coroutines.MainScope().launch {
+            try {
+                val st = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.example.clockweather.tet.TetRepo.load(app) }
+                val res = androidx.glance.appwidget.GlanceRemoteViews().compose(app, androidx.compose.ui.unit.DpSize(androidx.compose.ui.unit.Dp(330f), androidx.compose.ui.unit.Dp(330f))) {
+                    com.example.clockweather.tet.TetContent(st, com.example.clockweather.tet.TetLevel.L44)
+                }
+                val v = res.remoteViews.apply(this@MainActivity, box)
+                box.removeAllViews(); box.addView(v, android.widget.FrameLayout.LayoutParams(-1, -1))
+            } catch (e: Throwable) { }
         }
     }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô hôm nay: vàng nhạt nổi bật. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#FFF6DCA8" android:endColor="#FFE4B566" />
+    <stroke android:width="1dp" android:color="#FFFFF1D0" />
+    <corners android:radius="9dp" />
+</shape>

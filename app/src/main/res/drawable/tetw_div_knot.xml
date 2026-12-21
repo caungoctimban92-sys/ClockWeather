@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đường phân tách vàng có nút thắt may mắn ở giữa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="240dp" android:height="10dp" android:viewportWidth="240" android:viewportHeight="10">
+    <path android:strokeColor="#A6E0AE5C" android:strokeWidth="0.8" android:pathData="M6,5L106,5M134,5L234,5" />
+    <path android:strokeColor="#F2CF8A" android:strokeWidth="1" android:fillColor="#00000000"
+        android:pathData="M120,1L124,5L120,9L116,5Z M110,5a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0 M124.8,5a2.6,2.6 0,1 0,5.2 0a2.6,2.6 0,1 0,-5.2 0" />
+</vector>
