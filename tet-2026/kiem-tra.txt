@@ -9,6 +9,16 @@
 4x5 330x392dp chữ dài: nội dung tới 392 dp (+12 lề) trên 392 dp
 4x6 330x488dp chữ dài: nội dung tới 488 dp (+12 lề) trên 488 dp
 
-LỖI (2):
-4x2 280x140dp chữ dài: "-10°C" bị cắt bề ngang
-4x3 280x212dp chữ dài: "-10°C" bị cắt bề ngang
+LỖI (12):
+4x2 280x140dp: "18:57" bị cắt chiều cao (169 < 338)
+4x2 280x140dp: "18:57" bị cắt bề ngang
+4x3 280x212dp: "18:57" bị cắt chiều cao (169 < 338)
+4x3 280x212dp: "18:57" bị cắt bề ngang
+4x5 280x392dp: "18:57" bị cắt chiều cao (169 < 338)
+4x5 280x392dp: "18:57" bị cắt bề ngang
+4x2 280x140dp chữ dài: "18:57" bị cắt chiều cao (169 < 338)
+4x2 280x140dp chữ dài: "18:57" bị cắt bề ngang
+4x3 280x212dp chữ dài: "18:57" bị cắt chiều cao (169 < 338)
+4x3 280x212dp chữ dài: "18:57" bị cắt bề ngang
+4x5 280x392dp chữ dài: "18:57" bị cắt chiều cao (169 < 338)
+4x5 280x392dp chữ dài: "18:57" bị cắt bề ngang

@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T11:47:47" hostname="runnervmee2he" time="103.417">
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T11:54:18" hostname="runnervmee2he" time="100.801">
   <properties/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="12.611"/>
-  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="85.082"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="4.178">
-    <failure message="java.lang.AssertionError: 4x2 280x140dp chữ dài: &quot;-10°C&quot; bị cắt bề ngang&#10;4x3 280x212dp chữ dài: &quot;-10°C&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;2&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x2 280x140dp chữ dài: &quot;-10°C&quot; bị cắt bề ngang
-4x3 280x212dp chữ dài: &quot;-10°C&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;2&gt;
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="11.172"/>
+  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="84.496"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="3.674">
+    <failure message="java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x2 280x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x3 280x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x5 280x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)&#10;4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;12&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x2 280x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x3 280x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x5 280x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (169 &lt; 338)
+4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;12&gt;
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.failNotEquals(Assert.java:835)
 	at org.junit.Assert.assertEquals(Assert.java:120)
@@ -28,7 +38,7 @@
 	at java.base/java.lang.Thread.run(Thread.java:840)
 </failure>
   </testcase>
-  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="1.545"/>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="1.459"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
