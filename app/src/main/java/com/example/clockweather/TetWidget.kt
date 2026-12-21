@@ -66,7 +66,7 @@ class TetWidget : AppWidgetProvider() {
          * cho phông chữ to hơn chuẩn, nên không bao giờ cắt nửa dòng chữ (bài thử trên máy ảo kiểm tra điều này).
          * Nấc 4x5, 4x6 để dư chỗ: khoảng dư thành khoảng thở có hoa mai, lì xì.
          */
-        val TIER_H = floatArrayOf(0f, 140f, 220f, 305f, 375f, 460f)
+        val TIER_H = floatArrayOf(0f, 145f, 225f, 305f, 375f, 460f)
 
         fun tierFor(hDp: Float): Int { var t = T1; for (i in TIER_H.indices) if (hDp >= TIER_H[i]) t = i; return t }
 
