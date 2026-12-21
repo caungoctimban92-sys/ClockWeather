@@ -85,7 +85,9 @@ class ChupWidgetTetTest {
     /** Kiểm tra một bản ở một kích thước: chữ không bị cắt, không tràn khỏi thẻ, hoa/lì xì không đè chữ. */
     private fun check(host: FrameLayout, tag: String, errs: MutableList<String>) {
         val root = host.getChildAt(0)
-        val inner = Rect(0, 0, root.width, root.height)
+        // chữ phải nằm trong vùng nội dung (trong lề), không lấn ra lề trang trí hay mép thẻ
+        val inner = root.findViewById<View>(R.id.tetContent)?.let { Rect(it.paddingLeft - 1, it.paddingTop - 1, root.width - it.paddingRight + 1, root.height - it.paddingBottom + 1) }
+            ?: Rect(0, 0, root.width, root.height)
         val texts = ArrayList<Pair<TextView, Rect>>(); val decos = ArrayList<Rect>()
         val decoIds = setOf(R.id.tetDeco1, R.id.tetDecoTL, R.id.tetDecoFret, R.id.tetDecoScroll, R.id.tetDecoBL, R.id.tetDecoBR, R.id.tetDecoQue)
         walk(root) { v ->
