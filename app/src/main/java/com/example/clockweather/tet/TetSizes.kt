@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
  * Theo ô máy 1 màn hình phổ biến (rộng ~330 dp): 4x2 ~150, 4x3 ~240, 4x4 ~330, 4x5 ~420, 4x6 ~510 dp.
  */
 enum class TetLevel(val label: String, val minHeightDp: Float) {
-    L42("4x2", 0f), L43("4x3", 212f), L44("4x4", 320f), L45("4x5", 392f), L46("4x6", 488f);
+    L42("4x2", 0f), L43("4x3", 212f), L44("4x4", 324f), L45("4x5", 392f), L46("4x6", 488f);
 
     companion object {
         fun forHeight(hDp: Float): TetLevel = entries.last { hDp >= it.minHeightDp }
