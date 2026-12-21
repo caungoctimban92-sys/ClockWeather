@@ -16,15 +16,15 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugResources
 > Task :app:mergeDebugAssets
 > Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
@@ -77,24 +77,24 @@ w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/exam
 w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/main/java/com/example/clockweather/WeatherRepo.kt:318:50 Unnecessary non-null assertion (!!) on a non-null receiver of type Location
 
 > Task :app:compileDebugJavaWithJavac NO-SOURCE
-> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
 
 > Task :app:compileDebugUnitTestKotlin
-w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/example/clockweather/ChupTet2026Test.kt:82:13 Variable 'evNames' is never used
+w: file:///home/runner/work/ClockWeather/ClockWeather/app/src/test/java/com/example/clockweather/ChupTet2026Test.kt:86:13 Variable 'evNames' is never used
 
 > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
 com.example.clockweather.ChupTet2026Test > khongCatChu FAILED
-    java.lang.AssertionError at ChupTet2026Test.kt:117
+    java.lang.AssertionError at ChupTet2026Test.kt:124
 
 4 tests completed, 1 failed
 
 > Task :app:testDebugUnitTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797848227438.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797848467293.json
 
 FAILURE: Build failed with an exception.
 
@@ -105,5 +105,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 2m 52s
+BUILD FAILED in 2m 12s
 27 actionable tasks: 27 executed

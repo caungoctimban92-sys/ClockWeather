@@ -1,23 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T10:18:38" hostname="runnervmee2he" time="76.178">
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-21T10:22:15" hostname="runnervmee2he" time="60.981">
   <properties/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="13.377"/>
-  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="58.331"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="3.667">
-    <failure message="java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948) expected:&lt;0&gt; but was:&lt;10&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="11.224"/>
+  <testcase name="timNguong" classname="com.example.clockweather.ChupTet2026Test" time="46.394"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="2.718">
+    <failure message="java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 280x312dp: &quot;• T6 1/1&quot; bị khung cha cắt&#10;4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 300x312dp: &quot;• T6 1/1&quot; bị khung cha cắt&#10;4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 330x312dp: &quot;• T6 1/1&quot; bị khung cha cắt&#10;4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 360x312dp: &quot;• T6 1/1&quot; bị khung cha cắt&#10;4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)&#10;4x4 412x312dp: &quot;• T6 1/1&quot; bị khung cha cắt&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt expected:&lt;0&gt; but was:&lt;20&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+4x4 280x312dp: &quot;• T6 1/1&quot; bị khung cha cắt
 4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+4x4 300x312dp: &quot;• T6 1/1&quot; bị khung cha cắt
 4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+4x4 330x312dp: &quot;• T6 1/1&quot; bị khung cha cắt
 4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+4x4 360x312dp: &quot;• T6 1/1&quot; bị khung cha cắt
 4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 911 - 418, 948)
+4x4 412x312dp: &quot;• T6 1/1&quot; bị khung cha cắt
 4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
+4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt
 4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
+4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt
 4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
+4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt
 4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
-4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948) expected:&lt;0&gt; but was:&lt;10&gt;
+4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt
+4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 911 - 433, 948)
+4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; bị khung cha cắt expected:&lt;0&gt; but was:&lt;20&gt;
 	at org.junit.Assert.fail(Assert.java:89)
 	at org.junit.Assert.failNotEquals(Assert.java:835)
 	at org.junit.Assert.assertEquals(Assert.java:120)
-	at com.example.clockweather.ChupTet2026Test.khongCatChu(ChupTet2026Test.kt:117)
+	at com.example.clockweather.ChupTet2026Test.khongCatChu(ChupTet2026Test.kt:124)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
@@ -37,7 +47,7 @@
 	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
 </failure>
   </testcase>
-  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="0.802"/>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="0.645"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
