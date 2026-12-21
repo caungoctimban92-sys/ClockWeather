@@ -1,0 +1,16 @@
+4x2 330x140dp: nội dung cao 137 dp trên 140 dp
+4x3 330x220dp: nội dung cao 209 dp trên 220 dp
+4x4 330x305dp: nội dung cao 266 dp trên 305 dp
+4x5 330x375dp: nội dung cao 287 dp trên 375 dp
+4x6 330x460dp: nội dung cao 366 dp trên 460 dp
+4x2 330x140dp chữ dài: nội dung cao 137 dp trên 140 dp
+4x3 330x220dp chữ dài: nội dung cao 209 dp trên 220 dp
+4x4 330x305dp chữ dài: nội dung cao 266 dp trên 305 dp
+4x5 330x375dp chữ dài: nội dung cao 287 dp trên 375 dp
+4x6 330x460dp chữ dài: nội dung cao 366 dp trên 460 dp
+
+LỖI (4):
+4x3 280x220dp chữ dài: hình trang trí đè chữ "Mưa rào kèm giông rất to"
+4x4 280x305dp chữ dài: hình trang trí đè chữ "Mưa rào kèm giông rất to"
+4x5 280x375dp chữ dài: hình trang trí đè chữ "Mưa rào kèm giông rất to"
+4x6 280x460dp chữ dài: hình trang trí đè chữ "Mưa rào kèm giông rất to"
