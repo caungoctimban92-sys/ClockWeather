@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.clockweather.ChupTet2026Test" tests="3" skipped="0" failures="1" errors="0" timestamp="2026-12-21T10:09:27" hostname="runnervmee2he" time="16.272">
+  <properties/>
+  <testcase name="keoGian" classname="com.example.clockweather.ChupTet2026Test" time="9.803"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupTet2026Test" time="5.904">
+    <failure message="java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 280x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 280x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 280x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 280x312dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 280x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)&#10;4x4 280x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)&#10;4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)&#10;4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 280x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x5 280x392dp: &quot;Tết Nguyên Đán 2027&quot; bị cắt bề ngang&#10;4x6 280x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 280x470dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 300x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 300x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 300x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 300x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 300x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 300x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 300x312dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 300x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)&#10;4x4 300x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)&#10;4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)&#10;4x5 300x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 300x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 300x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 300x470dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 330x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 330x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 330x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 330x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 330x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 330x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 330x312dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 330x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)&#10;4x4 330x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)&#10;4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)&#10;4x5 330x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 330x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 330x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 330x470dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 360x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 360x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 360x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 360x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 360x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 360x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 360x312dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 360x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)&#10;4x4 360x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)&#10;4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)&#10;4x5 360x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 360x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 360x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 360x470dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 412x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 412x140dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 412x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 412x212dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 412x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 412x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 412x312dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 412x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)&#10;4x4 412x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)&#10;4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)&#10;4x5 412x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 412x392dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 412x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 412x470dp: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 280x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 280x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 280x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)&#10;4x4 280x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)&#10;4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)&#10;4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x5 280x392dp chữ dài: &quot;Tết Nguyên Đán 2027&quot; bị cắt bề ngang&#10;4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 300x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 300x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 300x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)&#10;4x4 300x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)&#10;4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)&#10;4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 330x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 330x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 330x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)&#10;4x4 330x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)&#10;4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)&#10;4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 360x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 360x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 360x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)&#10;4x4 360x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)&#10;4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)&#10;4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x3 412x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x3 412x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)&#10;4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x4 412x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)&#10;4x4 412x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)&#10;4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)&#10;4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang&#10;4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)&#10;4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;202&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 4x2 280x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 280x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 280x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 280x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 280x312dp: &quot;18:57&quot; bị cắt bề ngang
+4x4 280x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)
+4x4 280x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)
+4x4 280x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)
+4x5 280x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 280x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x5 280x392dp: &quot;Tết Nguyên Đán 2027&quot; bị cắt bề ngang
+4x6 280x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 280x470dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 300x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 300x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 300x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 300x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 300x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 300x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 300x312dp: &quot;18:57&quot; bị cắt bề ngang
+4x4 300x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)
+4x4 300x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)
+4x4 300x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)
+4x5 300x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 300x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x6 300x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 300x470dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 330x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 330x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 330x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 330x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 330x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 330x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 330x312dp: &quot;18:57&quot; bị cắt bề ngang
+4x4 330x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)
+4x4 330x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)
+4x4 330x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)
+4x5 330x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 330x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x6 330x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 330x470dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 360x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 360x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 360x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 360x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 360x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 360x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 360x312dp: &quot;18:57&quot; bị cắt bề ngang
+4x4 360x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)
+4x4 360x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)
+4x4 360x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)
+4x5 360x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 360x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x6 360x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 360x470dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 412x140dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 412x140dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 412x212dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 412x212dp: &quot;18:57&quot; bị cắt bề ngang
+4x3 412x212dp: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 412x312dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 412x312dp: &quot;18:57&quot; bị cắt bề ngang
+4x4 412x312dp: &quot;• T6 25/12&quot; tràn ra ngoài thẻ Rect(323, 907 - 455, 946)
+4x4 412x312dp: &quot;Tết Dương lịch&quot; tràn ra ngoài thẻ Rect(323, 961 - 544, 1008)
+4x4 412x312dp: &quot;• T6 1/1&quot; tràn ra ngoài thẻ Rect(323, 1014 - 423, 1053)
+4x5 412x392dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 412x392dp: &quot;18:57&quot; bị cắt bề ngang
+4x6 412x470dp: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 412x470dp: &quot;18:57&quot; bị cắt bề ngang
+4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 280x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 280x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 280x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 280x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 280x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x4 280x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)
+4x4 280x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)
+4x4 280x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)
+4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 280x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x5 280x392dp chữ dài: &quot;Tết Nguyên Đán 2027&quot; bị cắt bề ngang
+4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 280x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 300x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 300x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 300x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 300x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 300x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x4 300x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)
+4x4 300x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)
+4x4 300x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)
+4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 300x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 300x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 330x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 330x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 330x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 330x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 330x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x4 330x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)
+4x4 330x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)
+4x4 330x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)
+4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 330x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 330x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 360x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 360x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 360x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 360x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 360x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x4 360x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)
+4x4 360x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)
+4x4 360x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)
+4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 360x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 360x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x2 412x140dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x3 412x212dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x3 412x212dp chữ dài: &quot;6&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;7&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;8&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;9&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;10&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;11&quot; bị cắt chiều cao (18 &lt; 34)
+4x3 412x212dp chữ dài: &quot;12/11&quot; bị cắt chiều cao (18 &lt; 34)
+4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x4 412x312dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x4 412x312dp chữ dài: &quot;• T5 27/2&quot; tràn ra ngoài thẻ Rect(323, 907 - 439, 946)
+4x4 412x312dp chữ dài: &quot;Giỗ Tổ Hùng Vương&quot; tràn ra ngoài thẻ Rect(323, 961 - 617, 1008)
+4x4 412x312dp chữ dài: &quot;• T2 10/3&quot; tràn ra ngoài thẻ Rect(323, 1014 - 439, 1053)
+4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x5 412x392dp chữ dài: &quot;18:57&quot; bị cắt bề ngang
+4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt chiều cao (148 &lt; 296)
+4x6 412x470dp chữ dài: &quot;18:57&quot; bị cắt bề ngang expected:&lt;0&gt; but was:&lt;202&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.example.clockweather.ChupTet2026Test.khongCatChu(ChupTet2026Test.kt:117)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+</failure>
+  </testcase>
+  <testcase name="chonMuc" classname="com.example.clockweather.ChupTet2026Test" time="0.565"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
