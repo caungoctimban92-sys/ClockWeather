@@ -115,8 +115,8 @@ def bar(px):  # px: x0,y0,x1,y1,w,h
     x0,y0,x1,y1,w,h=px; return (100*x0/w,100*y0/h,100*x1/w,100*y1/h)
 
 L={}
-L['42']=[place((5,4,48,96),left_col(clock=48)), place((48.5,22,90,95),right_col())]
-L['43']=[place((5,2,48,60),left_col(clock=48)), place((48.5,14,90,60),right_col()),
+L['42']=[place((4,4,48,96),left_col(clock=46)), place((48.5,22,90,95),right_col())]
+L['43']=[place((4,2,48,60),left_col(clock=46)), place((48.5,14,90,60),right_col()),
          place(bar((101,1032,2057,1420,2160,1522)), week('43',None,'tetw_today_43',(10.5,16,9.5)))]
 L['44']=[place((5,1,48,26.2),left_col(False,'bottom',clock=44,date=11.5)),
          place((4.9,26.4,23.3,32.4),tv('tLunar',11,LUN,True,grav='center',w='match_parent',extra='android:layout_gravity="center"')),
@@ -125,7 +125,7 @@ L['44']=[place((5,1,48,26.2),left_col(False,'bottom',clock=44,date=11.5)),
          place((55,60.6,84,75.6),ev2(0,11.5,10,2)), place((55,77.4,84,93.8),ev2(1,11.5,10,2))]
 segs=[(1111,1311),(1348,1479),(1515,1646),(1682,1812),(1849,1973)]
 ev45=[place((50.5,100*a/2189-0.8,94 if i<4 else 84,100*b/2189+0.8),ev2(i,11,9.5)) for i,(a,b) in enumerate(segs)]
-L['45']=[place((5,1,48,30.5),left_col(clock=48)), place((48.5,10.8,90,30.5),right_col(True,icon=(50,42))),
+L['45']=[place((4,1,48,30.5),left_col(clock=46)), place((48.5,10.8,90,30.5),right_col(True,icon=(50,42))),
          place(bar((82,758,1613,1046,1696,2189)), week('45',(842-758)/(1046-758),'tetw_today_45',(10,15,9.5))),
          ]+ev45
 rows46=[(66.2,69.9),(70.0,73.7),(73.8,77.4)]
