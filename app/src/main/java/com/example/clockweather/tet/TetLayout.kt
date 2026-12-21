@@ -115,12 +115,14 @@ fun TetContent(s: TetUiState, level: TetLevel) {
                 Deco(R.drawable.tetw_denlong, 11.dp, 22.dp, GlanceModifier.padding(end = 2.dp))
             }
         }
-        // lớp 3: nội dung
+        // lớp 3: nội dung. Glance cho mỗi Column/Row tối đa 10 con, nên từng phần được gói trong Column riêng.
         Column(GlanceModifier.fillMaxSize().padding(start = 15.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
-            Header(ctx, s)
-            if (level >= TetLevel.L43) {
-                VSpace(4.dp); Divider(); VSpace(4.dp)
-                WeekBar(s)
+            Column(GlanceModifier.fillMaxWidth()) {
+                Header(ctx, s)
+                if (level >= TetLevel.L43) {
+                    VSpace(4.dp); Divider(); VSpace(4.dp)
+                    WeekBar(s)
+                }
             }
             when (level) {
                 TetLevel.L42, TetLevel.L43 -> Grow()
@@ -128,8 +130,10 @@ fun TetContent(s: TetUiState, level: TetLevel) {
                 TetLevel.L45 -> { VSpace(8.dp); Grow(); Middle45(s); Grow() }
                 TetLevel.L46 -> {
                     Grow(); Banner46(s); Grow()
-                    Events46(s); VSpace(6.dp); Divider(); VSpace(6.dp)
-                    ForecastRow(s)
+                    Column(GlanceModifier.fillMaxWidth()) {
+                        Events46(s); VSpace(6.dp); Divider(); VSpace(6.dp)
+                        ForecastRow(s)
+                    }
                 }
             }
         }
@@ -273,7 +277,7 @@ private fun Middle45(s: TetUiState) {
 }
 
 @Composable
-private fun EventsTwoLine(list: List<TetEvent>, narrow: Boolean) {
+private fun EventsTwoLine(list: List<TetEvent>, narrow: Boolean) = Column(GlanceModifier.fillMaxWidth()) {
     list.forEachIndexed { i, e ->
         if (i > 0) VSpace(4.dp)
         Row(GlanceModifier.fillMaxWidth()) {
@@ -312,7 +316,7 @@ private fun Banner46(s: TetUiState) {
 }
 
 @Composable
-private fun Events46(s: TetUiState) {
+private fun Events46(s: TetUiState) = Column(GlanceModifier.fillMaxWidth()) {
     s.events.take(4).forEachIndexed { i, e ->
         if (i > 0) VSpace(6.dp)
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
