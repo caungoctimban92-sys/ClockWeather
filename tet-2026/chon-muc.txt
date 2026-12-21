@@ -7,7 +7,7 @@ máy hàng cao 80dp, 2 hàng (152 dp) -> 4x2
 máy hàng cao 80dp, 3 hàng (232 dp) -> 4x3
 máy hàng cao 80dp, 4 hàng (312 dp) -> 4x3
 máy hàng cao 80dp, 5 hàng (392 dp) -> 4x5
-máy hàng cao 80dp, 6 hàng (472 dp) -> 4x6
+máy hàng cao 80dp, 6 hàng (472 dp) -> 4x5
 máy hàng cao 95dp, 2 hàng (182 dp) -> 4x2
 máy hàng cao 95dp, 3 hàng (277 dp) -> 4x3
 máy hàng cao 95dp, 4 hàng (372 dp) -> 4x4
@@ -20,6 +20,6 @@ máy hàng cao 110dp, 5 hàng (542 dp) -> 4x6
 máy hàng cao 110dp, 6 hàng (652 dp) -> 4x6
 máy hàng cao 120dp, 2 hàng (232 dp) -> 4x3
 máy hàng cao 120dp, 3 hàng (352 dp) -> 4x4
-máy hàng cao 120dp, 4 hàng (472 dp) -> 4x6
+máy hàng cao 120dp, 4 hàng (472 dp) -> 4x5
 máy hàng cao 120dp, 5 hàng (592 dp) -> 4x6
 máy hàng cao 120dp, 6 hàng (712 dp) -> 4x6
