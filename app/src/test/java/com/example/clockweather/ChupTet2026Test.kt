@@ -72,7 +72,11 @@ class ChupTet2026Test {
         val texts = ArrayList<Pair<TextView, Rect>>(); val decos = ArrayList<Rect>()
         var bottom = 0
         walk(root) { v ->
-            if (!shown(v) || v.width <= 0 || v.height <= 0) return@walk
+            if (!shown(v)) return@walk
+            // nội dung bị đẩy ra ngoài (cột tràn) thì có kích thước 0: coi là bị cắt
+            if (v is TextView && !v.text.isNullOrEmpty() && (v.width <= 0 || v.height <= 0)) { errs.add("$tag: \"${v.text}\" không còn chỗ (bị đẩy ra ngoài)"); return@walk }
+            if (v is ImageView && v.contentDescription != null && v.contentDescription.isNotEmpty() && (v.width <= 0 || v.height <= 0)) { errs.add("$tag: ảnh \"${v.contentDescription}\" không còn chỗ"); return@walk }
+            if (v.width <= 0 || v.height <= 0) return@walk
             if (v is TextView && !v.text.isNullOrEmpty()) { val r = rectOf(root, v); texts.add(v to r); bottom = maxOf(bottom, r.bottom) }
             if (v is ImageView) {
                 val r = rectOf(root, v)
@@ -83,6 +87,9 @@ class ChupTet2026Test {
         for ((tv, r) in texts) {
             val name = "\"" + tv.text + "\""
             if (!inner.contains(r)) errs.add("$tag: $name tràn ra ngoài thẻ $r")
+            // chữ bị cha cắt mất một phần (cha nhỏ hơn chữ)
+            var p = tv.parent as? View
+            while (p != null && p !== root) { val pr = rectOf(root, p); if (!pr.contains(r) && Rect.intersects(pr, r) && (p as? ViewGroup)?.clipChildren != false) { errs.add("$tag: $name bị khung cha cắt"); break }; p = p.parent as? View }
             val lay = tv.layout
             if (lay == null) { errs.add("$tag: $name không có chỗ"); continue }
             val needH = lay.height + tv.compoundPaddingTop + tv.compoundPaddingBottom
