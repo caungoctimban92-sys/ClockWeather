@@ -109,7 +109,7 @@ class ChupTet2026Test {
         val lv = TetLevel.entries.firstOrNull { tag.startsWith(it.label) }
         if (lv != null) for (z in KEEP_OUT[lv].orEmpty()) {
             val zr = Rect((z[0] / 100f * root.width).toInt(), (z[1] / 100f * root.height).toInt(), (z[2] / 100f * root.width).toInt(), (z[3] / 100f * root.height).toInt())
-            for ((tv, r) in texts) if (tv.id != R.id.tRibbon && Rect.intersects(zr, r)) errs.add("$tag: chữ \"${tv.text}\" đè hình vẽ trên nền (vùng ${z.joinToString(",")})")
+            for ((tv, r) in texts) if (Rect.intersects(zr, r)) errs.add("$tag: chữ \"${tv.text}\" đè hình vẽ trên nền (vùng ${z.joinToString(",")})")
         }
         return (bottom / dn).toInt()
     }
