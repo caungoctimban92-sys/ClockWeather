@@ -1,0 +1,10 @@
+context-app: OK
+context-activity: LỖI android.widget.RemoteViews$ActionException: android.widget.RemoteViews$ActionException: view: androidx.appcompat.widget.AppCompatImageView can't use method with RemoteViews: setImageResource(int)
+android.widget.RemoteViews$BaseReflectionAction.apply(RemoteViews.java:1776)
+android.widget.RemoteViews.performApply(RemoteViews.java:6000)
+android.widget.RemoteViews.apply(RemoteViews.java:5624)
+android.widget.RemoteViews.apply(RemoteViews.java:5616)
+android.widget.RemoteViews.apply(RemoteViews.java:5593)
+android.widget.RemoteViews.apply(RemoteViews.java:5587)
+android.widget.RemoteViews.apply(RemoteViews.java:5582)
+com.example.clockweather.ChupTet2026Test.xemTruocTrongApp$tryApply(ChupTet2026Test.kt:199)
