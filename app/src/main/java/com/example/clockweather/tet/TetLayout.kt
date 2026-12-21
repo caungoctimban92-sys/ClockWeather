@@ -111,7 +111,7 @@ fun TetContent(s: TetUiState, level: TetLevel) {
         // lớp 2: trang trí góc trên phải (cành đào) và đèn lồng nhỏ trong lề phải
         Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
             Column(horizontalAlignment = Alignment.End) {
-                Deco(R.drawable.tetw_goc_dao, 92.dp, 26.dp, GlanceModifier.padding(end = 6.dp))
+                Deco(R.drawable.tetw_goc_dao, 86.dp, 23.dp, GlanceModifier.padding(end = 6.dp))
                 Deco(R.drawable.tetw_denlong, 11.dp, 22.dp, GlanceModifier.padding(end = 2.dp))
             }
         }
@@ -141,8 +141,7 @@ fun TetContent(s: TetUiState, level: TetLevel) {
 private fun Header(ctx: Context, s: TetUiState) {
     Row(GlanceModifier.fillMaxWidth()) {
         Column {
-            AndroidRemoteViews(clockViews(ctx), GlanceModifier.size(112.dp, 46.dp))
-            VSpace(1.dp)
+            AndroidRemoteViews(clockViews(ctx), GlanceModifier.size(112.dp, 50.dp))
             T(s.date, 12f, CREAM, FontWeight.Medium)
             VSpace(6.dp)
             Box(GlanceModifier.background(ImageProvider(R.drawable.tetw_g_lunar)).padding(start = 11.dp, end = 11.dp, top = 2.dp, bottom = 2.dp)) {
