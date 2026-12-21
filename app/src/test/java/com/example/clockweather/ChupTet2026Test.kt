@@ -87,8 +87,8 @@ class ChupTet2026Test {
             if (lay == null) { errs.add("$tag: $name không có chỗ"); continue }
             val needH = lay.height + tv.compoundPaddingTop + tv.compoundPaddingBottom
             if (tv.height + 1 < needH) errs.add("$tag: $name bị cắt chiều cao (${tv.height} < $needH)")
-            val canEllipsize = evNames.any { n -> tv.text.toString().let { t -> t.length > 3 && (n.startsWith(t.removeSuffix("…").take(6)) || t.contains("…")) } } ||
-                tv.text.toString().startsWith("Ngày ") || tv.text.toString().startsWith("Mưa")
+            // chỉ tên dài (sự kiện, mô tả thời tiết) được rút gọn bằng "…"; nhãn ngắn thì không
+            val canEllipsize = tv.text.length >= 14
             val ell = lay.lineCount > 0 && lay.getEllipsisCount(0) > 0
             val wide = (0 until lay.lineCount).maxOf { lay.getLineWidth(it) } > tv.width - tv.compoundPaddingLeft - tv.compoundPaddingRight + 1
             if (!canEllipsize && (ell || wide || lay.lineCount > 1)) errs.add("$tag: $name bị cắt bề ngang")
@@ -115,6 +115,23 @@ class ChupTet2026Test {
         }
         File(out, "kiem-tra.txt").writeText(log.toString() + "\nLỖI (${errs.size}):\n" + errs.joinToString("\n"))
         assertEquals(errs.joinToString("\n"), 0, errs.size)
+    }
+
+    /** Tìm chiều cao nhỏ nhất mỗi mức chứa trọn nội dung (mọi bề rộng, chữ thường và chữ dài) -> căn cứ đặt ngưỡng. */
+    @Test fun timNguong() {
+        val log = StringBuilder()
+        for (lv in TetLevel.entries) {
+            var found = -1
+            var h = 100f
+            while (h <= 700f && found < 0) {
+                val errs = ArrayList<String>()
+                for (long in listOf(false, true)) for (wDp in listOf(280f, 330f, 412f)) check(build(if (long) TetMock.longest() else TetMock.sample(), lv, wDp, h), "", errs)
+                if (errs.isEmpty()) found = h.toInt() else h += 4f
+            }
+            log.append("${lv.label}: cần tối thiểu $found dp (ngưỡng hiện tại ${lv.minHeightDp.toInt()})\n")
+            shot(build(TetMock.sample(), lv, 330f, 700f), "cao-${lv.label}")
+        }
+        File(out, "nguong.txt").writeText(log.toString())
     }
 
     /** Máy của Thuong (ô rộng ~330dp, cao 0,455/0,728/1,0/1,27/1,545 lần bề rộng): ra đúng 5 mức; chụp ảnh từng mức. */
