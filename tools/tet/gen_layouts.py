@@ -12,14 +12,14 @@ def place(box,inner,cid=None):
 <FrameLayout{idattr} android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="{W(x1-x0)}">
 {inner}
 </FrameLayout>{hsp(1-x1)}</LinearLayout>{vsp(1-y1)}</LinearLayout>'''
-SH='android:shadowColor="#99000000" android:shadowRadius="3" android:shadowDy="1"'
+SH='android:shadowColor="#F0200402" android:shadowRadius="4" android:shadowDx="0" android:shadowDy="1.5"'
 def tv(id,size,color,bold=False,lines=1,extra='',grav=None,w='wrap_content'):
-    st='android:textStyle="bold"' if bold else ''
+    st='android:textStyle="bold"' if bold else ('' if 'fontFamily' in extra else 'android:fontFamily="sans-serif-medium"')
     g=f'android:gravity="{grav}"' if grav else ''
     return (f'<TextView android:id="@+id/{id}" android:layout_width="{w}" android:layout_height="wrap_content" '
             f'android:textSize="{size}dp" android:textColor="{color}" {st} android:maxLines="{lines}" android:ellipsize="end" '
             f'android:includeFontPadding="false" {g} {SH} {extra}/>')
-GOLD='#FFF4CF8C'; CREAM='#FFF6E7D8'; WHITE='#FFFFF6EC'; SOFT='#FFE2C9B6'; DIM='#FFD9BCA6'; LUN='#FFFFF0D2'; DGOLD='#FFF0CC8E'; RAIN='#FFCFE6FF'
+GOLD='#FFFFD68F'; CREAM='#FFFFF4E8'; WHITE='#FFFFFFFF'; SOFT='#FFF8E8DC'; DIM='#FFF2DFD0'; LUN='#FFFFF4DC'; DGOLD='#FFFFDB9E'; RAIN='#FFE6F3FF'
 
 def left_col(lunar_pill=True, gravity='center_vertical', clock=48, date=12):
     lun=(f'<TextView android:id="@+id/tLunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" '
@@ -50,7 +50,7 @@ def right_col(compact=False, pills=True, hilo=True, icon=(50,42)):
 <TextView android:id="@+id/tAqi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:background="@drawable/tetw_g_pill"
  android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10dp" android:textColor="{WHITE}" android:maxLines="1" android:includeFontPadding="false"/>
 </LinearLayout>'''
-    hl=tv('tHiLo',10,SOFT,extra='android:layout_marginTop="2dp"') if hilo else ''
+    hl=tv('tHiLo',10.5,SOFT,extra='android:layout_marginTop="2dp"') if hilo else ''
     return f'''<LinearLayout android:id="@+id/tWeather" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:orientation="vertical" android:gravity="end">
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
