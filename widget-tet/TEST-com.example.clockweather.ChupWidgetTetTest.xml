@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T09:43:55" hostname="runnervmee2he" time="17.458">
+<testsuite name="com.example.clockweather.ChupWidgetTetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T09:47:25" hostname="runnervmee2he" time="19.994">
   <properties/>
-  <testcase name="keoGian" classname="com.example.clockweather.ChupWidgetTetTest" time="10.245"/>
-  <testcase name="khongCatChu" classname="com.example.clockweather.ChupWidgetTetTest" time="6.283"/>
-  <testcase name="chonNac" classname="com.example.clockweather.ChupWidgetTetTest" time="0.93"/>
+  <testcase name="keoGian" classname="com.example.clockweather.ChupWidgetTetTest" time="11.547"/>
+  <testcase name="khongCatChu" classname="com.example.clockweather.ChupWidgetTetTest" time="7.398"/>
+  <testcase name="chonNac" classname="com.example.clockweather.ChupWidgetTetTest" time="1.049"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

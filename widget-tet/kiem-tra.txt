@@ -1,12 +1,12 @@
-4x2 330x140dp: nội dung cao 138 dp trên 140 dp
-4x3 330x220dp: nội dung cao 210 dp trên 220 dp
-4x4 330x305dp: nội dung cao 267 dp trên 305 dp
-4x5 330x375dp: nội dung cao 288 dp trên 375 dp
-4x6 330x460dp: nội dung cao 368 dp trên 460 dp
-4x2 330x140dp chữ dài: nội dung cao 138 dp trên 140 dp
-4x3 330x220dp chữ dài: nội dung cao 210 dp trên 220 dp
-4x4 330x305dp chữ dài: nội dung cao 267 dp trên 305 dp
-4x5 330x375dp chữ dài: nội dung cao 288 dp trên 375 dp
-4x6 330x460dp chữ dài: nội dung cao 368 dp trên 460 dp
+4x2 330x145dp: nội dung cao 141 dp trên 145 dp
+4x3 330x225dp: nội dung cao 213 dp trên 225 dp
+4x4 330x305dp: nội dung cao 270 dp trên 305 dp
+4x5 330x375dp: nội dung cao 291 dp trên 375 dp
+4x6 330x460dp: nội dung cao 371 dp trên 460 dp
+4x2 330x145dp chữ dài: nội dung cao 141 dp trên 145 dp
+4x3 330x225dp chữ dài: nội dung cao 213 dp trên 225 dp
+4x4 330x305dp chữ dài: nội dung cao 270 dp trên 305 dp
+4x5 330x375dp chữ dài: nội dung cao 291 dp trên 375 dp
+4x6 330x460dp chữ dài: nội dung cao 371 dp trên 460 dp
 
 LỖI (0):
