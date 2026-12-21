@@ -61,7 +61,7 @@ def week(level, split, gold, sizes):
     dow,day,lun=sizes
     cells=[]
     for i in range(7):
-        g=f'<ImageView android:id="@+id/wg{i}" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="1.5dp" android:layout_marginEnd="1.5dp" android:layout_marginTop="2dp" android:layout_marginBottom="2dp" android:scaleType="fitXY" android:src="@drawable/{gold}" android:visibility="gone"/>'
+        g=f'<ImageView android:id="@+id/wg{i}" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="1.5dp" android:layout_marginEnd="1.5dp" android:layout_marginTop="1dp" android:layout_marginBottom="1dp" android:scaleType="fitXY" android:src="@drawable/{gold}" android:visibility="gone"/>'
         D=tv(f'wd{i}',dow,SOFT,extra='android:fontFamily="sans-serif-medium"')
         N=tv(f'wn{i}',day,WHITE,True)
         L=tv(f'wl{i}',lun,DIM,extra='android:layout_marginTop="1dp"')
@@ -109,26 +109,26 @@ def bar(px):  # px: x0,y0,x1,y1,w,h
     x0,y0,x1,y1,w,h=px; return (100*x0/w,100*y0/h,100*x1/w,100*y1/h)
 
 L={}
-L['42']=[place((5,5,52,95),left_col()), place((53,22,90,95),right_col())]
-L['43']=[place((5,4,52,60),left_col()), place((53,14,90,60),right_col()),
+L['42']=[place((5,5,48,95),left_col()), place((48.5,22,90,95),right_col())]
+L['43']=[place((5,4,48,60),left_col()), place((48.5,14,90,60),right_col()),
          place(bar((101,1032,2057,1420,2160,1522)), week('43',None,'tetw_today_43',(10.5,16,9.5)))]
-L['44']=[place((5,3,52,25.8),left_col(False,'bottom')),
+L['44']=[place((5,3,48,25.8),left_col(False,'bottom')),
          place((4.9,26.4,23.3,32.4),tv('tLunar',11,LUN,True,grav='center',w='match_parent',extra='android:layout_gravity="center"')),
-         place((53,11.5,90,35.5),right_col(True)),
+         place((48.5,11.5,90,35.5),right_col(True)),
          place(bar((78,761,1836,1056,1915,1916)), week('44',(874-761)/(1056-761),'tetw_today_44',(10,14,9))),
          place((55,60.6,84,75.6),ev2(0,11.5,10,2)), place((55,77.4,84,93.8),ev2(1,11.5,10,2))]
 segs=[(1111,1311),(1348,1479),(1515,1646),(1682,1812),(1849,1973)]
 ev45=[place((50.5,100*a/2189-0.8,94 if i<4 else 84,100*b/2189+0.8),ev2(i,11,9.5)) for i,(a,b) in enumerate(segs)]
-L['45']=[place((5,3,52,30.5),left_col()), place((53,11.5,90,30.5),right_col(True)),
+L['45']=[place((5,3,48,30.5),left_col()), place((48.5,11.5,90,30.5),right_col(True)),
          place(bar((82,758,1613,1046,1696,2189)), week('45',(842-758)/(1046-758),'tetw_today_45',(10,15,9.5))),
-         place((10,82.3,39,86.7),ribbon(10))]+ev45
+         place((8.5,82.3,40.5,86.7),ribbon(9))]+ev45
 rows46=[(66.2,69.9),(70.0,73.7),(73.8,77.4)]
 ev46=[]
 for i,(a,b) in enumerate(rows46):
     ev46.append(place((8.6,a,68.3,b),tv(f'e{i}n',11.5,WHITE,True,extra='android:layout_gravity="center_vertical"')))
     ev46.append(place((70.9,a,94,b),tv(f'e{i}d',10.5,DGOLD,extra='android:layout_gravity="center_vertical"')))
 cards=[(76,407),(446,777),(817,1147),(1187,1518)]
-L['46']=[place((5,2.5,52,22.3),left_col()), place((53,10.5,90,22.5),right_col(True,False,True)),
+L['46']=[place((5,2.5,48,22.3),left_col()), place((48.5,10.5,90,22.5),right_col(True,False,True)),
          place(bar((72,611,1522,841,1596,2429)), week('46',(707-611)/(841-611),'tetw_today_46',(10,13.5,8.5))),
          place((27,57.3,73,61.7),ribbon(12.5))]+ev46+[place((100*a/1596,82.7,100*b/1596,97.1),fc(i)) for i,(a,b) in enumerate(cards)]
 for n,ls in L.items():

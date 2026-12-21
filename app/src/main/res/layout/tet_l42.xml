@@ -4,7 +4,7 @@
 <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tetw_bg_42" android:contentDescription="@null"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="50.0"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="900.0" android:orientation="horizontal"><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="50.0"/>
-<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="470.0">
+<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="430.0">
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:orientation="vertical">
 <TextClock android:id="@+id/tClock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="HH:mm" android:format24Hour="HH:mm"
  android:textSize="40dp" android:textColor="#FFF4CF8C" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
@@ -12,10 +12,10 @@
 <TextView android:id="@+id/tDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12dp" android:textColor="#FFF6E7D8"  android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"  android:shadowColor="#99000000" android:shadowRadius="3" android:shadowDy="1" android:layout_marginTop="3dp" android:fontFamily="sans-serif-medium"/>
 <TextView android:id="@+id/tLunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:background="@drawable/tetw_g_lunar" android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="11dp" android:textColor="#FFFFF0D2" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"/>
 </LinearLayout>
-</FrameLayout><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="480.0"/></LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="50.0"/></LinearLayout>
+</FrameLayout><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="520.0"/></LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="50.0"/></LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="220.0"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="730.0" android:orientation="horizontal"><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="530.0"/>
-<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="370.0">
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="730.0" android:orientation="horizontal"><FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="485.0"/>
+<FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="415.0">
 <LinearLayout android:id="@+id/tWeather" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:orientation="vertical" android:gravity="end">
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:id="@+id/tIcon" android:layout_width="36dp" android:layout_height="30dp" android:scaleType="fitCenter"/>
