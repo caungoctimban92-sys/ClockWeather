@@ -9,7 +9,7 @@ def rr_mask(w,h,r,ss=4):
     m=Image.new('L',(w*ss,h*ss),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w*ss-1,h*ss-1),r*ss,fill=255)
     return m.resize((w,h),Image.LANCZOS)
 for n in ['46','45','44','43','42']:
-    im=Image.open(B+'c'+n+'.png').convert('RGB'); a=np.asarray(im).astype(float); h,w,_=a.shape
+    im=Image.open(B+'c'+n+'_clean.png').convert('RGB'); a=np.asarray(im).astype(float); h,w,_=a.shape
     d={'w':w,'h':h}
     if n in BAR:
         x0,x1,y0,y1,nc=BAR[n]
@@ -66,13 +66,6 @@ for n in ['46','45','44','43','42']:
             for k in range(1,7):
                 c=int(round(x0+cw*k)); wa[y0:y1,c-hw:c+hw+1]+=delta
         out=Image.fromarray(wa.clip(0,255).astype('uint8'))
-        # restore star pixels from original
-        oa=np.asarray(out).astype(float)
-        keep=star.copy(); keep[:int(h*0.88)]=False; keep[:, :int(w*0.92)]=False
-        km=Image.fromarray((keep*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
-        kmf=np.asarray(km).astype(float)[...,None]/255
-        oa=oa*(1-kmf)+a*kmf
-        out=Image.fromarray(oa.clip(0,255).astype('uint8'))
         d['bar']=[x0,y0,x1,y1]
     else:
         out=im

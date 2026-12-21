@@ -22,7 +22,7 @@ object TetRepo {
         val temp: String; val icon: Int; val desc: String; val hiLo: String
         if (w != null) {
             val (ds, ic) = WeatherRepo.desc(w.code, w.isDay, w.wind)
-            temp = WeatherRepo.fmt(ctx, w.temp) + if (unitF) "F" else "C"; icon = ic; desc = ds
+            temp = WeatherRepo.fmt(ctx, w.temp) + if (unitF) "F" else "C"; icon = com.example.clockweather.RongWidget.realIcon(ic, w.code, w.isDay); desc = ds
             hiLo = "Thấp ${WeatherRepo.fmt(ctx, w.min)} · Cao ${WeatherRepo.fmt(ctx, w.max)}"
         } else { temp = "--°"; icon = R.drawable.ic_w_partly; desc = "Chưa có dữ liệu"; hiLo = "Chạm để cập nhật" }
         val fcList = try { WeatherRepo.forecast(ctx) } catch (e: Throwable) { emptyList() }
@@ -62,12 +62,13 @@ object TetRepo {
             val dd = fcList.getOrNull(i)
             val lbl = if (i == 0) "Nay" else THU[(dow + i) % 7]
             if (dd != null) {
-                val ic = WeatherRepo.desc(dd.code, true).second
+                val ic = com.example.clockweather.RongWidget.realIcon(WeatherRepo.desc(dd.code, true).second, dd.code, true)
                 TetForecast(lbl, ic, "${WeatherRepo.fmt(ctx, dd.min)}–${WeatherRepo.fmt(ctx, dd.max)}", if (dd.pop >= 0) "${dd.pop}%" else "--%")
             } else TetForecast(lbl, R.drawable.ic_w_partly, "--", "--%")
         }
         return TetUiState("${THU[dow]}, $d tháng $m", "${lu.day}/${lu.month} ÂL", temp, icon, desc, hiLo,
-            if (pop != null) "$pop%" else "--%", aqi, week, events, tet, year, fc)
+            if (pop != null) "$pop%" else "--%", aqi, week, events, tet, year, fc,
+            place = try { com.example.clockweather.ClockWidget.shortCity(WeatherRepo.cityName(ctx)) } catch (e: Throwable) { "" })
     }
 
     /** Số ngày kể từ mùng 1 Tết gần nhất đã qua (-1 nếu không thấy trong 60 ngày). */

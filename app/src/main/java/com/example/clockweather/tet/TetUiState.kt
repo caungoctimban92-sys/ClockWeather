@@ -17,7 +17,8 @@ data class TetUiState(
     val events: List<TetEvent>,    // ngày lễ sắp tới (tối đa 4)
     val tet: TetEvent,             // Tết Nguyên Đán gần nhất, kèm số ngày còn lại
     val year: Int,                 // năm hiện trên cụm số vàng (năm của Tết gần nhất)
-    val forecast: List<TetForecast> // 4 ngày: Nay, rồi các thứ tiếp theo
+    val forecast: List<TetForecast>, // 4 ngày: Nay, rồi các thứ tiếp theo
+    val place: String = ""       // "Phường Hoàn Kiếm, Hà Nội": phường/xã và tỉnh/thành phố
 )
 
 data class TetDay(val dow: String, val day: String, val lunar: String, val today: Boolean)

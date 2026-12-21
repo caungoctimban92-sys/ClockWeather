@@ -2,8 +2,9 @@
 # Dựng lại toàn bộ ảnh nền từ ảnh gốc của Thuong
 set -e
 cd /home/user
+for n in 42 43 44 45 46; do cp /home/user/bgs/c$n.png /home/user/bgs/c${n}_clean.png; done
+python3 tools/dewm.py 42 43 44 45 46 >/dev/null
 python3 tools/proc.py >/dev/null
-python3 tools/star46.py
 python3 tools/ribbon.py 46 45
 python3 - <<'PY'
 from PIL import Image
